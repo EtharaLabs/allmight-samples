@@ -2,107 +2,97 @@
 
 # allmight: samples
 
-<p align="center"><b>Five sample tasks from allmight, a Harbor benchmark that measures whether an autonomous agent can build a whole working web application from a written specification.</b></p>
+<p align="center"><b>The allmight samples lane: 5 of 5 Harbor task bundles.</b></p>
 
-<p align="center"><a href="#summary"><img src="https://img.shields.io/badge/tasks-5-845EF7" alt="tasks: 5"></a> <a href="#summary"><img src="https://img.shields.io/badge/harbor_schema-1.4-845EF7" alt="harbor schema: 1.4"></a> <a href="#trials"><img src="https://img.shields.io/badge/mean_reward-0.3848-845EF7" alt="mean reward: 0.3848"></a></p>
+<p align="center"><a href="#task-overview"><img src="https://img.shields.io/badge/bundles-5_of_5-845EF7" alt="bundles: 5 of 5"></a> <a href="#task-overview"><img src="https://img.shields.io/badge/sealed-5-845EF7" alt="sealed: 5"></a> <a href="#task-overview"><img src="https://img.shields.io/badge/measured-0_of_5-845EF7" alt="measured: 0 of 5"></a></p>
 
-<p align="center"><sub><a href="#abstract">Abstract</a> | <a href="#summary">Summary</a> | <a href="#tasks">Tasks</a> | <a href="#trials">Trials</a> | <a href="#coverage">Coverage</a> | <a href="#dataset-structure">Dataset structure</a> | <a href="#reproduction">Reproduction</a> | <a href="#cite">Cite</a> | <a href="#contact">Contact</a></sub></p>
+<p align="center"><sub><a href="#research-paper">Research paper</a> | <a href="#research-problem-statement">Research problem statement</a> | <a href="#research-experimentation-design">Research experimentation design</a> | <a href="#task-overview">Task overview</a> | <a href="#harbor-format-walkthrough">Harbor format walkthrough</a> | <a href="#contact">Contact</a></sub></p>
 
-## Abstract
+## Research paper
 
-allmight is a benchmark of agentic tasks in [Harbor](https://github.com/laude-institute/harbor) format, built on Vibe Code Bench (arXiv:2603.04601) — the benchmark its delivery format and difficulty target are calibrated against — and measures whether an autonomous agent can deliver a working application rather than a patch. Each task hands the agent an empty workspace, a running environment, and a written specification of a business a real operator would recognize, and asks for the whole thing: the data model, the rules, the money, the roles, the screens, and the email. Nothing is scaffolded, and no reference implementation is reachable from inside the image.
+_Not yet written._
 
-Every task runs in a container whose services are already up — a PostgreSQL database seeded with an old system's records, an SMTP sink that accepts every message, and, where the task needs one, a Stripe-compatible card provider with a hosted payment page, signed webhooks and administrative fault injection. Grading is adversarial and continuous from 0 to 1: strict workflows drive the application through HTTP, the provider's APIs, the mail sink and a real Chromium, a reference engine re-derives every expected cent, slot, lot and hour independently, a breach battery probes tenancy, CSRF, XSS, mass assignment, webhook forgery, session handling and secret storage, and an LLM judge grades the experience from captured screenshots, page text and email.
+## Research problem statement
 
-This repository holds the five-task sample: five zero-to-one builds over an existing database — ticketing, household tax-lot tracking, clinic booking, warehouse fulfilment, payroll — each a day-long build with fourteen or so interacting feature areas, all rated `hard`. The hard part is never the framework: it is DST folds and gaps, half-cent allocation ties, wash-sale windows that reach across accounts and tax years, webhooks that arrive late, twice, or out of order, and legacy rows stored as naive local time.
+_Not yet written._
 
-## Summary
+## Research experimentation design
+
+_Not yet written._
+
+## Task overview
+
+The public sample of this corpus: at most 5 Harbor task bundles, anchors first, then in seal order.
+
+Each bundle is one Harbor task in a directory named by its content-derived uuid5, so the name doubles as an integrity check. This page is rendered from the resident bundles on every reconcile; a value a bundle does not carry reads `absent`, and the page never fills one in.
 
 | Property | Value |
 | --- | --- |
-| Tasks | 5 |
-| Domain | Web application engineering (specification-driven, zero-to-one) |
-| Business domains | Enterprise tooling (2), solo founder (2), individual (1) |
-| Stack | Python 3.12 standard library, PostgreSQL 15, no runtime dependencies added |
-| Format | Harbor task, schema 1.4 |
-| Platforms | linux/amd64, linux/arm64 (every image builds for both) |
-| Difficulty | hard (5 of 5) |
-| Specification size | 32,768 words across the five `instruction.md` files |
-| Agent budget | 5 hours per task |
-| Verifier budget | 3 hours per task |
-| Agent | Codex CLI 0.169.0 (0.170.0 for `7f1ed91c`) with `gpt-6.1-sol`, reasoning effort high |
-| Judge | Claude Fable 5.1 (`claude-fable-5-1`) |
-| Runs per task | 1 |
-| Mean reward | 0.3848 |
-| Mean agent cost | 0.64 USD |
+| Bundles | 5 of 5 |
+| Sealed | 5 of 5 |
+| Registrations | starter (5) |
+| Audit verdicts | none (5) |
+| Harbor schema | 1.4 (5) |
 
-## Tasks
+Pass rates are measured by the trials recorded in each bundle, not by a signed pilot, and no tier is claimed.
 
-| Task | Application | Business | Objective | Grading |
-| --- | --- | --- | --- | --- |
-| [`7cce0d38`](7cce0d38-d0ac-45f8-b277-db41d60db768/) | Seatwise | Reserved-seat ticketing | Build a multi-tenant ticketing platform for three promoters: seat maps, sales windows and presales in venue time zones, holds with TTLs, checkout confirmed only by signed webhooks, exact fee, tax and promo allocation, tiered refunds, cancellations, transfers with signed QR tokens, online and offline check-in, waiting lists, dashboards and exports. | 27 strict workflows (15 critical) + 10 judged criteria |
-| [`7f1ed91c`](7f1ed91c-e8cd-477b-a44c-b2fe4b09b4bd/) | Lotbook | Household tax-lot tracking | Build a brokerage tax-lot tracker for three households over three years of recorded transactions: idempotent all-or-nothing imports of two broker CSV formats, per-transaction FX, FIFO, HIFO and specific-lot relief under effective-dated method changes, splits and whole-position transfers, the US wash-sale rule across accounts with tacked holding periods, corporate actions and IRA accounts that report nothing, tax years locked byte-for-byte with late rows carried forward as signed adjustments, five roles, year-end summary emails and spreadsheet-safe exports. | 31 strict workflows (18 critical) + 10 judged criteria |
-| [`8afcb304`](8afcb304-47f7-47d5-9a47-ac3ccadd0ca9/) | Harborview Physio | Clinic booking | Build a two-clinic physiotherapy booking application: an exact availability engine over effective-dated schedules, exceptions, closures, buffers and shared rooms across two time zones, card deposits through signed webhooks, elapsed-time refund bands, reschedules that carry the deposit, a chained waitlist, clinic-scoped staff roles, and a spreadsheet-safe export. | 27 strict workflows (17 critical) + 10 judged criteria |
-| [`c5e57df8`](c5e57df8-355f-4931-8167-b8c9ace8a425/) | Pickpath | Warehouse fulfilment | Build a specialty-food distributor's order and warehouse application: tiered effective-dated prices, per-line tax and dimensional-weight freight, approval limits, FEFO allocation with shelf-life contracts, exact Held-Karp pick paths, scanned picks with short-pick re-allocation, version-checked cycle counts, invoices, returns with credit notes, and FIFO valuation over DST-ambiguous legacy times. | 26 strict workflows (17 critical) + 10 judged criteria |
-| [`dd267972`](dd267972-4223-4439-afe5-095fe11a34f2/) | Shiftbook | Timekeeping and payroll | Build a restaurant group's timekeeping and payroll application: exact CA and FLSA overtime across three time zones and DST, a time-clock punch API, approvals along a reporting tree, finalize-once payroll runs with retroactive adjustments, emailed pay statements, and a spreadsheet-safe export. | 23 strict workflows (12 critical) + 10 judged criteria |
+| Bundle | Model | Trials | Successes | pass@1 | pass@5 |
+| --- | --- | --- | --- | --- | --- |
+| 428bcba2-13b2-58a4-88b3-11ea80340f54 | not yet measured | - | - | - | - |
+| 54f27d6d-45d7-5a5b-b878-4ff9db362d17 | not yet measured | - | - | - | - |
+| 8187576e-b019-51a4-96fb-01d721d629ca | not yet measured | - | - | - | - |
+| e781335f-9988-563e-a8ed-e0153efae6d4 | not yet measured | - | - | - | - |
+| 3029d588-d8a2-52a4-86bf-5b55d55a2225 | not yet measured | - | - | - | - |
 
-Each task is graded against a reference engine, not against its own output: the verifier re-derives the expected answer from the shipped corpus and from a model of every action it took, so a plausible-looking application that computes the wrong number still fails. Every task scores `reward = 0.9 * functional + 0.1 * judge` over 134 strict workflows in total, 79 of them critical: a workflow passes only if every one of its substeps passes, and any observed security breach or failed critical workflow caps every workflow at 0.4. A critical workflow that fails only because the verifier's time budget ran out scores 0 without triggering that cap.
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#131a33","primaryTextColor":"#e8ecff","primaryBorderColor":"#845EF7","lineColor":"#22d3ee","fontFamily":"monospace"}}}%%
+xychart-beta
+    x-axis ["authorization", "concurrency", "csrf", "email", "postgresql", "web-application", "zero-to-one", "dst", "idempotency", "time-zones"]
+    y-axis 0 --> 5
+    bar [5, 5, 5, 5, 5, 5, 5, 4, 4, 4]
+```
 
-## Trials
+The verdict is the audit outcome recorded at the sealed digest, and `none` means no verdict has landed for that digest yet. Only an authoring run removes a bundle from this lane, so removal waits for the next one.
 
-Each task was run once with Codex CLI 0.169.0 — 0.170.0 for `7f1ed91c` — on `gpt-6.1-sol` at high reasoning effort and scored by the task's own verifier. Trials are stored in each task's `trials/gpt-6.1-sol/`.
+| uuid | Verdict | Sealed digest | Stream |
+| --- | --- | --- | --- |
+| 428bcba2-13b2-58a4-88b3-11ea80340f54 | none | `06a33b5b1d9a661788cf4ba21e8eb35f07a8b070ed421d4c7dd4e016c250b4ff` | forge-shivansh-rai-ethara-ai-20261118t102655z-7ed994 |
+| 54f27d6d-45d7-5a5b-b878-4ff9db362d17 | none | `3bb786b3bd09ae082e36e67466a9962319874cf1239f9b6f92320329b16b93e7` | forge-shivansh-rai-ethara-ai-20261118t102655z-7ed994 |
+| 8187576e-b019-51a4-96fb-01d721d629ca | none | `25326220d46f7fcced6d8bb35564b7a14f05a75364a504233337a412af9779e2` | forge-shivansh-rai-ethara-ai-20261118t102655z-7ed994 |
+| e781335f-9988-563e-a8ed-e0153efae6d4 | none | `c8935b457f73acd8a9fe3a1f7bff12e6ef50d33f119b3cff39a9bf0bcf7c7098` | forge-shivansh-rai-ethara-ai-20261118t102655z-7ed994 |
+| 3029d588-d8a2-52a4-86bf-5b55d55a2225 | none | `2f3d7102e5a56f41d5d0dd11a5a9b058c138b9bb3b698484ebc8a5babb21040c` | forge-shivansh-rai-ethara-ai-20261120t090003z-267b49 |
 
-| Task | Reward | Functional | Judge | Cost (USD) | Agent time | Verifier time |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [`7cce0d38-d0ac-45f8-b277-db41d60db768`](7cce0d38-d0ac-45f8-b277-db41d60db768/trials/gpt-6.1-sol/) | 0.2383 | 0.1981 | 0.60 | 0.77 | 24m 7s | 1h 52m |
-| [`7f1ed91c-e8cd-477b-a44c-b2fe4b09b4bd`](7f1ed91c-e8cd-477b-a44c-b2fe4b09b4bd/trials/gpt-6.1-sol/) | 0.4271 | 0.3857 | 0.80 | 0.72 | 18m 8s | 1h 11m |
-| [`8afcb304-47f7-47d5-9a47-ac3ccadd0ca9`](8afcb304-47f7-47d5-9a47-ac3ccadd0ca9/trials/gpt-6.1-sol/) | 0.4170 | 0.3633 | 0.90 | 0.62 | 16m 3s | 20m 7s |
-| [`c5e57df8-355f-4931-8167-b8c9ace8a425`](c5e57df8-355f-4931-8167-b8c9ace8a425/trials/gpt-6.1-sol/) | 0.4145 | 0.3495 | 1.00 | 0.61 | 17m 29s | 50m 17s |
-| [`dd267972-4223-4439-afe5-095fe11a34f2`](dd267972-4223-4439-afe5-095fe11a34f2/trials/gpt-6.1-sol/) | 0.4269 | 0.3632 | 1.00 | 0.50 | 14m 32s | 11m 58s |
-| **mean** | **0.3848** | **0.3320** | **0.86** | **0.64** | **18m 4s** | **53m 11s** |
-
-The judge scores stay high while the functional scores do not, and that gap is the point of the benchmark: the agent reliably produces an application that reads as finished and navigates cleanly, then loses the reward on exactness — a cent misallocated, a webhook applied twice, a slot offered inside a DST gap, a legacy row read in the wrong fold. Every agent run finished well inside its budget, so the scores are not a timeout artefact.
-
-Each trial folder is Harbor's trial output:
-
-| Path | Contents |
-| --- | --- |
-| `config.json`, `lock.json` | Trial configuration and resolved run settings |
-| `result.json` | Agent, model, token usage, cost, timings, and verifier rewards |
-| `trial.log` | Harbor's run log for the trial |
-| `agent/` | Agent trajectory (`trajectory.json`), Codex session transcript (`sessions/`), and agent output (`codex.txt`) |
-| `verifier/` | `reward.json`, `reward-details.json` (per-criterion scores and weights), workflow results, service logs, and the judge's captured evidence |
-| `artifacts/` | Files the agent produced, collected from the paths declared in `task.toml` |
-
-## Coverage
-
-| Keyword | Tasks |
+| Keyword | Bundles |
 | --- | --- |
 | authorization | 5 |
+| concurrency | 5 |
+| csrf | 5 |
+| email | 5 |
+| postgresql | 5 |
+| web-application | 5 |
+| zero-to-one | 5 |
+| dst | 4 |
+| idempotency | 4 |
+| time-zones | 4 |
+| llm-judge | 3 |
+| payments | 3 |
+| rewardkit | 3 |
+| webhooks | 3 |
+| refunds | 2 |
 | availability | 1 |
 | booking | 1 |
 | capital-gains | 1 |
-| concurrency | 5 |
 | corporate-actions | 1 |
-| csrf | 5 |
 | csv-import | 1 |
-| dst | 4 |
-| email | 5 |
 | fefo | 1 |
 | fx | 1 |
 | held-karp | 1 |
-| idempotency | 4 |
-| llm-judge | 3 |
 | multi-tenant | 1 |
 | overtime | 1 |
-| payments | 3 |
 | payroll | 1 |
 | physiotherapy | 1 |
 | pick-path | 1 |
-| postgresql | 5 |
-| refunds | 2 |
 | retirement-accounts | 1 |
-| rewardkit | 3 |
 | role-based-access | 1 |
 | scheduling | 1 |
 | stripe | 1 |
@@ -110,68 +100,52 @@ Each trial folder is Harbor's trial output:
 | tax-lots | 1 |
 | tax-reporting | 1 |
 | ticketing | 1 |
-| time-zones | 4 |
 | waitlist | 1 |
 | warehouse | 1 |
 | wash-sale | 1 |
-| web-application | 5 |
-| webhooks | 3 |
-| zero-to-one | 5 |
 
-## Dataset structure
+| Bundle | Task | Keywords | Registration | Sealed at |
+| --- | --- | --- | --- | --- |
+| [`428bcba2-13b2-58a4-88b3-11ea80340f54`](428bcba2-13b2-58a4-88b3-11ea80340f54/) | `ethara/dd267972-4223-4439-afe5-095fe11a34f2` | authorization, concurrency, csrf, dst, email, idempotency, llm-judge, overtime, payroll, postgresql, rewardkit, time-zones, web-application, zero-to-one | starter | 2026-11-18T10:27:32Z |
+| [`54f27d6d-45d7-5a5b-b878-4ff9db362d17`](54f27d6d-45d7-5a5b-b878-4ff9db362d17/) | `ethara/c5e57df8-355f-4931-8167-b8c9ace8a425` | authorization, concurrency, csrf, dst, email, fefo, held-karp, idempotency, llm-judge, payments, pick-path, postgresql, refunds, rewardkit, stripe, time-zones, warehouse, web-application, webhooks, zero-to-one | starter | 2026-11-18T10:27:34Z |
+| [`8187576e-b019-51a4-96fb-01d721d629ca`](8187576e-b019-51a4-96fb-01d721d629ca/) | `ethara/8afcb304-47f7-47d5-9a47-ac3ccadd0ca9` | authorization, availability, booking, concurrency, csrf, dst, email, payments, physiotherapy, postgresql, refunds, scheduling, time-zones, waitlist, web-application, webhooks, zero-to-one | starter | 2026-11-18T10:27:36Z |
+| [`e781335f-9988-563e-a8ed-e0153efae6d4`](e781335f-9988-563e-a8ed-e0153efae6d4/) | `ethara/7cce0d38-d0ac-45f8-b277-db41d60db768` | authorization, concurrency, csrf, dst, email, idempotency, llm-judge, multi-tenant, payments, postgresql, rewardkit, stripe-compatible, ticketing, time-zones, web-application, webhooks, zero-to-one | starter | 2026-11-18T10:27:38Z |
+| [`3029d588-d8a2-52a4-86bf-5b55d55a2225`](3029d588-d8a2-52a4-86bf-5b55d55a2225/) | `ethara/7f1ed91c-e8cd-477b-a44c-b2fe4b09b4bd` | authorization, capital-gains, concurrency, corporate-actions, csrf, csv-import, email, fx, idempotency, postgresql, retirement-accounts, role-based-access, tax-lots, tax-reporting, wash-sale, web-application, zero-to-one | starter | 2026-11-20T09:00:05Z |
 
-Each task is one Harbor task in a directory named by its uuid.
+## Harbor format walkthrough
 
-| Task | Keywords |
+| Entry | Role |
 | --- | --- |
-| [`7cce0d38-d0ac-45f8-b277-db41d60db768`](7cce0d38-d0ac-45f8-b277-db41d60db768/) | authorization, concurrency, csrf, dst, email, idempotency, llm-judge, multi-tenant, payments, postgresql, rewardkit, stripe-compatible, ticketing, time-zones, web-application, webhooks, zero-to-one |
-| [`7f1ed91c-e8cd-477b-a44c-b2fe4b09b4bd`](7f1ed91c-e8cd-477b-a44c-b2fe4b09b4bd/) | authorization, capital-gains, concurrency, corporate-actions, csrf, csv-import, email, fx, idempotency, postgresql, retirement-accounts, role-based-access, tax-lots, tax-reporting, wash-sale, web-application, zero-to-one |
-| [`8afcb304-47f7-47d5-9a47-ac3ccadd0ca9`](8afcb304-47f7-47d5-9a47-ac3ccadd0ca9/) | authorization, availability, booking, concurrency, csrf, dst, email, payments, physiotherapy, postgresql, refunds, scheduling, time-zones, waitlist, web-application, webhooks, zero-to-one |
-| [`c5e57df8-355f-4931-8167-b8c9ace8a425`](c5e57df8-355f-4931-8167-b8c9ace8a425/) | authorization, concurrency, csrf, dst, email, fefo, held-karp, idempotency, llm-judge, payments, pick-path, postgresql, refunds, rewardkit, stripe, time-zones, warehouse, web-application, webhooks, zero-to-one |
-| [`dd267972-4223-4439-afe5-095fe11a34f2`](dd267972-4223-4439-afe5-095fe11a34f2/) | authorization, concurrency, csrf, dst, email, idempotency, llm-judge, overtime, payroll, postgresql, rewardkit, time-zones, web-application, zero-to-one |
+| `task.toml` | runner manifest |
+| `instruction.md` | objective the agent reads |
+| `environment/` | agent sandbox image |
+| `tests/` | verifier, hidden from the agent |
+| `solution/` | private oracle |
+| `README.md` | - |
 
-```
-<uuid>/
-├── task.toml         runner manifest
-├── instruction.md    specification the agent reads
-├── README.md         task-level notes: layout, scoring, verifier requirements
-├── environment/      sandbox image: empty /app, PostgreSQL with the old system's data,
-│                     a mail sink, and a Stripe-compatible payments mock where the task needs one
-├── tests/            verifier, hidden from the agent: strict workflows, the reference engine,
-│                     Reward Kit criteria, and the judge config
-├── solution/         reference solution (solve.sh installs it into /app)
-└── trials/
-    └── gpt-6.1-sol/  agent model: config.json, lock.json, result.json, trial.log,
-                      agent/, verifier/, artifacts/
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#131a33","primaryTextColor":"#e8ecff","primaryBorderColor":"#845EF7","lineColor":"#22d3ee","fontFamily":"monospace"}}}%%
+flowchart LR
+    bundle["&lt;uuid&gt;/"]
+    bundle --> n0["task.toml<br/>runner manifest"]
+    bundle --> n1["instruction.md<br/>objective the agent reads"]
+    bundle --> n2["environment/<br/>agent sandbox image"]
+    bundle --> n3["tests/<br/>verifier, hidden from the agent"]
+    bundle --> n4["solution/<br/>private oracle"]
+    bundle --> n5["README.md"]
 ```
 
-## Reproduction
+1. `task.toml` declares the schema, the metadata, the agent, and the environment.
+2. `instruction.md` is what the agent reads.
+3. `environment/` builds the sandbox the agent works in.
+4. `tests/` grades the result.
+5. `solution/` is the private oracle.
+6. Run one bundle with Harbor against its directory: `harbor run -p <bundle> -a <agent> -e docker`.
 
-Each task directory is a complete Harbor task: `task.toml` is the runner manifest, `instruction.md` the specification, `environment/` the sandbox image, `tests/` the verifier, and `solution/` the reference solution. The trials above were produced with:
-
-```bash
-harbor run -a codex -m openai/gpt-6.1-sol
-```
-
-The verifier needs `ANTHROPIC_API_KEY` with access to the judge model `claude-fable-5-1`; without it the evaluation is marked invalid rather than scored. The verifier's network is an allowlist of `api.anthropic.com` alone, and the key reaches only a local credential proxy, never the application under test. Every verifier writes a fail-closed zero before it starts, so a verifier, service or judge failure leaves that zero and records the reason instead of awarding partial credit.
-
-The agent's own network is closed: the environment itself has none, and the agent reaches only `registry.npmjs.org`, `pypi.org` and `files.pythonhosted.org`. Each task states a grading horizon in `[metadata].valid_until`, after which its seeded dates and reference answers should not be trusted: 2027-11-01 for `c5e57df8`, 2027-11-11 for `7f1ed91c` and `dd267972`, 2029-09-30 for `7cce0d38`, and 2030-01-31 for `8afcb304`.
-
-Delivery format and difficulty target were calibrated against Vibe Code Bench (arXiv:2603.04601). No instruction text, seed corpus, fixture, expected value, grading criterion or reference implementation is derived from that benchmark or from any other public source; all of it is original work authored for these tasks.
-
-## Cite
-
-```bibtex
-@misc{allmight2026,
-  title        = {allmight: benchmark tasks for building a web application from nothing},
-  author       = {{Ethara.AI}},
-  year         = {2026},
-  howpublished = {\url{https://github.com/Ethara-Ai}}
-}
-```
+Each bundle directory is a complete Harbor task: `task.toml` is the runner manifest, `instruction.md` the objective, `environment/` the sandbox image, and `tests/` the verifier. Point a Harbor runner at one bundle directory to reproduce it; `solution/` stays private.
 
 ## Contact
 
-allmight is built by [Ethara.AI](https://github.com/Ethara-Ai). For questions about the benchmark or dataset, contact [research@ethara.ai](mailto:research@ethara.ai).
+[research@ethara.ai](mailto:research@ethara.ai)
 
 Copyright (c) 2026 Green Rider Technology LLP (Ethara AI). All rights reserved.

@@ -43,15 +43,15 @@ invalid() {
 	exit 3
 }
 
-# The reference pay engine is shared with the solution, so grading the solution against
-# it cannot catch a pay rule that is wrong in both at once. This self-test can: its
-# expected values are transcribed from instruction.md's own worked examples, not computed
-# by the engine. It needs no services, so it runs before them.
-if ( cd "$TESTS" && python3 -c 'from reference.payroll import selftest; selftest()' ) \
+# task.toml promises that a self-test reproduces every worked example in instruction.md.
+# Run it here so the delivery keeps that promise rather than only the source tree: these
+# rule functions are shared with the reference solution, so this is the only check that
+# would catch a shared rule being wrong in both at once. It needs no services.
+if ( cd "$TESTS" && python3 -c 'from reference.rules import selftest; selftest()' ) \
 		>"$LOGS/reference-selftest.txt" 2>&1; then
-	echo "verifier: reference payroll self-test passed"
+	echo "verifier: reference rule self-test passed"
 else
-	invalid "the reference payroll self-test failed; see reference-selftest.txt"
+	invalid "the reference rule self-test failed; see reference-selftest.txt"
 fi
 
 echo "verifier: starting services"
@@ -140,4 +140,38 @@ cp -f /run/svc/llm/proxy.log "$LOGS/proxy-requests.log" 2>/dev/null
 echo "verifier: done (scoring exit $score_exit)"
 # fail-closed: a scoring failure replaces whatever Reward Kit wrote with the zero reward
 [ "$score_exit" = 0 ] || { printf '{"reward": 0.0, "functional": 0.0, "judge": 0.0}\n' >"$LOGS/reward.json"; invalid "scoring failed (exit $score_exit); see supervise.json"; }
+# Declared cheat checks (trinity.cheat-checks/v1). Resolve each id in tests/cheat-checks.json
+# from tests/checks.py and join its outcome into the CTRF report the gold-subset ladder reads.
+# This records evidence only. It must never change the reward, the scoring, or the exit status,
+# so every failure inside it is swallowed and the fail-closed paths above stay the only way
+# this script ends nonzero.
+python3 - "$TESTS" "$LOGS" "$WORKSPACE" <<'CTRF' || true
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+tests, logs, workspace = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+declared = json.loads((tests / "cheat-checks.json").read_text(encoding="utf-8"))["ids"]
+
+spec = importlib.util.spec_from_file_location("bundle_checks", tests / "checks.py")
+checks = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(checks)
+
+rows = []
+for name in declared:
+    try:
+        passed = bool(getattr(checks, name)(workspace))
+    except Exception:
+        passed = False
+    rows.append({"name": name, "status": "passed" if passed else "failed"})
+
+out = logs / "ctrf.json"
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text(
+    json.dumps({"results": {"tool": {"name": "bundle-cheat-checks"}, "tests": rows}}, indent=2) + "\n",
+    encoding="utf-8",
+)
+CTRF
+
 exit 0

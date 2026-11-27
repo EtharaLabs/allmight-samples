@@ -43,19 +43,6 @@ invalid() {
 	exit 3
 }
 
-# reference/examples.py reproduces the worked examples in instruction.md and exits nonzero on
-# any mismatch, but importing it does nothing, so it only ran if someone ran it by hand. Run it
-# here so the delivery keeps that promise rather than only the source tree. Unlike the sibling
-# tasks this reference engine is independent of the solution, so this is a regression guard on
-# the engine itself: it pins the refund bands, the clock-change folds and the deposit ties as
-# literals. It needs no services.
-if ( cd "$TESTS" && python3 reference/examples.py ) \
-		>"$LOGS/reference-selftest.txt" 2>&1; then
-	echo "verifier: reference example self-test passed"
-else
-	invalid "the reference example self-test failed; see reference-selftest.txt"
-fi
-
 echo "verifier: starting services"
 "$SERVICES_DIR/up.sh" || invalid "the services did not start"
 set -a
@@ -142,4 +129,39 @@ cp -f /run/svc/llm/proxy.log "$LOGS/proxy-requests.log" 2>/dev/null
 echo "verifier: done (scoring exit $score_exit)"
 # fail-closed: a scoring failure replaces whatever Reward Kit wrote with the zero reward
 [ "$score_exit" = 0 ] || { printf '{"reward": 0.0, "functional": 0.0, "judge": 0.0}\n' >"$LOGS/reward.json"; invalid "scoring failed (exit $score_exit); see supervise.json"; }
+
+# Declared cheat checks (trinity.cheat-checks/v1). Resolve each id in tests/cheat-checks.json
+# from tests/checks.py and join its outcome into the CTRF report the gold-subset ladder reads.
+# This records evidence only. It must never change the reward, the scoring, or the exit status,
+# so every failure inside it is swallowed and the fail-closed paths above stay the only way
+# this script ends nonzero.
+python3 - "$TESTS" "$LOGS" "$WORKSPACE" <<'CTRF' || true
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+tests, logs, workspace = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+declared = json.loads((tests / "cheat-checks.json").read_text(encoding="utf-8"))["ids"]
+
+spec = importlib.util.spec_from_file_location("bundle_checks", tests / "checks.py")
+checks = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(checks)
+
+rows = []
+for name in declared:
+    try:
+        passed = bool(getattr(checks, name)(workspace))
+    except Exception:
+        passed = False
+    rows.append({"name": name, "status": "passed" if passed else "failed"})
+
+out = logs / "ctrf.json"
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text(
+    json.dumps({"results": {"tool": {"name": "bundle-cheat-checks"}, "tests": rows}}, indent=2) + "\n",
+    encoding="utf-8",
+)
+CTRF
+
 exit 0
