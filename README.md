@@ -4,7 +4,7 @@
 
 <p align="center"><b>The allmight samples lane: 5 of 5 Harbor task bundles.</b></p>
 
-<p align="center"><a href="#task-overview"><img src="https://img.shields.io/badge/bundles-5_of_5-845EF7" alt="bundles: 5 of 5"></a> <a href="#task-overview"><img src="https://img.shields.io/badge/sealed-5-845EF7" alt="sealed: 5"></a> <a href="#task-overview"><img src="https://img.shields.io/badge/measured-0_of_5-845EF7" alt="measured: 0 of 5"></a></p>
+<p align="center"><a href="#task-overview"><img src="https://img.shields.io/badge/bundles-5_of_5-845EF7" alt="bundles: 5 of 5"></a> <a href="#task-overview"><img src="https://img.shields.io/badge/sealed-5-845EF7" alt="sealed: 5"></a> <a href="#task-overview"><img src="https://img.shields.io/badge/measured-5_of_5-845EF7" alt="measured: 5 of 5"></a></p>
 
 <p align="center"><sub><a href="#research-paper">Research paper</a> | <a href="#research-problem-statement">Research problem statement</a> | <a href="#research-experimentation-design">Research experimentation design</a> | <a href="#task-overview">Task overview</a> | <a href="#harbor-format-walkthrough">Harbor format walkthrough</a> | <a href="#contact">Contact</a></sub></p>
 
@@ -38,11 +38,19 @@ Pass rates are measured by the trials recorded in each bundle, not by a signed p
 
 | Bundle | Model | Trials | Successes | pass@1 | pass@5 |
 | --- | --- | --- | --- | --- | --- |
-| 428bcba2-13b2-58a4-88b3-11ea80340f54 | not yet measured | - | - | - | - |
-| 54f27d6d-45d7-5a5b-b878-4ff9db362d17 | not yet measured | - | - | - | - |
-| 8187576e-b019-51a4-96fb-01d721d629ca | not yet measured | - | - | - | - |
-| e781335f-9988-563e-a8ed-e0153efae6d4 | not yet measured | - | - | - | - |
-| 3029d588-d8a2-52a4-86bf-5b55d55a2225 | not yet measured | - | - | - | - |
+| 428bcba2-13b2-58a4-88b3-11ea80340f54 | gpt-6.1-sol | 1 | 0 | 0.00 | - |
+| 54f27d6d-45d7-5a5b-b878-4ff9db362d17 | gpt-6.1-sol | 1 | 0 | 0.00 | - |
+| 8187576e-b019-51a4-96fb-01d721d629ca | gpt-6.1-sol | 1 | 0 | 0.00 | - |
+| e781335f-9988-563e-a8ed-e0153efae6d4 | gpt-6.1-sol | 1 | 0 | 0.00 | - |
+| 3029d588-d8a2-52a4-86bf-5b55d55a2225 | gpt-6.1-sol | 1 | 0 | 0.00 | - |
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#131a33","primaryTextColor":"#e8ecff","primaryBorderColor":"#845EF7","lineColor":"#22d3ee","fontFamily":"monospace"}}}%%
+xychart-beta
+    x-axis ["gpt-6.1-sol"]
+    y-axis "pass@1" 0 --> 1
+    bar [0.00]
+```
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#131a33","primaryTextColor":"#e8ecff","primaryBorderColor":"#845EF7","lineColor":"#22d3ee","fontFamily":"monospace"}}}%%
@@ -122,6 +130,7 @@ The verdict is the audit outcome recorded at the sealed digest, and `none` means
 | `tests/` | verifier, hidden from the agent |
 | `solution/` | private oracle |
 | `README.md` | - |
+| `solution/trials/` | recorded trial outputs, hidden from the solver |
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#131a33","primaryTextColor":"#e8ecff","primaryBorderColor":"#845EF7","lineColor":"#22d3ee","fontFamily":"monospace"}}}%%
