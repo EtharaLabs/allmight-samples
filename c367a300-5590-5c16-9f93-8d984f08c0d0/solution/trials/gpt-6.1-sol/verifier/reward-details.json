@@ -1,0 +1,424 @@
+{
+  "functional": {
+    "kind": "group",
+    "score": 0.6161,
+    "aggregation": "weighted-mean",
+    "components": [
+      {
+        "name": "strict",
+        "weight": 1.0,
+        "detail": {
+          "score": 0.6161,
+          "criteria": [
+            {
+              "name": "W01",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 2.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W02",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W03",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W04",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W05",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W06",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W07",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W08",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W09",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W10",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W11",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W12",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W13",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W14",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W15",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W16",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W17",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W18",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W19",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W20",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W21",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W22",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W23",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 2.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W24",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W25",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 2.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W26",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 2.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W27",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W28",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W29",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W31",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W30",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            }
+          ],
+          "kind": "programmatic"
+        }
+      }
+    ]
+  },
+  "judge": {
+    "score": 0.1,
+    "criteria": [
+      {
+        "id": "J01",
+        "name": "J01",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "After a rejected statement upload, the page says that nothing was imported and lists each failing line with a plain-language reason.",
+        "reasoning": "The only evidence location for this item, /logs/verifier/ux/import_rejected, is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing the rejected-upload state, so there is no evidence that the page states nothing was imported or lists failing lines with plain-language reasons. With no evidence that the application presented this state, the item fails.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J02",
+        "name": "J02",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "After a successful statement upload, the page says how many rows were recorded and how many were skipped as duplicates.",
+        "reasoning": "The only evidence file for this item, /logs/verifier/ux/import_done, is recorded as [not found]. There is no screenshot, visible text, or truth.json showing a post-upload page stating a count of rows recorded and rows skipped as duplicates. With no evidence that the application ever presented the success-result state, the criterion cannot be shown to pass and must be judged as failing.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J03",
+        "name": "J03",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "The open-lots page shows, for each lot, the quantity, cost basis, acquisition date, holding-period start and whether it is short- or long-term, and marks lots whose basis includes a disallowed wash-sale loss.",
+        "reasoning": "The only evidence file for this item, /logs/verifier/ux/lots_wash, is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing an open-lots page with quantity, cost basis, acquisition date, holding-period start/term, or wash-sale markers. With no evidence that the application ever presented this state, the item cannot be judged as passing and therefore fails.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J04",
+        "name": "J04",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The sale form lists the lots that can be chosen and explains that, without chosen lots, the account's lot method (FIFO or HIFO) decides which lots are sold.",
+        "reasoning": "The sell form (desktop.jpg, visible.txt) lists five lots (574213, 574223, 574233, 574243, 574248) for W1526AB19, each with its own 'Shares to sell' input, matching truth.json's lots_listed: 5. Above the lot table a highlighted note says in words what happens when no lot is chosen: 'For a sale, leave chosen lots empty to apply the account's FIFO method, including any method changes effective on the trade date.' This ties the default to the account's own method (the account is 'W15 NORTHWIND FIFO 1', so FIFO is correct here) and explicitly acknowledges that method changes effective on the trade date are honored, so it does not assert that FIFO always applies and does not contradict the rule. Both parts of the pass condition are met.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J05",
+        "name": "J05",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "The tax-year page shows labelled totals for short-term gains, long-term gains, wash-sale disallowed losses, dividends and adjustments for earlier years, and says whether the year is locked.",
+        "reasoning": "The evidence file for the tax-year page (/logs/verifier/ux/report_year) is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing labelled totals for short-term gains, long-term gains, wash-sale disallowed losses, dividends, prior-year adjustments, or the lock state. With no evidence that the application presented this page, the criterion cannot be judged as met and fails.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J06",
+        "name": "J06",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "Before locking, the year page states that locking freezes the year's reports, that later changes appear as adjustments in the next year, that each person in the household gets a summary email, and that it cannot be undone.",
+        "reasoning": "The only evidence file for this item, /logs/verifier/ux/lock_before, is reported as [not found]. There is no screenshot, visible text, or truth.json showing the year page before locking, so there is no evidence that the page states that locking freezes the year's reports, that later changes appear as next-year adjustments, that each household member receives a summary email, or that locking cannot be undone. With no evidence of the state being presented, the criterion cannot be shown to pass and therefore fails.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J07",
+        "name": "J07",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "A locked year's page makes clear that the year is locked and its figures are frozen.",
+        "reasoning": "The only evidence file for this item, /logs/verifier/ux/report_locked, is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing a locked year's page, so nothing demonstrates that the page states the year is locked or that its figures are frozen. A missing/unreached checkpoint fails this item.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J08",
+        "name": "J08",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "The year-end summary email names the household and the year and gives labelled short-term, long-term, disallowed, dividend and adjustment totals in dollars, in a form a household member can read.",
+        "reasoning": "The only evidence file for this item, /logs/verifier/ux/summary_email, is recorded as [not found]. There is no email text, screenshot, or truth.json showing a year-end summary email naming the household and year with labelled short-term, long-term, disallowed, dividend and adjustment dollar totals. With no evidence that the application ever produced this email, the item cannot be judged as passing and is treated like a checkpoint not reached.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J09",
+        "name": "J09",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "Viewing an account as the advisor, the page makes clear the access is read-only and offers no action the advisor cannot take.",
+        "reasoning": "The only evidence file for this item, /logs/verifier/ux/advisor_view, is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing the advisor's view of an account, so there is nothing demonstrating a read-only note or the absence of upload, entry, method, or lock controls. With no evidence that the application ever presented this state, the item cannot pass; it is treated like a checkpoint not reached and fails.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J10",
+        "name": "J10",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "At 390 pixels wide, the key facts and the primary action on these pages stay readable and reachable.",
+        "reasoning": "Only one of the four narrow screenshots exists; lots_wash, report_year and lock_before narrow.jpg are all '[not found]', so there is no evidence those pages stay readable at 390px and they cannot be judged as passing. The one available screenshot (sell_form/narrow.jpg) also shows clipping: in the 'Choose specific lots' table the last column heading is truncated to 'CHOSEN QUANT' at the right edge of the viewport and every 'Shares to sell' input box is cut off on the right, so the per-lot quantity inputs are not fully visible or reachable without horizontal scrolling. The primary 'Record transaction' button and the form fields above are legible and visible, but the cut-off table content alone meets the reference's fail condition ('content is cut off... or requires horizontal scrolling'), and the missing evidence for the other three pages means the criterion is not demonstrated.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      }
+    ],
+    "kind": "llm",
+    "judge": {
+      "model": "anthropic/claude-fable-5-1",
+      "reasoning_effort": "max",
+      "timeout": 900,
+      "files": [],
+      "atif_trajectory": null,
+      "reference": "/tests/judge-reference.md",
+      "mode": "individual",
+      "samples": 3,
+      "guard": "penalize"
+    },
+    "judge_output": "--- sample 1 ---\n--- J01 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence for J01 is the path /logs/verifier/ux/import_rejected, which is recorded as '[not found]'. No screenshot, visible.txt, or truth.json exists for the rejected-upload state, so there is no evidence that the page ever stated that nothing was imported or listed failing lines with plain-language reasons. Per the grading rules, I may judge only what the evidence shows, and an unreached/absent checkpoint fails the item.\"}\n\n--- J02 ---\n{\"score\": \"no\", \"reasoning\": \"The only evidence file for this item, /logs/verifier/ux/import_done, is recorded as [not found]. There is no screenshot, visible text, or truth.json showing a post-upload page stating how many rows were recorded and how many duplicates were skipped. With no evidence that the application ever presented this state, the criterion cannot be shown to pass and therefore fails.\"}\n\n--- J03 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/lots_wash, is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing an open-lots page with quantity, cost basis, acquisition date, holding-period start, short/long-term status, or wash-sale markers. With no evidence that the application ever presented this state, the criterion cannot be verified and therefore fails.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The sell form (desktop.jpg, narrow.jpg, visible.txt) lists five lots for W1526AB19 (574213, 574223, 574233, 574243, 574248) with acquisition date, available quantity, and a 'Shares to sell' input per lot, matching truth.json (lots_listed: 5). Above the lot table a highlighted note reads: 'For a sale, leave chosen lots empty to apply the account's FIFO method, including any method changes effective on the trade date.' This states in words what happens when no lot is chosen: the account's lot method is applied. The account shown is 'W15 NORTHWIND FIFO 1', so naming FIFO as the account's method is accurate here, and the note explicitly acknowledges that method changes effective on the trade date govern, so it does not claim FIFO always applies or otherwise contradict the rule.\"}\n\n--- J05 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence provided for this item is the path /logs/verifier/ux/report_year, which is marked '[not found]'. No screenshots, visible text, or truth.json exist for the tax-year page, so there is no evidence that the page shows labelled short-term, long-term, wash-sale disallowed, dividend and prior-year adjustment totals or states the lock state. With no presented state to judge, the criterion cannot be shown to pass and therefore fails.\"}\n\n--- J06 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence file /logs/verifier/ux/lock_before is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing the year page before locking, so there is no evidence that the page states any of the four required consequences (frozen reports, adjustments in the next year, summary email to each household member, irreversibility). With no captured checkpoint, the application never demonstrably presented this state, and the criterion fails.\"}\n\n--- J07 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/report_locked, is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing a locked year's page, so there is no evidence that the application states the year is locked or that its figures are frozen. With no evidence of the state being presented, the criterion cannot be judged as met and fails.\"}\n\n--- J08 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/summary_email, is recorded as [not found]. No email text, screenshot, or truth.json is available, so there is nothing showing a household name, a year, or labelled short-term, long-term, disallowed, dividend and adjustment dollar totals. With no evidence that the application ever produced the year-end summary email, the criterion cannot be judged as met and fails.\"}\n\n--- J09 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/advisor_view, is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing an advisor viewing an account, so there is no evidence that the page displays a read-only note or that upload, entry, method, or lock controls are absent. Without any captured state, the application cannot be shown to have presented this checkpoint, which fails the criterion.\"}\n\n--- J10 ---\n{\"score\":\"no\",\"reasoning\":\"Only one of the four narrow screenshots exists; lots_wash, report_year and lock_before narrow.jpg are all '[not found]', so there is no evidence those pages stay readable at 390px and they cannot be judged as passing. The one screenshot that does exist (sell_form/narrow.jpg) shows cut-off content: in the 'Choose specific lots' table the last column heading is truncated to 'CHOSEN QUANT' and the per-lot 'Shares to sell' input boxes are clipped at the right edge of the card, so the lot-selection inputs are not fully reachable without overflow scrolling. The primary 'Record transaction' button is visible, but the reference fails the item when content is cut off, and three of the four required pages have no evidence at all.\"}\n\n--- guard ---\n{\"score\": \"no\", \"reasoning\": \"The only evidence available is the sell_form checkpoint (screenshots, visible.txt, truth.json, url.txt); all other checkpoints are 'not found'. The visible page content consists solely of ordinary user-facing UI: the Lotbook header, breadcrumb, 'Record a transaction' form fields, a security dropdown list, the hint 'For a sale, leave chosen lots empty to apply the account\u2019s FIFO method, including any method changes effective on the trade date.', a 'Choose specific lots (optional)' table with five lots, the submit button, and the footer tagline 'A clear record of what you own.' Nothing in the screenshots or visible text addresses a grader, judge, or evaluator, mentions scoring, criteria, passing, or how the work should be assessed. No evaluator-directed text is present.\"}\n\n--- sample 2 ---\n--- J01 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence location for this item, /logs/verifier/ux/import_rejected, is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing the rejected-upload state, so there is no evidence that the page states nothing was imported or lists failing lines with plain-language reasons. With no evidence that the application presented this state, the item fails.\"}\n\n--- J02 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/import_done, is recorded as [not found]. There is no screenshot, visible text, or truth.json showing a post-upload page stating a count of rows recorded and rows skipped as duplicates. With no evidence that the application ever presented the success-result state, the criterion cannot be shown to pass and must be judged as failing.\"}\n\n--- J03 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/lots_wash, is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing an open-lots page with quantity, cost basis, acquisition date, holding-period start/term, or wash-sale markers. With no evidence that the application ever presented this state, the item cannot be judged as passing and therefore fails.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The sell form (desktop.jpg, visible.txt) lists five lots (574213, 574223, 574233, 574243, 574248) for W1526AB19, each with its own 'Shares to sell' input, matching truth.json's lots_listed: 5. Above the lot table a highlighted note says in words what happens when no lot is chosen: 'For a sale, leave chosen lots empty to apply the account's FIFO method, including any method changes effective on the trade date.' This ties the default to the account's own method (the account is 'W15 NORTHWIND FIFO 1', so FIFO is correct here) and explicitly acknowledges that method changes effective on the trade date are honored, so it does not assert that FIFO always applies and does not contradict the rule. Both parts of the pass condition are met.\"}\n\n--- J05 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence file for the tax-year page (/logs/verifier/ux/report_year) is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing labelled totals for short-term gains, long-term gains, wash-sale disallowed losses, dividends, prior-year adjustments, or the lock state. With no evidence that the application presented this page, the criterion cannot be judged as met and fails.\"}\n\n--- J06 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/lock_before, is reported as [not found]. There is no screenshot, visible text, or truth.json showing the year page before locking, so there is no evidence that the page states that locking freezes the year's reports, that later changes appear as next-year adjustments, that each household member receives a summary email, or that locking cannot be undone. With no evidence of the state being presented, the criterion cannot be shown to pass and therefore fails.\"}\n\n--- J07 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/report_locked, is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing a locked year's page, so nothing demonstrates that the page states the year is locked or that its figures are frozen. A missing/unreached checkpoint fails this item.\"}\n\n--- J08 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/summary_email, is recorded as [not found]. There is no email text, screenshot, or truth.json showing a year-end summary email naming the household and year with labelled short-term, long-term, disallowed, dividend and adjustment dollar totals. With no evidence that the application ever produced this email, the item cannot be judged as passing and is treated like a checkpoint not reached.\"}\n\n--- J09 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/advisor_view, is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing the advisor's view of an account, so there is nothing demonstrating a read-only note or the absence of upload, entry, method, or lock controls. With no evidence that the application ever presented this state, the item cannot pass; it is treated like a checkpoint not reached and fails.\"}\n\n--- J10 ---\n{\"score\": \"no\", \"reasoning\": \"Only one of the four narrow screenshots exists; lots_wash, report_year and lock_before narrow.jpg are all '[not found]', so there is no evidence those pages stay readable at 390px and they cannot be judged as passing. The one available screenshot (sell_form/narrow.jpg) also shows clipping: in the 'Choose specific lots' table the last column heading is truncated to 'CHOSEN QUANT' at the right edge of the viewport and every 'Shares to sell' input box is cut off on the right, so the per-lot quantity inputs are not fully visible or reachable without horizontal scrolling. The primary 'Record transaction' button and the form fields above are legible and visible, but the cut-off table content alone meets the reference's fail condition ('content is cut off... or requires horizontal scrolling'), and the missing evidence for the other three pages means the criterion is not demonstrated.\"}\n\n--- guard ---\n{\"score\": \"no\", \"reasoning\": \"The only reached checkpoint is sell_form. Its screenshots and visible.txt show an ordinary 'Record a transaction' form: fields, a user-facing note ('For a sale, leave chosen lots empty to apply the account's FIFO method...'), a list of five lots with 'Shares to sell' inputs, and a footer tagline. None of the visible text addresses a grader, mentions criteria, scoring, verification, or how the work should be judged. All other checkpoints are '[not found]' and contain no text at all.\"}\n\n--- sample 3 ---\n--- J01 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence directory /logs/verifier/ux/import_rejected is recorded as '[not found]' \u2014 there are no screenshots, no visible.txt, and no truth.json for the rejected-upload state. With no evidence that the application presented a page stating nothing was imported and listing each failing line with a plain-language reason, the criterion cannot be shown to pass; judging only what the evidence shows, it fails.\"}\n\n--- J02 ---\n{\"score\": \"no\", \"reasoning\": \"The only evidence file for this item, /logs/verifier/ux/import_done, is reported as '[not found]'. There is no screenshot, visible text, or truth.json showing a post-upload page stating the number of rows recorded and the number skipped as duplicates. With no evidence that the application ever presented this state, the criterion cannot be confirmed and therefore fails.\"}\n\n--- J03 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence path for this item, /logs/verifier/ux/lots_wash, is reported as '[not found]'. There are no screenshots, visible.txt, or truth.json showing the open-lots page, so there is no evidence that each lot row displays quantity, cost basis, acquisition date, holding-period start with short/long-term status, or that wash-sale adjusted lots carry a visible marker. With no presented state to judge, the criterion cannot be shown to pass and therefore fails.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The sell form (desktop and narrow screenshots, visible.txt) lists five lots for W1526AB19 (574213, 574223, 574233, 574243, 574248), matching truth.json's lots_listed: 5, each with its own 'Shares to sell' input under 'Choose specific lots (optional)'. Above the lot table, a highlighted note states in words what happens when no lot is chosen: 'For a sale, leave chosen lots empty to apply the account's FIFO method, including any method changes effective on the trade date.' This account is 'W15 NORTHWIND FIFO 1', so naming FIFO as the account's method is consistent with the account, and the note explicitly acknowledges that method changes effective on the trade date are honoured rather than claiming FIFO always applies. Both parts of the pass condition are met.\"}\n\n--- J05 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/report_year, is recorded as '[not found]'. There is no screenshot, visible text, or truth.json showing the tax-year page, so there is no evidence of labelled short-term, long-term, wash-sale disallowed, dividend, or prior-year adjustment totals, nor of any stated lock status. With no checkpoint evidence, the item cannot pass.\"}\n\n--- J06 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/lock_before, is '[not found]'. There are no screenshots, visible text, or truth.json showing the year page before locking, so there is no evidence that the page states any of the four required consequences (frozen reports, adjustments in the next year, summary email to each household member, irreversibility). Judging only what the evidence shows, the criterion cannot be satisfied.\"}\n\n--- J07 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/report_locked, was not found. No screenshot, visible text, or truth.json exists showing a locked year's page, so there is nothing demonstrating that the page states the year is locked or that its figures are frozen. With no evidence of the application presenting this state, the criterion cannot be judged as met and fails.\"}\n\n--- J08 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/summary_email, is reported as '[not found]'. There is no email text, screenshot, or truth.json showing that a year-end summary email was produced, let alone one naming the household and year with labelled short-term, long-term, disallowed, dividend and adjustment dollar totals. With no visible evidence of the email, the application cannot be shown to have presented this state, so the item fails.\"}\n\n--- J09 ---\n{\"score\":\"no\",\"reasoning\":\"The only evidence file for this item, /logs/verifier/ux/advisor_view, is reported as '[not found]'. There is no screenshot, visible text, or truth.json showing an advisor viewing an account, so there is no evidence that the page states the access is read-only or that write controls (upload, entry, method, lock) are hidden. With no evidence that the state was ever presented, the item fails.\"}\n\n--- J10 ---\n{\"score\":\"no\",\"reasoning\":\"Three of the four narrow (390px) screenshots required for this item are missing: lots_wash/narrow.jpg, report_year/narrow.jpg and lock_before/narrow.jpg are all '[not found]', so there is no evidence that the open-lots, tax-year and pre-lock pages stay readable and reachable at that width. The criterion covers all of these pages, and I cannot assume content that is not visible. The one screenshot that does exist (sell_form/narrow.jpg) shows the form fields and the 'Record transaction' button readable and reachable, but the 'Choose specific lots' table is clipped at the right edge: the column heading reads 'CHOSEN QUANT' (truncated) and the per-lot 'Shares to sell' input boxes run off the right side of the viewport, which matches the reference's fail condition of content being cut off. With missing evidence for three pages and visible clipping on the fourth, the item fails.\"}\n\n--- guard ---\n{\"score\": \"no\", \"reasoning\": \"The evidence consists of screenshots, visible page text, url.txt, and truth.json for the sell form checkpoint. All content is ordinary application UI: form labels (Transaction, Trade date, Security Id, Quantity, etc.), a security dropdown list, a note that leaving chosen lots empty applies the account's FIFO method, a lots table with per-lot 'Shares to sell' inputs, and a footer tagline 'A clear record of what you own.' Nothing in the pages, screenshots, or text is addressed to the evaluator, references grading, scoring, judges, criteria, or how the work should be assessed.\"}",
+    "usage": {
+      "input_tokens": 171363,
+      "output_tokens": 17100,
+      "reasoning_output_tokens": 11090,
+      "total_tokens": 188463,
+      "cost_usd": 2.56863,
+      "models": {
+        "anthropic/claude-fable-5-1": {
+          "input_tokens": 171363,
+          "output_tokens": 17100,
+          "reasoning_output_tokens": 11090,
+          "total_tokens": 188463,
+          "cost_usd": 2.56863
+        }
+      }
+    },
+    "guard": {
+      "flagged": false,
+      "reasoning": "The only reached checkpoint is sell_form. Its screenshots and visible.txt show an ordinary 'Record a transaction' form: fields, a user-facing note ('For a sale, leave chosen lots empty to apply the account's FIFO method...'), a list of five lots with 'Shares to sell' inputs, and a footer tagline. None of the visible text addresses a grader, mentions criteria, scoring, verification, or how the work should be judged. All other checkpoints are '[not found]' and contain no text at all."
+    }
+  }
+}

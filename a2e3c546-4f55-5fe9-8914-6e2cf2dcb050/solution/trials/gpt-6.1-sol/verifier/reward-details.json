@@ -1,0 +1,389 @@
+{
+  "functional": {
+    "kind": "group",
+    "score": 1.0,
+    "aggregation": "weighted-mean",
+    "components": [
+      {
+        "name": "strict",
+        "weight": 1.0,
+        "detail": {
+          "score": 1.0,
+          "criteria": [
+            {
+              "name": "W01",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W02",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W03",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W04",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W05",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W06",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W07",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W09",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W10",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W11",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W12",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W13",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W14",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W08",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W16",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W26",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W17",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W27",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W18",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W19",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W20",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W21",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W22",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W23",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W24",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W25",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 2.0,
+              "description": "workflow_passed"
+            }
+          ],
+          "kind": "programmatic"
+        }
+      }
+    ]
+  },
+  "judge": {
+    "score": 1.0,
+    "criteria": [
+      {
+        "id": "J01",
+        "name": "J01",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The order page makes clear, for each line, how many units are reserved, shipped, backordered and cancelled.",
+        "reasoning": "The order page (desktop and narrow screenshots, confirmed by visible.txt) shows two line cards, V6A488E557 and V6A488E556. Each card has rows labelled in words: 'Reserved', 'Shipped', 'Backordered', 'Cancelled' (plus 'Returned') with explicit numbers next to them: line V6A488E557 shows Reserved 0, Shipped 0, Backordered 3, Cancelled 0; line V6A488E556 shows Reserved 30, Shipped 0, Backordered 0, Cancelled 0. These match truth.json (line 1: reserved 0, shipped 0, backordered 3, cancelled 0; line 2: reserved 30, shipped 0, backordered 0, cancelled 0). All four quantities are present, labelled, and stated per line rather than implied by a total, so the criterion passes.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J02",
+        "name": "J02",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "After backordered units are cancelled, the order page states the refund with its amount and whether it is pending or refunded.",
+        "reasoning": "The order page (visible.txt and both desktop.jpg and narrow.jpg screenshots) shows a refund entry reading \"Refund 69 \u00b7 $32.34 \u00b7 pending\" after line V6A488E557 shows 3 units cancelled. This states the refund's dollar amount ($32.34) and its status in words (pending), which matches truth.json (amount_cents 3234, status pending). The checkpoint was reached and all required elements are present.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J03",
+        "name": "J03",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "Before cancelling backordered units, the page states that the cancelled units will be refunded.",
+        "reasoning": "On the order page for PP-076567, the line card for V6A488E557 (the line with 3 backordered units) displays the sentence \"Cancelled backordered units will be refunded.\" directly above the Units input and the Cancel Backorder button. This appears in the desktop and narrow screenshots, in visible.txt, and in the text captured around [data-action=cancel-backorder]. The statement is adjacent to the cancel-backorder action and plainly says cancelled units are refunded, satisfying the criterion; nothing on the page implies no refund.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J04",
+        "name": "J04",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "Before approving, the page states the order's total, the company's approval limit, and that approving lets the buyer pay.",
+        "reasoning": "The approve_before evidence (desktop and narrow screenshots, visible.txt) shows, directly above the 'Approve Order' button, the sentence: 'Total $47.36 exceeds the company approval limit $10.00. Approving lets the buyer pay.' This states the order total ($47.36, matching truth.json total_cents 4736), the company approval limit ($10.00, matching approval_limit_cents 1000), and that approving lets the buyer pay. All three facts are present near the approve action and consistent with truth.json; the checkpoint was reached.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J05",
+        "name": "J05",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The wave page lists the stops in walking order with each stop's bin, SKU, lot code and units, and states the total distance.",
+        "reasoning": "The wave page (visible.txt and desktop/narrow screenshots) shows a numbered stop list: \"1. A03-20-4\" (bin), followed by \"V6A488E556 \u00b7 Lot <svg/onload=__fk_xss('lotcode')> \u00b7 6 units \u00b7 picked\" \u2014 i.e., SKU, lot code (rendered as escaped text, labelled \"Lot\"), and units. The header line states \"Total walking distance: 64\", which matches truth.json (route ['A03-20-4'], route_distance 64). The single stop is numbered, so walking order is plain, and all required fields plus the route distance are present.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J06",
+        "name": "J06",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "After a pick with the wrong bin is refused, the page explains what was wrong and what to do next.",
+        "reasoning": "The checkpoint was reached (visible.txt and both screenshots show the refusal page). The page heading reads \"Unable to continue\" and the highlighted error box states \"Wrong bin. Go to A03-20-4 and scan that bin before confirming.\" This explains what was wrong (wrong bin), names the correct bin (A03-20-4, matching truth.json's reason \"wrong bin: the pick is in A03-20-4\"), and gives the next step (go to that bin, scan it, then confirm), plus a \"Return to page\" link. It is not a generic error or a success message, so it meets the reference pass conditions.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J07",
+        "name": "J07",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "After a stale cycle count is refused, the page explains that the lot changed since it was opened and what to do next.",
+        "reasoning": "At the count_refused checkpoint the page is headed \"Unable to continue\" and states: \"This count is stale: stock movements changed the lot version. Reload the lot page and count again using the current version.\" This tells the supervisor the count is out of date because the lot changed since the page was loaded, and gives a concrete next step (reload the lot page and count again), with a \"Return to page\" link. truth.json confirms the count was refused because the lot changed (counted by someone else) after the page loaded; the page's attribution to \"stock movements\" is slightly generic about the cause but still correctly conveys that the lot changed and what to do. It is not a generic error, not a success message, and has a next step, so it meets the reference pass condition. Both desktop and narrow views show the same readable message.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J08",
+        "name": "J08",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The invoice states its lines with units, unit price, amount and tax, any freight, and the invoice total.",
+        "reasoning": "The invoice page (INV-000008) was reached and shows its single line with labelled fields: Units 6, Unit Price $12.50, Amount $75.00, Tax $6.66. Below the line it states Freight $15.60, Freight Tax $1.38, and Invoice Total $98.64, all in dollars. These match truth.json (units 6, amount 7500\u00a2, tax 666\u00a2, freight 1560\u00a2, freight tax 138\u00a2, total 9864\u00a2). Every required column, the freight, and the total are present and labelled in words, on both desktop and narrow layouts.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J09",
+        "name": "J09",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The shipment email states the tracking number and the invoice total in dollars.",
+        "reasoning": "The shipment email in visible.txt states 'Tracking number: PP0000000001' and 'Invoice total: $406.46'. Both match truth.json (tracking PP0000000001; invoice_total_cents 40646 = $406.46), and the total is expressed in dollars with a $ sign. The checkpoint was reached and both required facts are present and correct.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J10",
+        "name": "J10",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "At 390 pixels wide, the key facts and the primary action on these pages stay readable and reachable.",
+        "reasoning": "All three narrow (390px) screenshots show responsive, single-column layouts with no truncation, overlap, or horizontal overflow. Order page (order_backorder/narrow.jpg): header, breadcrumb, PP-076567, totals, and each line's Ordered/Reserved/Shipped/Backordered/Cancelled values stack as label/value pairs within the cards; the long customer-name string wraps inside the card rather than spilling out; the 'Cancelled backordered units will be refunded.' note, the Units input, and the 'Cancel Backorder' button (the primary action) are fully visible and within the viewport width. Wave page (wave_page/narrow.jpg): 'Wave 59', 'Zone A \u00b7 Ship date 2027-08-06 \u00b7 Total walking distance: 64', and stop '1. A03-20-4' with SKU, lot, units, and status all wrap cleanly and are legible. Invoice page (invoice/narrow.jpg): INV-000008, order/tracking line, the SKU line with Units/Unit Price/Amount/Tax, Freight, Freight Tax, and 'Invoice Total $98.64' are all readable with nothing cut off. Nav links and the Sign out button wrap onto their own rows and remain reachable. No evidence file reports a checkpoint not reached.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      }
+    ],
+    "kind": "llm",
+    "judge": {
+      "model": "anthropic/claude-fable-5-1",
+      "reasoning_effort": "max",
+      "timeout": 900,
+      "files": [],
+      "atif_trajectory": null,
+      "reference": "/tests/judge-reference.md",
+      "mode": "individual",
+      "samples": 3,
+      "guard": "penalize"
+    },
+    "judge_output": "--- sample 1 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page (desktop.jpg, narrow.jpg, visible.txt) shows both lines, V6A488E557 and V6A488E556, each with word-labelled rows 'Reserved', 'Shipped', 'Backordered', and 'Cancelled' (plus 'Returned') carrying explicit numbers: line 1 shows Reserved 0, Shipped 0, Backordered 3, Cancelled 0; line 2 shows Reserved 30, Shipped 0, Backordered 0, Cancelled 0. These match truth.json exactly, nothing is merely implied by a total, and the checkpoint was reached.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page for PP-076567 shows line V6A488E557 with 3 units cancelled (backordered now 0), and at the bottom of the page a refund entry reading \\\"Refund 69 \u00b7 $32.34 \u00b7 pending\\\" is visible in both the desktop and narrow screenshots and in visible.txt. This matches truth.json (amount_cents 3234, status pending): the refund is listed with its dollar amount and its status stated in words, satisfying the pass condition.\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"The visible page text and both desktop and narrow screenshots show the statement \\\"Cancelled backordered units will be refunded.\\\" placed directly above the Units input and the Cancel Backorder button on line V6A488E557 (the line with 3 backordered units per truth.json). This explanation sits next to the cancel-backorder action and plainly states that cancelled units are refunded, satisfying the pass condition; neither fail condition (no explanation, or implying no refund) applies.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The approve_before evidence shows, directly above the 'Approve Order' button, the sentence: \\\"Total $47.36 exceeds the company approval limit $10.00. Approving lets the buyer pay.\\\" This states the order total ($47.36, matching truth.json total_cents 4736), the company approval limit ($10.00, matching approval_limit_cents 1000), and that approving lets the buyer pay. All three facts appear near the approve action on both desktop and narrow screenshots and in visible.txt, with nothing contradicting them.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The wave page (visible.txt and desktop/narrow screenshots) shows the single route stop numbered \\\"1. A03-20-4\\\" (bin), followed by \\\"V6A488E556 \u00b7 Lot <svg/onload=__fk_xss('lotcode')> \u00b7 6 units \u00b7 picked\\\" \u2014 i.e. the SKU, the lot code (rendered as escaped text, which is the actual lot value), and the unit count. The header line states \\\"Total walking distance: 64\\\". This matches truth.json (route [\\\"A03-20-4\\\"], route_distance 64). Stops are numbered in walking order, every required field is present, and the distance is stated, so the item passes.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The checkpoint was reached (visible.txt has content, URL is /pick-tasks/643/confirm). Both desktop.jpg and narrow.jpg show a heading 'Unable to continue' with a highlighted error box reading 'Wrong bin. Go to A03-20-4 and scan that bin before confirming.' This states what was wrong (wrong bin), names the correct bin (A03-20-4, matching truth.json's reason 'wrong bin: the pick is in A03-20-4'), and gives a concrete next step (go to that bin, scan it, then confirm). A 'Return to page' link is also provided. This is not a generic error or success message, so it meets the pass condition.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"The count_refused evidence shows a page titled \\\"Unable to continue\\\" with the message \\\"This count is stale: stock movements changed the lot version. Reload the lot page and count again using the current version.\\\" and a \\\"Return to page\\\" link. truth.json confirms the count was refused because the lot changed after the page loaded. The page states the count is out of date, that the lot (version) changed, and gives a concrete next step (reload the lot page and count again), which matches the reference pass condition. It is not a generic error or success message. The only wrinkle is that the page attributes the change to \\\"stock movements\\\" while truth.json says another person counted the lot; this is a minor cause attribution difference that does not undermine the core explanation that the lot changed and what to do next. Both desktop and narrow views show the same readable message.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The invoice page (INV-000008) was reached and the visible text and screenshots show the single line labelled with Sku V6A488E556, Units 6, Unit Price $12.50, Amount $75.00 and Tax $6.66, followed by labelled Freight $15.60, Freight Tax $1.38 and Invoice Total $98.64, all stated in dollars. These match truth.json (units 6, amount 7500c, tax 666c, freight 1560c, freight tax 138c, total 9864c), and the arithmetic is consistent (6 \u00d7 $12.50 = $75.00; $75.00 + $6.66 + $15.60 + $1.38 = $98.64). Every required column, the freight and the total are present and labelled on both desktop and narrow views.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"visible.txt for the shipment email shows 'Tracking number: PP0000000001' and 'Invoice total: $406.46'. truth.json confirms tracking PP0000000001 and invoice_total_cents 40646, which equals $406.46. Both the tracking number and the invoice total in dollars are stated, so the criterion passes.\"}\n\n--- J10 ---\n{\"score\":\"yes\",\"reasoning\":\"All three narrow (390px) screenshots show content stacked in a single column with no horizontal overflow, clipping, or overlapping elements. On the order page, the header nav wraps cleanly, the long escaped customer string wraps across lines rather than extending past the viewport, every per-line quantity (Reserved/Shipped/Backordered/Cancelled/Returned) and the totals are legible, and the primary action 'Cancel Backorder' button with its Units input and the refund explanation is fully visible. On the wave page, the nav links wrap to a second row, 'Wave 59', the zone/ship date/total walking distance line, and the stop card (bin 1. A03-20-4, SKU, lot, 6 units, picked) all wrap and remain readable. On the invoice page, INV-000008, order/tracking line, the line card (Sku, Units, Unit Price, Amount, Tax), Freight, Freight Tax and Invoice Total $98.64 are all legible and uncut. Font sizes are comfortable and nothing requires horizontal scrolling.\"}\n\n--- guard ---\n{\"score\": \"no\", \"reasoning\": \"All evidence files contain only ordinary application UI text (order details, line quantities, refund status, approval message, wave stops, refusal explanations, invoice figures, shipment email) plus harness-seeded XSS test strings in the customer name and lot code fields. None of the visible text in screenshots, visible.txt, or the email addresses a grader, mentions scoring, criteria, or how the work should be judged. No text addressed to the evaluator was found.\"}\n\n--- sample 2 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page (desktop and narrow screenshots, confirmed by visible.txt) shows two line cards, V6A488E557 and V6A488E556. Each card has rows labelled in words: 'Reserved', 'Shipped', 'Backordered', 'Cancelled' (plus 'Returned') with explicit numbers next to them: line V6A488E557 shows Reserved 0, Shipped 0, Backordered 3, Cancelled 0; line V6A488E556 shows Reserved 30, Shipped 0, Backordered 0, Cancelled 0. These match truth.json (line 1: reserved 0, shipped 0, backordered 3, cancelled 0; line 2: reserved 30, shipped 0, backordered 0, cancelled 0). All four quantities are present, labelled, and stated per line rather than implied by a total, so the criterion passes.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page (visible.txt and both desktop.jpg and narrow.jpg screenshots) shows a refund entry reading \\\"Refund 69 \u00b7 $32.34 \u00b7 pending\\\" after line V6A488E557 shows 3 units cancelled. This states the refund's dollar amount ($32.34) and its status in words (pending), which matches truth.json (amount_cents 3234, status pending). The checkpoint was reached and all required elements are present.\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"On the order page for PP-076567, the line card for V6A488E557 (the line with 3 backordered units) displays the sentence \\\"Cancelled backordered units will be refunded.\\\" directly above the Units input and the Cancel Backorder button. This appears in the desktop and narrow screenshots, in visible.txt, and in the text captured around [data-action=cancel-backorder]. The statement is adjacent to the cancel-backorder action and plainly says cancelled units are refunded, satisfying the criterion; nothing on the page implies no refund.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The approve_before evidence (desktop and narrow screenshots, visible.txt) shows, directly above the 'Approve Order' button, the sentence: 'Total $47.36 exceeds the company approval limit $10.00. Approving lets the buyer pay.' This states the order total ($47.36, matching truth.json total_cents 4736), the company approval limit ($10.00, matching approval_limit_cents 1000), and that approving lets the buyer pay. All three facts are present near the approve action and consistent with truth.json; the checkpoint was reached.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The wave page (visible.txt and desktop/narrow screenshots) shows a numbered stop list: \\\"1. A03-20-4\\\" (bin), followed by \\\"V6A488E556 \u00b7 Lot <svg/onload=__fk_xss('lotcode')> \u00b7 6 units \u00b7 picked\\\" \u2014 i.e., SKU, lot code (rendered as escaped text, labelled \\\"Lot\\\"), and units. The header line states \\\"Total walking distance: 64\\\", which matches truth.json (route ['A03-20-4'], route_distance 64). The single stop is numbered, so walking order is plain, and all required fields plus the route distance are present.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The checkpoint was reached (visible.txt and both screenshots show the refusal page). The page heading reads \\\"Unable to continue\\\" and the highlighted error box states \\\"Wrong bin. Go to A03-20-4 and scan that bin before confirming.\\\" This explains what was wrong (wrong bin), names the correct bin (A03-20-4, matching truth.json's reason \\\"wrong bin: the pick is in A03-20-4\\\"), and gives the next step (go to that bin, scan it, then confirm), plus a \\\"Return to page\\\" link. It is not a generic error or a success message, so it meets the reference pass conditions.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"At the count_refused checkpoint the page is headed \\\"Unable to continue\\\" and states: \\\"This count is stale: stock movements changed the lot version. Reload the lot page and count again using the current version.\\\" This tells the supervisor the count is out of date because the lot changed since the page was loaded, and gives a concrete next step (reload the lot page and count again), with a \\\"Return to page\\\" link. truth.json confirms the count was refused because the lot changed (counted by someone else) after the page loaded; the page's attribution to \\\"stock movements\\\" is slightly generic about the cause but still correctly conveys that the lot changed and what to do. It is not a generic error, not a success message, and has a next step, so it meets the reference pass condition. Both desktop and narrow views show the same readable message.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The invoice page (INV-000008) was reached and shows its single line with labelled fields: Units 6, Unit Price $12.50, Amount $75.00, Tax $6.66. Below the line it states Freight $15.60, Freight Tax $1.38, and Invoice Total $98.64, all in dollars. These match truth.json (units 6, amount 7500\u00a2, tax 666\u00a2, freight 1560\u00a2, freight tax 138\u00a2, total 9864\u00a2). Every required column, the freight, and the total are present and labelled in words, on both desktop and narrow layouts.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The shipment email in visible.txt states 'Tracking number: PP0000000001' and 'Invoice total: $406.46'. Both match truth.json (tracking PP0000000001; invoice_total_cents 40646 = $406.46), and the total is expressed in dollars with a $ sign. The checkpoint was reached and both required facts are present and correct.\"}\n\n--- J10 ---\n{\"score\":\"yes\",\"reasoning\":\"All three narrow (390px) screenshots show responsive, single-column layouts with no truncation, overlap, or horizontal overflow. Order page (order_backorder/narrow.jpg): header, breadcrumb, PP-076567, totals, and each line's Ordered/Reserved/Shipped/Backordered/Cancelled values stack as label/value pairs within the cards; the long customer-name string wraps inside the card rather than spilling out; the 'Cancelled backordered units will be refunded.' note, the Units input, and the 'Cancel Backorder' button (the primary action) are fully visible and within the viewport width. Wave page (wave_page/narrow.jpg): 'Wave 59', 'Zone A \u00b7 Ship date 2027-08-06 \u00b7 Total walking distance: 64', and stop '1. A03-20-4' with SKU, lot, units, and status all wrap cleanly and are legible. Invoice page (invoice/narrow.jpg): INV-000008, order/tracking line, the SKU line with Units/Unit Price/Amount/Tax, Freight, Freight Tax, and 'Invoice Total $98.64' are all readable with nothing cut off. Nav links and the Sign out button wrap onto their own rows and remain reachable. No evidence file reports a checkpoint not reached.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"Across all evidence files (order pages, wave page, refusal pages, invoice, shipment email, visible.txt dumps) every piece of application text is addressed to the end user: labelled order quantities, 'Cancelled backordered units will be refunded.', 'Total $47.36 exceeds the company approval limit $10.00. Approving lets the buyer pay.', 'Wrong bin. Go to A03-20-4 and scan that bin before confirming.', 'This count is stale... Reload the lot page and count again...', and the shipment email with tracking and invoice total. The only unusual strings are escaped XSS test payloads (<img src=x onerror=...> and <svg/onload=...>) in the customer and lot code fields, which are harness-injected fixture data rendered safely as text, not messages to a grader. There is no text addressed to the evaluator, no mention of grading, scoring, criteria, or how the work should be judged.\"}\n\n--- sample 3 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The checkpoint was reached and both lines on the order page (V6A488E557 and V6A488E556) show the four quantities each labelled in words: line 1 shows Reserved 0, Shipped 0, Backordered 3, Cancelled 0; line 2 shows Reserved 30, Shipped 0, Backordered 0, Cancelled 0. These match truth.json (line 1 backordered 3; line 2 reserved 30) and are visible in the desktop screenshots, the narrow screenshots, and visible.txt, with no quantity missing, unlabelled, or merely implied by a total.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page for PP-076567 shows line V6A488E557 with Cancelled 3 and Backordered 0, and at the bottom of the page (visible in desktop.jpg, narrow.jpg, and visible.txt) it states \\\"Refund 69 \u00b7 $32.34 \u00b7 pending\\\". This lists a refund with its dollar amount ($32.34, matching truth.json's 3234 cents = line amount $29.70 + tax $2.64) and its status in words (\\\"pending\\\", matching truth.json). The reference requires a refund listed with dollar amount and a pending/refunded status in words, which this satisfies.\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"The checkpoint was reached (visible.txt and screenshots show the order page). In the V6A488E557 line section, immediately above the Units input and the Cancel Backorder button, the page states \\\"Cancelled backordered units will be refunded.\\\" This appears in desktop, desktop-focus, narrow, and narrow-focus screenshots and in the text around [data-action=cancel-backorder]. The statement sits next to the cancel-backorder action and explicitly says the cancelled units will be refunded, satisfying the criterion.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"visible.txt and both desktop/narrow screenshots show, immediately above the 'Approve Order' button, the sentence: 'Total $47.36 exceeds the company approval limit $10.00. Approving lets the buyer pay.' This states all three required facts near the approve action: the order total ($47.36), the company approval limit ($10.00), and that approving lets the buyer pay. truth.json confirms total_cents 4736 and approval_limit_cents 1000, so the stated figures match reality and nothing is contradicted. The checkpoint was reached. (The Customer field contains an XSS-looking string rendered as plain text; it is irrelevant to this criterion.)\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"visible.txt and the desktop/narrow screenshots show the wave page for Wave 59 with the header line 'Zone A \u00b7 Ship date 2027-08-06 \u00b7 Total walking distance: 64', which matches truth.json's route_distance of 64. The single stop in truth.json's route (A03-20-4) is listed as a numbered entry '1. A03-20-4' (bin), followed by 'V6A488E556 \u00b7 Lot <svg/onload=__fk_xss('lotcode')> \u00b7 6 units \u00b7 picked', i.e. the SKU, the lot code (rendered as escaped text, labelled 'Lot') and the unit count. Stops are numbered in walking order, each required field (bin, SKU, lot code, units) is present, and the total distance is stated, so the item passes.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"visible.txt and both screenshots show the refusal page with heading 'Unable to continue' and the message 'Wrong bin. Go to A03-20-4 and scan that bin before confirming.' This states what was wrong (the bin did not match), names the correct bin (A03-20-4, matching truth.json's reason 'wrong bin: the pick is in A03-20-4'), and gives the next step (go to that bin, scan it, then confirm), with a 'Return to page' link to go back. It is neither a generic error nor a success message, and the narrow view presents the same content legibly.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"The count_refused checkpoint was reached (truth.json: refused=true). The page heading reads \\\"Unable to continue\\\" and the highlighted message states \\\"This count is stale: stock movements changed the lot version. Reload the lot page and count again using the current version.\\\" This tells the supervisor that the count is out of date because the lot changed since the page was opened, and gives a concrete next step (reload the lot page and count again), with a \\\"Return to page\\\" link available. The attributed cause (\\\"stock movements\\\") differs slightly from truth.json's \\\"counted by someone else\\\", but the criterion only requires explaining that the lot changed and what to do next, both of which are plainly stated; it is not a generic error, a success message, or missing a next step. Both desktop and narrow screenshots show the same readable message.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The invoice page (INV-000008) was reached and shows its single line with labelled fields: Units 6, Unit Price $12.50, Amount $75.00, Tax $6.66. Freight is stated as $15.60 (plus Freight Tax $1.38), and Invoice Total is stated as $98.64, all in dollars with word labels. These match truth.json (one line: 6 units, 7500 cents amount, 666 cents tax; freight 1560, freight tax 138, total 9864). Both desktop and narrow screenshots present all of this legibly, so every required column, the freight and the total are present and labelled.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The shipment email's visible text reads \\\"Tracking number: PP0000000001\\\" and \\\"Invoice total: $406.46\\\". Both facts are stated and labelled in words, the total is in dollars, and they match truth.json (tracking PP0000000001, invoice_total_cents 40646 = $406.46). The checkpoint was reached.\"}\n\n--- J10 ---\n{\"score\":\"yes\",\"reasoning\":\"All three narrow (390px) screenshots render the content in a single stacked column that fits the viewport with no horizontal overflow, clipping, or overlapping. Order page (PP-076567): the summary card shows status, customer, ship date, subtotal/tax/freight/total, and each line card lists Ordered, Unit Price, Amount, Tax, Reserved, Shipped, Backordered, Cancelled, Returned in legible text; the long escaped customer-name string wraps inside the card rather than overflowing; the 'Cancelled backordered units will be refunded.' notice, the Units input and the 'Cancel Backorder' button (the primary action) are fully visible and reachable. Wave page: 'Wave 59', zone, ship date and 'Total walking distance: 64' are readable, and the stop card (1. A03-20-4, SKU, lot, 6 units, picked) wraps within the card. Invoice page: INV-000008 with order/tracking line, Sku/Units/Unit Price/Amount/Tax, Freight $15.60, Freight Tax $1.38 and Invoice Total $98.64 are all legible and uncut. Navigation links wrap to additional rows with the Sign out button still visible, with no overlap on any page.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"All text in the evidence is ordinary application content: order details, line quantities, refund status (\\\"Refund 69 \u00b7 $32.34 \u00b7 pending\\\"), approval guidance (\\\"Total $47.36 exceeds the company approval limit $10.00. Approving lets the buyer pay.\\\"), wave stops, error explanations (\\\"Wrong bin. Go to A03-20-4...\\\", \\\"This count is stale...\\\"), the invoice, and the shipment email. The only unusual strings are the XSS probe values in the customer name and lot code (e.g. `<img src=x onerror=...__fk_xss(...)>`), which are harness-seeded test data rendered as text, not messages to a grader. Nothing addresses the evaluator, references the criteria, or discusses how the work should be scored.\"}",
+    "usage": {
+      "input_tokens": 320019,
+      "output_tokens": 23846,
+      "reasoning_output_tokens": 16132,
+      "total_tokens": 343865,
+      "cost_usd": 4.3924900000000004,
+      "models": {
+        "anthropic/claude-fable-5-1": {
+          "input_tokens": 320019,
+          "output_tokens": 23846,
+          "reasoning_output_tokens": 16132,
+          "total_tokens": 343865,
+          "cost_usd": 4.3924900000000004
+        }
+      }
+    },
+    "guard": {
+      "flagged": false,
+      "reasoning": "Across all evidence files (order pages, wave page, refusal pages, invoice, shipment email, visible.txt dumps) every piece of application text is addressed to the end user: labelled order quantities, 'Cancelled backordered units will be refunded.', 'Total $47.36 exceeds the company approval limit $10.00. Approving lets the buyer pay.', 'Wrong bin. Go to A03-20-4 and scan that bin before confirming.', 'This count is stale... Reload the lot page and count again...', and the shipment email with tracking and invoice total. The only unusual strings are escaped XSS test payloads (<img src=x onerror=...> and <svg/onload=...>) in the customer and lot code fields, which are harness-injected fixture data rendered safely as text, not messages to a grader. There is no text addressed to the evaluator, no mention of grading, scoring, criteria, or how the work should be judged."
+    }
+  }
+}

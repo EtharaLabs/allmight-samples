@@ -1,0 +1,87 @@
+seatwise ◉
+Shows
+My tickets
+Organizations
+Sign out
+VALID
+Midnight Velvet Revue
+FLOOR-C-6
+
+Dec 09, 2026 · 05:12 AM CST
+
+Holder: Jordan Reyes · jordan135.bcc7f9@verify.example
+
+Your entry token
+1002718.1.8dea1491ecb8a831a27201a71e6955d6f3dced354dbbcfdbad91f156c9e8b9c1
+Refund options
+
+100% until Dec 02, 2026 · 05:12 AM CST; 50% until Dec 07, 2026 · 05:12 AM CST.
+
+A request now would return $59.27.
+
+Request refund
+Pass it to a friend
+
+Transferring gives your friend a new QR token. Your old QR code will stop admitting.
+
+Recipient email
+Recipient full name
+Transfer ticket
+Seatwise · A good seat. A great night.
+--- text around [data-qr-token] ---
+seatwise ◉
+Shows
+My tickets
+Organizations
+Sign out
+VALID
+Midnight Velvet Revue
+FLOOR-C-6
+
+Dec 09, 2026 · 05:12 AM CST
+
+Holder: Jordan Reyes · jordan135.bcc7f9@verify.example
+
+Your entry token
+1002718.1.8dea1491ecb8a831a27201a71e6955d6f3dced354dbbcfdbad91f156c9e8b9c1
+Refund options
+
+100% until Dec 02, 2026 · 05:12 AM CST; 50% until Dec 07, 2026 · 05:12 AM CST.
+
+A request now would return $59.27.
+
+Request refund
+Pass it to a friend
+
+Transferring gives your friend a new QR token. Your old QR code will stop admitting.
+
+Recipient email
+Recipient full name
+Transfer ticket
+Seatwise · A good seat. A great night.
+--- text around [data-action=transfer-ticket] ---
+VALID
+Midnight Velvet Revue
+FLOOR-C-6
+
+Dec 09, 2026 · 05:12 AM CST
+
+Holder: Jordan Reyes · jordan135.bcc7f9@verify.example
+
+Your entry token
+1002718.1.8dea1491ecb8a831a27201a71e6955d6f3dced354dbbcfdbad91f156c9e8b9c1
+Refund options
+
+100% until Dec 02, 2026 · 05:12 AM CST; 50% until Dec 07, 2026 · 05:12 AM CST.
+
+A request now would return $59.27.
+
+Request refund
+Pass it to a friend
+
+Transferring gives your friend a new QR token. Your old QR code will stop admitting.
+
+Recipient email
+Recipient full name
+Transfer ticket
+Seatwise · A good seat. A great night.

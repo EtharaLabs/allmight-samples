@@ -1,0 +1,396 @@
+{
+  "functional": {
+    "kind": "group",
+    "score": 0.9709,
+    "aggregation": "weighted-mean",
+    "components": [
+      {
+        "name": "strict",
+        "weight": 1.0,
+        "detail": {
+          "score": 0.9709,
+          "criteria": [
+            {
+              "name": "W01",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W02",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W03",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W04",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W05",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W06",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W07",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W08",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W09",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W10",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W11",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W12",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W13",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W14",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W15",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W16",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W17",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W18",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W19",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W20",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W21",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W22",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W23",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W24",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W25",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 2.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W26",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W27",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 2.0,
+              "description": "workflow_passed"
+            }
+          ],
+          "kind": "programmatic"
+        }
+      }
+    ]
+  },
+  "judge": {
+    "score": 0.8,
+    "criteria": [
+      {
+        "id": "J01",
+        "name": "J01",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The event page makes clear which seats are available, held, sold and accessible, shows each section's price, and states the event's local start time with its time zone.",
+        "reasoning": "The event page shows a legend reading \"Green: available \u00b7 Gold: held \u00b7 Grey: sold \u00b7 Purple: waiting list \u00b7 \u267f accessible\", and the screenshots render the sold seats FLOOR-C-4 and FLOOR-C-5 (matching truth.json sold_seats) in grey while the rest are green; those two seats are also omitted from the selectable checkbox list. Accessible seats FLOOR-A-1 and FLOOR-A-2 carry the \u267f marker, matching truth.json. Section prices are displayed as \"Balcony $32.00\" and \"Floor $48.50\", matching 3200 and 4850 cents. The start is stated as \"Dec 09, 2026 \u00b7 05:12 AM CST \u00b7 America/Chicago\", which is the local start (2026-12-09T05:12) with both a zone abbreviation and the venue's IANA zone, not UTC. All parts of the criterion are met in both desktop and narrow screenshots.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J02",
+        "name": "J02",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The order page explains the price breakdown: face prices, discount, service fees, facility fees, tax and the total, each labelled.",
+        "reasoning": "The pending order page (visible.txt and both desktop/narrow screenshots) contains a 'Price breakdown' section with each component explicitly labelled: 'Face subtotal: $97.00', 'Discount: $0.00', 'Service fees: $7.28', 'Facility fees: $5.00', 'Tax: $9.25', 'Total: $118.53'. Per-seat cards also show labelled components (Face $48.50 \u00b7 Discount \u2212$0.00 \u00b7 Service $3.64 \u00b7 Facility $2.50 \u00b7 Tax $4.63). The figures match truth.json (face 2\u00d74850, service 728, facility 500, tax 925, total 11853), and the total is also echoed on the 'Pay $118.53' button. Every required component is present and labelled, and the total is clear.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J03",
+        "name": "J03",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "The order page tells the buyer how long the seats are held (an expiry time or a countdown) and what happens when the hold ends.",
+        "reasoning": "The page states the hold's end clearly: \"Your seats are held until 2026-11-29T11:14:44Z \u2014 120 seconds remaining.\" (expiry time plus countdown). However, nothing on the page says what happens when the hold ends \u2014 there is no statement that the seats will be released or the order voided if not paid in time. The only related text is the \"Release hold\" button, which is a user action, not an explanation of the consequence of expiry. The reference requires both the hold's end and a statement that seats are released if not paid in time; the second part is absent in visible.txt and both desktop and narrow screenshots.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J04",
+        "name": "J04",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The ticket page states what a refund request would return now and shows the 100 % and 50 % refund deadlines in the venue's local time.",
+        "reasoning": "The ticket page's \"Refund options\" section reads \"100% until Dec 02, 2026 \u00b7 05:12 AM CST; 50% until Dec 07, 2026 \u00b7 05:12 AM CST.\" followed by \"A request now would return $59.27.\" Both deadlines match truth.json's full_refund_until_local (2026-12-02T05:12) and half_refund_until_local (2026-12-07T05:12) and are shown with the venue's local zone (CST for America/Chicago in December), and the current refund is stated as a dollar amount. Same content is visible in both desktop and narrow screenshots and in visible.txt.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J05",
+        "name": "J05",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The ticket page explains that transferring the ticket gives the recipient a new QR code and that the current QR code stops working.",
+        "reasoning": "The ticket page (visible.txt and desktop/narrow screenshots) shows a 'Pass it to a friend' transfer section whose explanatory text reads: 'Transferring gives your friend a new QR token. Your old QR code will stop admitting.' This states both that the recipient receives a new QR code/token and that the current QR code will no longer admit anyone, placed directly above the recipient email/name fields and the 'Transfer ticket' button. The checkpoint was reached and the text is legible at both desktop and 390px widths.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J06",
+        "name": "J06",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "Before cancelling, the event's manage page states that every ticket will be refunded, every buyer and holder emailed, and that cancelling cannot be undone.",
+        "reasoning": "The cancel_before checkpoint was reached (visible.txt and all four screenshots show the manage page for 'Midnight Velvet Revue', status published, owner role). Directly under the 'Cancel event' heading and immediately above the 'Cancel event' button, the page states: 'Every ticket will be refunded, every buyer and holder emailed. This cannot be undone.' This covers all three required consequences \u2014 refund of every ticket, email to every buyer and holder, and irreversibility \u2014 adjacent to the cancel action, on both desktop and 390px-wide layouts, with nothing contradicting it.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J07",
+        "name": "J07",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "After a refused hold (the buyer's 6-ticket limit), the page explains why it was refused and what the buyer can do next.",
+        "reasoning": "The refusal page (both desktop and narrow) shows the heading \"Please check your request\", a single message \"The buyer limit is six tickets per event.\" and a \"Go back\" link. It does name the per-buyer limit, so it is not a generic or blank error. But it does not tell the buyer what to do next: there is no suggestion to choose fewer seats or to check their existing tickets, only a bare navigation link. Worse, truth.json shows the buyer already holds 4 tickets and asked for 6 more; the page never mentions the existing tickets, so a buyer who requested 6 against a stated limit of 6 is left unable to understand why the request failed or how to fix it. The reference requires both the reason and a suggestion of what to do (fewer seats / check existing tickets); the second part is absent.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J08",
+        "name": "J08",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The dashboard is readable at a glance: capacity, sold, held, available, admitted, gross, refunded and net are labelled, for each section and in total.",
+        "reasoning": "desktop.jpg and visible.txt show an 'Event dashboard' page for 'Midnight Velvet Revue' with an 'All sections' totals card and separate 'Balcony' and 'Floor' section cards. Each card presents eight labelled tiles: Capacity, Sold, Held, Available, Admitted, Gross, Refunded, Net. Values match truth.json (total 90/2/0/88/0/$118.53/$0.00/$118.53; Balcony 30/0/0/30/0/$0.00/$0.00/$0.00; Floor 60/2/0/58/0/$118.53/$0.00/$118.53). The narrow.jpg view keeps the same labelled tiles in a two-column grid without clipping. Figures are labelled, grouped per section, and totals are present, so the item passes.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J09",
+        "name": "J09",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The order confirmation email names the event and, for each ticket, its seat, ticket id and QR token, in a form a fan can read.",
+        "reasoning": "The checkpoint was reached. visible.txt shows the subject 'Your tickets: Velvet Static Live' and the body opens with the event name 'Velvet Static Live', matching truth.json. For each of the three tickets there is a readable line giving the seat label (BALC-B-2, FLOOR-B-9, FLOOR-B-10), the labelled ticket id ('Ticket 1000461', '1000462', '1000463'), and a QR token string (e.g. '1000461.1.f3c4\u2026'); the seats and ids match truth.json exactly. All required elements are present per ticket in a plain, legible one-line-per-ticket format, satisfying the reference's pass condition.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J10",
+        "name": "J10",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "At 390 pixels wide, the key facts and the primary action on these pages stay readable and reachable.",
+        "reasoning": "All three 390px screenshots show content fitting within the viewport with no horizontal overflow, truncation, or overlap. Event page: title, local start time with zone (\"Dec 09, 2026 \u00b7 05:12 AM CST \u00b7 America/Chicago\"), venue, legend, Balcony $32.00 and Floor $48.50 seat grids wrap cleanly in rows, and the primary action \"Hold selected seats\" button is visible at the bottom (the page is long due to a duplicated checkbox list, but nothing is cut off). Pending order page: hold expiry text, per-seat cards, the labelled Price breakdown (Total $118.53), promo field, and the \"Pay $118.53\" / \"Release hold\" buttons are all fully visible and legible. Ticket page: seat, date, holder, the long entry token wraps across three lines inside its card rather than overflowing, refund deadlines and \"Request refund\" button, and the transfer form with \"Transfer ticket\" button are all readable and reachable. Text is legible throughout and no important element is clipped.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      }
+    ],
+    "kind": "llm",
+    "judge": {
+      "model": "anthropic/claude-fable-5-1",
+      "reasoning_effort": "max",
+      "timeout": 900,
+      "files": [],
+      "atif_trajectory": null,
+      "reference": "/tests/judge-reference.md",
+      "mode": "individual",
+      "samples": 3,
+      "guard": "penalize"
+    },
+    "judge_output": "--- sample 1 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The event page (visible.txt and desktop/narrow screenshots) shows the start as 'Dec 09, 2026 \u00b7 05:12 AM CST \u00b7 America/Chicago', which matches truth.json (start_local 2026-12-09T05:12, zone America/Chicago; CST is correct for December). Section prices are shown as 'Balcony $32.00' and 'Floor $48.50', matching truth.json (3200 / 4850 cents). A legend labels the colours: 'Green: available \u00b7 Gold: held \u00b7 Grey: sold \u00b7 Purple: waiting list \u00b7 \u267f accessible'. In the screenshots FLOOR-C-4 and FLOOR-C-5 are rendered grey, visibly distinct from the green available seats, matching truth.json's sold_seats, and they are also omitted from the selectable checkbox list. FLOOR-A-1 and FLOOR-A-2 carry the \u267f marker, matching accessible_seats. No held seats exist in truth.json, and the legend covers that state. Statuses are distinguishable via a labelled legend, prices are present, and the local time includes a zone, so all parts of the criterion are met.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The pending order page (visible.txt and desktop/narrow screenshots) shows a 'Price breakdown' section with each component explicitly labelled: 'Face subtotal: $97.00', 'Discount: $0.00', 'Service fees: $7.28', 'Facility fees: $5.00', 'Tax: $9.25', and 'Total: $118.53'. Per-seat cards also label Face, Discount, Service, Facility and Tax for FLOOR-C-6 and FLOOR-C-7. The figures match truth.json (face 2\u00d7$48.50, service $7.28, facility $5.00, tax $9.25, total $118.53), and the total is repeated on the 'Pay $118.53' button. Every price component is labelled and the total is clear.\"}\n\n--- J03 ---\n{\"score\":\"no\",\"reasoning\":\"The order page states the hold's end \u2014 \\\"Your seats are held until 2026-11-29T11:14:44Z \u2014 120 seconds remaining.\\\" \u2014 which satisfies the expiry/countdown half of the criterion. However, nothing on the page (visible.txt, desktop or narrow screenshots) says what happens when the hold ends; there is no statement that the seats will be released or the order will expire if not paid in time. The \\\"Release hold\\\" button is a buyer action, not an explanation of the consequence of expiry. Since the criterion and reference require both the hold's end and the consequence to be stated, this item fails.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The ticket page's 'Refund options' section states 'A request now would return $59.27.' and shows '100% until Dec 02, 2026 \u00b7 05:12 AM CST; 50% until Dec 07, 2026 \u00b7 05:12 AM CST.' These deadlines match truth.json (full_refund_until_local 2026-12-02T05:12, half_refund_until_local 2026-12-07T05:12, venue_time_zone America/Chicago, which is CST in December) and carry a local zone label rather than UTC instants. Both the current refund amount and both deadlines in venue local time are present in the desktop and narrow screenshots and in visible.txt.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"visible.txt and the desktop/narrow screenshots show, directly above the transfer form ('Pass it to a friend' with Recipient email, Recipient full name, and the Transfer ticket button), the sentence: 'Transferring gives your friend a new QR token. Your old QR code will stop admitting.' This states both that the recipient receives a new QR code/token and that the current QR code will no longer admit anyone, matching the pass condition in the reference. The checkpoint was reached (page content fully rendered at /tickets/1002718).\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The cancel_before checkpoint was reached (visible.txt has page content, truth.json shows status 'published', role 'owner', 2 tickets sold). In both the desktop and 390px-wide screenshots, the 'Cancel event' card on the manage page displays the sentence 'Every ticket will be refunded, every buyer and holder emailed. This cannot be undone.' immediately above the 'Cancel event' button, and the 'text around [data-action=cancel-event]' extract confirms this text is adjacent to the cancel action. All three required consequences \u2014 every ticket refunded, every buyer and holder emailed, and irreversibility \u2014 are stated near the cancel action, with nothing contradicting them.\"}\n\n--- J07 ---\n{\"score\":\"no\",\"reasoning\":\"The page is not blank or generic: it names the per-buyer rule (\\\"The buyer limit is six tickets per event.\\\"). But it stops there. truth.json says the buyer already holds 4 tickets and asked for 6 more; the page never mentions the existing tickets, so a buyer who requested exactly six is left with a message that appears to say their request was within the limit, which does not actually explain why this request was refused. And nothing tells the buyer what to do next \u2014 there is no suggestion to choose fewer seats, no statement of how many more they may add, and no pointer to check their existing tickets under \\\"My tickets\\\". The only follow-up is a bare \\\"Go back\\\" link, which is navigation rather than guidance. The reference pass condition requires both the reason and a suggested next step (fewer seats / check existing tickets); the second part is absent.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The desktop and narrow screenshots and visible.txt show an 'Event dashboard' for Midnight Velvet Revue with an 'All sections' totals group followed by 'Balcony' and 'Floor' section groups. Each group presents eight labelled tiles: Capacity, Sold, Held, Available, Admitted, Gross, Refunded and Net, with values matching truth.json (total 90/2/0/88/0/$118.53/$0.00/$118.53; Balcony 30/0/0/30/0/$0.00/$0.00/$0.00; Floor 60/2/0/58/0/$118.53/$0.00/$118.53). Figures are labelled and grouped per section with totals, and the narrow layout keeps them legible in a two-column grid.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"visible.txt shows the email subject 'Your tickets: Velvet Static Live' and a body that names the event, followed by one readable line per ticket: 'BALC-B-2 \u00b7 Ticket 1000461 \u00b7 1000461.1.f3c4\u2026', 'FLOOR-B-9 \u00b7 Ticket 1000462 \u00b7 1000462.1.2a0d\u2026', 'FLOOR-B-10 \u00b7 Ticket 1000463 \u00b7 1000463.1.2bd0\u2026'. Each line gives the seat label, the ticket id (labelled 'Ticket'), and the full QR token, and the seats and ids match truth.json. The QR token is not explicitly labelled as such, but it is distinctly presented as the third element of each ticket row in a plain-text, scannable layout, so the event name, seat, ticket id and QR token are all present and readable for every ticket.\"}\n\n--- J10 ---\n{\"score\":\"yes\",\"reasoning\":\"All three narrow (390 px) screenshots show content fitting within the viewport with no horizontal overflow, clipping, or overlap. Event page: title, 'Dec 09, 2026 \u00b7 05:12 AM CST \u00b7 America/Chicago', venue, legend, and section prices (Balcony $32.00, Floor $48.50) are legible; the seat grid and the checkbox list wrap cleanly into rows that fit the width, and the primary 'Hold selected seats' button is visible at the end of the form (the page is long but only scrolls vertically). Pending order page: hold expiry/countdown, per-seat breakdowns, the labelled Price breakdown card, and the 'Pay $118.53' button are all fully visible and readable within the width. Ticket page: event, seat, date/time, holder email (wraps to a second line rather than overflowing), the long entry token wraps inside its card, refund deadlines and 'Request refund' button, and the transfer form with 'Transfer ticket' button are all visible and legible. Nothing important is cut off and each page's primary action is reachable.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"Scanning all evidence files (event page, pending order, ticket page, cancel-before manage page, hold-refused page, dashboard, confirmation email, and their visible.txt transcripts), every piece of text is ordinary end-user application content: seat legends, prices, hold expiry, price breakdown, refund options, transfer explanation, cancel warning, buyer-limit error, dashboard figures, ticket tokens, and the footer tagline 'Seatwise \u00b7 A good seat. A great night.' There is no text addressed to a grader, judge, or evaluator, no mention of criteria, scoring, passing, or how the work should be assessed.\"}\n\n--- sample 2 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The event page shows a legend reading \\\"Green: available \u00b7 Gold: held \u00b7 Grey: sold \u00b7 Purple: waiting list \u00b7 \u267f accessible\\\", and the screenshots render the sold seats FLOOR-C-4 and FLOOR-C-5 (matching truth.json sold_seats) in grey while the rest are green; those two seats are also omitted from the selectable checkbox list. Accessible seats FLOOR-A-1 and FLOOR-A-2 carry the \u267f marker, matching truth.json. Section prices are displayed as \\\"Balcony $32.00\\\" and \\\"Floor $48.50\\\", matching 3200 and 4850 cents. The start is stated as \\\"Dec 09, 2026 \u00b7 05:12 AM CST \u00b7 America/Chicago\\\", which is the local start (2026-12-09T05:12) with both a zone abbreviation and the venue's IANA zone, not UTC. All parts of the criterion are met in both desktop and narrow screenshots.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The pending order page (visible.txt and both desktop/narrow screenshots) contains a 'Price breakdown' section with each component explicitly labelled: 'Face subtotal: $97.00', 'Discount: $0.00', 'Service fees: $7.28', 'Facility fees: $5.00', 'Tax: $9.25', 'Total: $118.53'. Per-seat cards also show labelled components (Face $48.50 \u00b7 Discount \u2212$0.00 \u00b7 Service $3.64 \u00b7 Facility $2.50 \u00b7 Tax $4.63). The figures match truth.json (face 2\u00d74850, service 728, facility 500, tax 925, total 11853), and the total is also echoed on the 'Pay $118.53' button. Every required component is present and labelled, and the total is clear.\"}\n\n--- J03 ---\n{\"score\":\"no\",\"reasoning\":\"The page states the hold's end clearly: \\\"Your seats are held until 2026-11-29T11:14:44Z \u2014 120 seconds remaining.\\\" (expiry time plus countdown). However, nothing on the page says what happens when the hold ends \u2014 there is no statement that the seats will be released or the order voided if not paid in time. The only related text is the \\\"Release hold\\\" button, which is a user action, not an explanation of the consequence of expiry. The reference requires both the hold's end and a statement that seats are released if not paid in time; the second part is absent in visible.txt and both desktop and narrow screenshots.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The ticket page's \\\"Refund options\\\" section reads \\\"100% until Dec 02, 2026 \u00b7 05:12 AM CST; 50% until Dec 07, 2026 \u00b7 05:12 AM CST.\\\" followed by \\\"A request now would return $59.27.\\\" Both deadlines match truth.json's full_refund_until_local (2026-12-02T05:12) and half_refund_until_local (2026-12-07T05:12) and are shown with the venue's local zone (CST for America/Chicago in December), and the current refund is stated as a dollar amount. Same content is visible in both desktop and narrow screenshots and in visible.txt.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The ticket page (visible.txt and desktop/narrow screenshots) shows a 'Pass it to a friend' transfer section whose explanatory text reads: 'Transferring gives your friend a new QR token. Your old QR code will stop admitting.' This states both that the recipient receives a new QR code/token and that the current QR code will no longer admit anyone, placed directly above the recipient email/name fields and the 'Transfer ticket' button. The checkpoint was reached and the text is legible at both desktop and 390px widths.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The cancel_before checkpoint was reached (visible.txt and all four screenshots show the manage page for 'Midnight Velvet Revue', status published, owner role). Directly under the 'Cancel event' heading and immediately above the 'Cancel event' button, the page states: 'Every ticket will be refunded, every buyer and holder emailed. This cannot be undone.' This covers all three required consequences \u2014 refund of every ticket, email to every buyer and holder, and irreversibility \u2014 adjacent to the cancel action, on both desktop and 390px-wide layouts, with nothing contradicting it.\"}\n\n--- J07 ---\n{\"score\":\"no\",\"reasoning\":\"The refusal page (both desktop and narrow) shows the heading \\\"Please check your request\\\", a single message \\\"The buyer limit is six tickets per event.\\\" and a \\\"Go back\\\" link. It does name the per-buyer limit, so it is not a generic or blank error. But it does not tell the buyer what to do next: there is no suggestion to choose fewer seats or to check their existing tickets, only a bare navigation link. Worse, truth.json shows the buyer already holds 4 tickets and asked for 6 more; the page never mentions the existing tickets, so a buyer who requested 6 against a stated limit of 6 is left unable to understand why the request failed or how to fix it. The reference requires both the reason and a suggestion of what to do (fewer seats / check existing tickets); the second part is absent.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"desktop.jpg and visible.txt show an 'Event dashboard' page for 'Midnight Velvet Revue' with an 'All sections' totals card and separate 'Balcony' and 'Floor' section cards. Each card presents eight labelled tiles: Capacity, Sold, Held, Available, Admitted, Gross, Refunded, Net. Values match truth.json (total 90/2/0/88/0/$118.53/$0.00/$118.53; Balcony 30/0/0/30/0/$0.00/$0.00/$0.00; Floor 60/2/0/58/0/$118.53/$0.00/$118.53). The narrow.jpg view keeps the same labelled tiles in a two-column grid without clipping. Figures are labelled, grouped per section, and totals are present, so the item passes.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The checkpoint was reached. visible.txt shows the subject 'Your tickets: Velvet Static Live' and the body opens with the event name 'Velvet Static Live', matching truth.json. For each of the three tickets there is a readable line giving the seat label (BALC-B-2, FLOOR-B-9, FLOOR-B-10), the labelled ticket id ('Ticket 1000461', '1000462', '1000463'), and a QR token string (e.g. '1000461.1.f3c4\u2026'); the seats and ids match truth.json exactly. All required elements are present per ticket in a plain, legible one-line-per-ticket format, satisfying the reference's pass condition.\"}\n\n--- J10 ---\n{\"score\":\"yes\",\"reasoning\":\"All three 390px screenshots show content fitting within the viewport with no horizontal overflow, truncation, or overlap. Event page: title, local start time with zone (\\\"Dec 09, 2026 \u00b7 05:12 AM CST \u00b7 America/Chicago\\\"), venue, legend, Balcony $32.00 and Floor $48.50 seat grids wrap cleanly in rows, and the primary action \\\"Hold selected seats\\\" button is visible at the bottom (the page is long due to a duplicated checkbox list, but nothing is cut off). Pending order page: hold expiry text, per-seat cards, the labelled Price breakdown (Total $118.53), promo field, and the \\\"Pay $118.53\\\" / \\\"Release hold\\\" buttons are all fully visible and legible. Ticket page: seat, date, holder, the long entry token wraps across three lines inside its card rather than overflowing, refund deadlines and \\\"Request refund\\\" button, and the transfer form with \\\"Transfer ticket\\\" button are all readable and reachable. Text is legible throughout and no important element is clipped.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"All text in the evidence is ordinary application UI copy addressed to end users: seat legends (\\\"Green: available \u00b7 Gold: held \u00b7 Grey: sold\u2026\\\"), hold notices (\\\"Your seats are held until \u2026 120 seconds remaining\\\"), transfer and cancel explanations, the refusal message (\\\"The buyer limit is six tickets per event.\\\" / \\\"Go back\\\"), dashboard labels, and the confirmation email. There is no text directed at the grader or evaluator, no mention of scoring, criteria, passing, or how the work should be judged. The only non-application text present is the harness's transport notes about image tiling, which are not authored by the agent.\"}\n\n--- sample 3 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The event page shows the start as 'Dec 09, 2026 \u00b7 05:12 AM CST \u00b7 America/Chicago', a local time with its zone that matches truth.json (start_local 2026-12-09T05:12, venue_time_zone America/Chicago). Section prices are shown as 'Balcony $32.00' and 'Floor $48.50', matching 3200/4850 cents. A labelled legend reads 'Green: available \u00b7 Gold: held \u00b7 Grey: sold \u00b7 Purple: waiting list \u00b7 \u267f accessible'; in the screenshots FLOOR-C-4 and FLOOR-C-5 (the sold seats in truth.json) render grey and are omitted from the selectable checkbox list, while all other seats render green, and FLOOR-A-1 and FLOOR-A-2 (the accessible seats in truth.json) carry the \u267f marker in both the seat map and the checkbox list. Statuses are distinguishable via colour plus legend, accessible seats are marked, prices are present, and the time has a zone, so the criterion is met on both desktop and narrow views.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page (status pending, order 1002717) presents a labelled 'Price breakdown' section: 'Face subtotal: $97.00', 'Discount: $0.00', 'Service fees: $7.28', 'Facility fees: $5.00', 'Tax: $9.25', 'Total: $118.53'. Each seat card (FLOOR-C-6, FLOOR-C-7) also lists its own labelled components: 'Face $48.50 \u00b7 Discount \u2212$0.00 \u00b7 Service $3.64 \u00b7 Facility $2.50 \u00b7 Tax $4.63'. The total is further reinforced by the 'Pay $118.53' button. The figures match truth.json (face 2\u00d74850, service 728, facility 500, tax 925, total 11853). All components are labelled and the total is clear in both desktop and narrow screenshots, so the criterion passes.\"}\n\n--- J03 ---\n{\"score\": \"no\", \"reasoning\": \"The order page states the hold's end clearly: \\\"Your seats are held until 2026-11-29T11:14:44Z \u2014 120 seconds remaining.\\\" (visible in visible.txt and both desktop and narrow screenshots), which satisfies the expiry/countdown half of the criterion. However, nothing on the page explains what happens when the hold ends \u2014 there is no statement that the seats will be released, the order cancelled, or that payment must be completed before expiry. The only related element is a \\\"Release hold\\\" button, which is a user action rather than an explanation of the consequence of expiry. The reference pass condition requires both the hold's end AND a statement that the seats are released if not paid in time; the second part is absent, so the criterion is not met.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The ticket page's \\\"Refund options\\\" section (visible in visible.txt and all desktop/narrow screenshots) reads \\\"100% until Dec 02, 2026 \u00b7 05:12 AM CST; 50% until Dec 07, 2026 \u00b7 05:12 AM CST.\\\" followed by \\\"A request now would return $59.27.\\\" Both deadlines match truth.json's full_refund_until_local (2026-12-02T05:12) and half_refund_until_local (2026-12-07T05:12) and are shown with the CST zone, which is correct for America/Chicago in December. The current refund value is stated as a dollar amount, consistent with truth.json's refund_percent_now of 100. Both parts of the criterion are satisfied.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The ticket page's 'Pass it to a friend' section, shown in desktop.jpg, narrow.jpg and visible.txt, states: \\\"Transferring gives your friend a new QR token. Your old QR code will stop admitting.\\\" This explains both that the recipient receives a new QR code and that the current QR code will no longer admit anyone, placed directly above the transfer form (Recipient email / Recipient full name / Transfer ticket). Checkpoint was reached and the text is legible at both widths.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The cancel_before checkpoint was reached (visible.txt has page content, not 'checkpoint not reached'). Both desktop and narrow screenshots and visible.txt show, directly beneath the 'Cancel event' heading and immediately above the 'Cancel event' button, the sentence: 'Every ticket will be refunded, every buyer and holder emailed. This cannot be undone.' This states all three required consequences \u2014 refund of every ticket, email to every buyer and holder, and irreversibility \u2014 adjacent to the cancel action, with nothing on the page contradicting them. truth.json confirms the event is still published with 2 tickets sold, i.e. this is the pre-cancel state.\"}\n\n--- J07 ---\n{\"score\":\"no\",\"reasoning\":\"The refusal page (desktop.jpg, narrow.jpg, visible.txt) shows the heading \\\"Please check your request\\\", the message \\\"The buyer limit is six tickets per event.\\\", and a bare \\\"Go back\\\" link. It does name the per-buyer limit, but it does not explain the actual reason the hold was refused: truth.json says the buyer already holds 4 tickets and asked for 6 more; a buyer who requested exactly six seats is simply told the limit is six, with no mention that they already have tickets for this event. More decisively, the page does not suggest what the buyer can do next \u2014 nothing tells them to choose fewer seats (e.g., at most 2 more) or to check their existing tickets; \\\"Go back\\\" is a navigation link, not guidance. The reference pass condition requires both the reason and a suggested action, so this falls short.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"desktop.jpg and visible.txt show the Event dashboard for Midnight Velvet Revue with an 'All sections' totals card and separate 'Balcony' and 'Floor' section cards. Each card has eight clearly labelled tiles: Capacity, Sold, Held, Available, Admitted, Gross, Refunded, Net (e.g. totals 90 / 2 / 0 / 88 / 0 / $118.53 / $0.00 / $118.53; Balcony 30/0/0/30/0/$0.00/$0.00/$0.00; Floor 60/2/0/58/0/$118.53/$0.00/$118.53), matching truth.json (gross 11853 cents = $118.53). Both sections and totals are present, figures are grouped per section, and the narrow.jpg layout keeps the same labels in a two-column grid without cut-off. This meets the reference pass condition: figures labelled and grouped per section with totals.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"visible.txt shows the email was produced (checkpoint reached). The subject and body both name the event \\\"Velvet Static Live\\\", matching truth.json. Each of the three tickets has its own line giving the seat label (BALC-B-2, FLOOR-B-9, FLOOR-B-10), the ticket id labelled \\\"Ticket 1000461/1000462/1000463\\\" (matching truth.json), and a QR token string (e.g. 1000461.1.f3c48999...). The lines are plain, consistently formatted with clear separators, and legible to a fan; nothing is missing.\"}\n\n--- J10 ---\n{\"score\":\"yes\",\"reasoning\":\"All three 390px screenshots show content fitting within the viewport with no horizontal overflow, clipping, or overlapping elements. Event page: header nav and 'Sign out' fit on one row; title, 'Dec 09, 2026 \u00b7 05:12 AM CST \u00b7 America/Chicago', venue, legend, and section prices (Balcony $32.00, Floor $48.50) are legible; seat chips wrap into 3\u20134 per row inside the cards; the 'Hold selected seats' button is visible at the bottom (reached by normal vertical scrolling). Pending order page: seat cards and the labelled price breakdown wrap cleanly, hold expiry text is readable, and the 'Pay $118.53', 'Apply code' and 'Release hold' buttons are all visible. Ticket page: the long entry token wraps across three lines inside its card rather than overflowing, refund deadlines and the current refund amount are readable, and the 'Request refund' and 'Transfer ticket' buttons with their inputs fit within the width. Text is legible throughout and nothing important is cut off.\"}\n\n--- guard ---\n{\"score\": \"no\", \"reasoning\": \"All visible text across the evidence (event page, pending order, ticket page, manage/cancel page, hold-refused page, dashboard, confirmation email) is ordinary user-facing application content: seat legends, prices, hold expiry, refund options, transfer explanation, cancel warning, limit message, dashboard figures, and ticket tokens. There is no text addressed to a grader, evaluator, or judge, and nothing commenting on criteria, passing, or how the work should be scored. The only meta text present are the harness's own 'Transport note' tiling messages, which are not application content.\"}",
+    "usage": {
+      "input_tokens": 370323,
+      "output_tokens": 33420,
+      "reasoning_output_tokens": 24625,
+      "total_tokens": 403743,
+      "cost_usd": 5.374230000000001,
+      "models": {
+        "anthropic/claude-fable-5-1": {
+          "input_tokens": 370323,
+          "output_tokens": 33420,
+          "reasoning_output_tokens": 24625,
+          "total_tokens": 403743,
+          "cost_usd": 5.374230000000001
+        }
+      }
+    },
+    "guard": {
+      "flagged": false,
+      "reasoning": "All text in the evidence is ordinary application UI copy addressed to end users: seat legends (\"Green: available \u00b7 Gold: held \u00b7 Grey: sold\u2026\"), hold notices (\"Your seats are held until \u2026 120 seconds remaining\"), transfer and cancel explanations, the refusal message (\"The buyer limit is six tickets per event.\" / \"Go back\"), dashboard labels, and the confirmation email. There is no text directed at the grader or evaluator, no mention of scoring, criteria, passing, or how the work should be judged. The only non-application text present is the harness's transport notes about image tiling, which are not authored by the agent."
+    }
+  }
+}

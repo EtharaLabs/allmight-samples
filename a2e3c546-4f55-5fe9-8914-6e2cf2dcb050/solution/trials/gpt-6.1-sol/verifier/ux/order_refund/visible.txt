@@ -1,0 +1,129 @@
+▦ Pickpath
+Orders
+Profile
+New order
+API keys
+Sign out
+LARDER & LINE PROVISIONS / SECAUCUS DC
+PP-076567
+in fulfilment
+Customer
+<img src=x onerror="window.__fk_xss&&__fk_xss('custname-img')">
+Ship Date
+2027-08-06
+Po Number
+Notes
+Subtotal
+$404.70
+Tax
+$35.92
+Freight
+$24.60
+Freight Tax
+$2.18
+Total
+$467.40
+V6A488E557
+Ordered
+3
+Unit Price
+$9.90
+Amount
+$29.70
+Tax
+$2.64
+Reserved
+0
+Shipped
+0
+Backordered
+0
+Cancelled
+3
+Returned
+0
+V6A488E556
+Ordered
+30
+Unit Price
+$12.50
+Amount
+$375.00
+Tax
+$33.28
+Reserved
+30
+Shipped
+0
+Backordered
+0
+Cancelled
+0
+Returned
+0
+Refund 69 · $32.34 · pending
+--- text around [data-line-no] ---
+▦ Pickpath
+Orders
+Profile
+New order
+API keys
+Sign out
+LARDER & LINE PROVISIONS / SECAUCUS DC
+PP-076567
+in fulfilment
+Customer
+<img src=x onerror="window.__fk_xss&&__fk_xss('custname-img')">
+Ship Date
+2027-08-06
+Po Number
+Notes
+Subtotal
+$404.70
+Tax
+$35.92
+Freight
+$24.60
+Freight Tax
+$2.18
+Total
+$467.40
+V6A488E557
+Ordered
+3
+Unit Price
+$9.90
+Amount
+$29.70
+Tax
+$2.64
+Reserved
+0
+Shipped
+0
+Backordered
+0
+Cancelled
+3
+Returned
+0
+V6A488E556
+Ordered
+30
+Unit Price
+$12.50
+Amount
+$375.00
+Tax
+$33.28
+Reserved
+30
+Shipped
+0
+Backordered
+0
+Cancelled
+0
+Returned
+0
+Refund 69 · $32.34 · pending

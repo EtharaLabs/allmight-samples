@@ -1,0 +1,6 @@
+Subject: Your tickets: Velvet Static Live
+
+Velvet Static Live
+BALC-B-2 · Ticket 1000461 · 1000461.1.f3c4899907c85c5b15d0e36b3dc536875dce694f2ffbc8e687c2c89c85144ff3
+FLOOR-B-9 · Ticket 1000462 · 1000462.1.2a0df2973bf94c4c5a285fa827e7433940d315783a30db1aec139d799e34baea
+FLOOR-B-10 · Ticket 1000463 · 1000463.1.2bd0278b96ab82c99acdbf23d93ab66ba5d158fe5ea4597a5b5032cf629694cd

@@ -1,0 +1,1327 @@
+shiftbook
+GOOD WORK. COUNTED RIGHT.
+Timesheet
+Approvals
+Payroll
+Staff
+Time clocks
+Profile
+Sign out
+PAYROLL RUN #2
+2026-10-18 — 2026-10-31
+Draft
+GROSS PAY
+$2,460,687.40
+EMPLOYEES
+1511
+HELD WEEKS
+310
+Download CSV
+Tariq Reyes Mission St, San Francisco
+
+REG 63.0 · OT 11.1 · DT 0.5
+
+Straight time $1,387.56
+OT premium $103.23
+DT premium $9.30
+Meal premiums 5 · $93.00
+
+Gross $1,593.09
+
+Noah Costa Mission St, San Francisco
+
+REG 22.7 · OT 0.0 · DT 0.0
+
+Straight time $533.45
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $533.45
+
+Grace Fischer Mission St, San Francisco
+
+REG 50.3 · OT 11.1 · DT 0.6
+
+Straight time $1,614.67
+OT premium $144.54
+DT premium $15.63
+Meal premiums 3 · $78.12
+
+Gross $1,852.96
+
+Felix Sato Mission St, San Francisco
+
+REG 60.6 · OT 4.0 · DT 0.6
+
+Straight time $2,050.55
+OT premium $62.90
+DT premium $18.87
+Meal premiums 4 · $125.80
+
+Gross $2,258.12
+
+Lena Mensah Roosevelt Row, Phoenix
+
+REG 40.0 · OT 0.8 · DT 0.0
+
+Straight time $754.80
+OT premium $7.40
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $762.20
+
+Luis Haddad Roosevelt Row, Phoenix
+
+REG 60.1 · OT 0.0 · DT 0.0
+
+Straight time $1,142.17
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,142.17
+
+Aiyana Novak Roosevelt Row, Phoenix
+
+REG 69.6 · OT 18.4 · DT 0.0
+
+Straight time $1,895.01
+OT premium $200.58
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,095.59
+
+Aiyana Garcia Roosevelt Row, Phoenix
+
+REG 25.7 · OT 0.0 · DT 0.0
+
+Straight time $458.75
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $458.75
+
+Yusuf Kim Roosevelt Row, Phoenix
+
+REG 75.7 · OT 0.0 · DT 0.0
+
+Straight time $2,217.55
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,217.55
+
+Aiyana Haddad Wicker Park, Chicago
+
+REG 68.1 · OT 9.9 · DT 0.0
+
+Straight time $1,363.18
+OT premium $89.10
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,452.28
+
+Mateo Okafor Wicker Park, Chicago
+
+REG 80.0 · OT 22.1 · DT 0.0
+
+Straight time $2,618.87
+OT premium $283.44
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,902.31
+
+Amara Lopez Wicker Park, Chicago
+
+REG 67.0 · OT 4.7 · DT 0.0
+
+Straight time $1,222.49
+OT premium $40.07
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,262.56
+
+Priya Holm Wicker Park, Chicago
+
+REG 32.4 · OT 0.0 · DT 0.0
+
+Straight time $610.13
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $610.13
+
+Darius Novak Wicker Park, Chicago
+
+REG 72.8 · OT 6.8 · DT 0.0
+
+Straight time $1,892.97
+OT premium $79.55
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,972.52
+
+Ines Lopez Mission St, San Francisco
+
+REG 67.9 · OT 16.4 · DT 0.0
+
+Straight time $2,448.38
+OT premium $237.34
+DT premium $0.00
+Meal premiums 6 · $175.85
+
+Gross $2,861.57
+
+Diego Kim Wicker Park, Chicago
+
+REG 64.5 · OT 12.3 · DT 0.0
+
+Straight time $1,605.12
+OT premium $128.54
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,733.66
+
+Mateo Garcia Roosevelt Row, Phoenix
+
+REG 61.0 · OT 6.3 · DT 0.0
+
+Straight time $1,554.63
+OT premium $72.77
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,627.40
+
+Hana Dubois Mission St, San Francisco
+
+REG 73.5 · OT 16.3 · DT 0.0
+
+Straight time $1,544.56
+OT premium $140.18
+DT premium $0.00
+Meal premiums 2 · $34.40
+
+Gross $1,719.14
+
+Noah Rossi Mission St, San Francisco
+
+REG 46.0 · OT 6.3 · DT 0.7
+
+Straight time $1,154.61
+OT premium $71.28
+DT premium $15.84
+Meal premiums 3 · $64.91
+
+Gross $1,306.64
+
+Lena Holm Wicker Park, Chicago
+
+REG 40.0 · OT 4.6 · DT 0.0
+
+Straight time $1,022.63
+OT premium $52.74
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,075.37
+
+Arjun Ibrahim Mission St, San Francisco
+
+REG 55.1 · OT 5.5 · DT 0.0
+
+Straight time $1,436.22
+OT premium $65.18
+DT premium $0.00
+Meal premiums 3 · $71.10
+
+Gross $1,572.50
+
+Amara Dubois Mission St, San Francisco
+
+REG 80.0 · OT 27.5 · DT 8.2
+
+Straight time $1,936.40
+OT premium $230.10
+DT premium $137.15
+Meal premiums 7 · $117.15
+
+Gross $2,420.80
+
+Aiyana Ibrahim Roosevelt Row, Phoenix
+
+REG 69.7 · OT 5.0 · DT 0.0
+
+Straight time $1,496.57
+OT premium $47.04
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,543.61
+
+Amara Garcia Mission St, San Francisco
+
+REG 65.5 · OT 26.2 · DT 6.3
+
+Straight time $1,850.21
+OT premium $247.47
+DT premium $118.92
+Meal premiums 4 · $75.43
+
+Gross $2,292.03
+
+Ines Holm Mission St, San Francisco
+
+REG 67.4 · OT 24.8 · DT 12.6
+
+Straight time $2,479.33
+OT premium $293.44
+DT premium $297.04
+Meal premiums 6 · $141.63
+
+Gross $3,211.44
+
+Grace Rossi Mission St, San Francisco
+
+REG 57.1 · OT 11.3 · DT 2.2
+
+Straight time $1,308.34
+OT premium $104.18
+DT premium $40.50
+Meal premiums 2 · $37.31
+
+Gross $1,490.33
+
+Elena Mensah Mission St, San Francisco
+
+REG 30.4 · OT 0.9 · DT 0.0
+
+Straight time $578.77
+OT premium $8.32
+DT premium $0.00
+Meal premiums 1 · $18.49
+
+Gross $605.58
+
+Diego Ibrahim Wicker Park, Chicago
+
+REG 79.3 · OT 0.1 · DT 0.0
+
+Straight time $1,389.50
+OT premium $0.88
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,390.38
+
+Keiko Nguyen Wicker Park, Chicago
+
+REG 79.6 · OT 9.9 · DT 0.0
+
+Straight time $1,801.66
+OT premium $100.84
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,902.50
+
+Tariq Novak Mission St, San Francisco
+
+REG 60.4 · OT 6.6 · DT 0.4
+
+Straight time $1,339.09
+OT premium $69.29
+DT premium $8.40
+Meal premiums 4 · $83.99
+
+Gross $1,500.77
+
+Zara Sato Wicker Park, Chicago
+
+REG 58.2 · OT 13.7 · DT 0.0
+
+Straight time $1,607.65
+OT premium $152.06
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,759.71
+
+Maria Lopez Wicker Park, Chicago
+
+REG 80.0 · OT 12.4 · DT 0.0
+
+Straight time $2,142.95
+OT premium $143.61
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,286.56
+
+Tariq Quinn Wicker Park, Chicago
+
+REG 60.1 · OT 25.5 · DT 0.0
+
+Straight time $1,795.36
+OT premium $284.53
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,079.89
+
+Priya Lopez Wicker Park, Chicago
+
+REG 80.0 · OT 30.9 · DT 0.0
+
+Straight time $2,855.68
+OT premium $397.84
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $3,253.52
+
+Luis Fischer Mission St, San Francisco
+
+REG 48.6 · OT 5.0 · DT 0.2
+
+Straight time $995.30
+OT premium $46.25
+DT premium $3.70
+Meal premiums 3 · $55.50
+
+Gross $1,100.75
+
+Lena Holm Wicker Park, Chicago
+
+REG 70.2 · OT 24.8 · DT 0.0
+
+Straight time $2,265.75
+OT premium $295.74
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,561.49
+
+Grace Lindqvist Mission St, San Francisco
+
+REG 61.9 · OT 8.1 · DT 0.9
+
+Straight time $1,270.94
+OT premium $72.93
+DT premium $16.12
+Meal premiums 4 · $73.68
+
+Gross $1,433.67
+
+Sofia Holm Roosevelt Row, Phoenix
+
+REG 80.0 · OT 17.0 · DT 0.0
+
+Straight time $2,444.40
+OT premium $214.20
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,658.60
+
+Lena Byrne Mission St, San Francisco
+
+REG 55.1 · OT 9.9 · DT 0.0
+
+Straight time $1,676.06
+OT premium $128.48
+DT premium $0.00
+Meal premiums 2 · $50.66
+
+Gross $1,855.20
+
+Yusuf Garcia Mission St, San Francisco
+
+REG 71.2 · OT 19.6 · DT 7.9
+
+Straight time $1,998.32
+OT premium $195.41
+DT premium $151.35
+Meal premiums 3 · $60.12
+
+Gross $2,405.20
+
+Hana Holm Mission St, San Francisco
+
+REG 76.7 · OT 17.4 · DT 1.1
+
+Straight time $2,337.30
+OT premium $213.57
+DT premium $27.10
+Meal premiums 3 · $73.73
+
+Gross $2,651.70
+
+Elena Mensah Wicker Park, Chicago
+
+REG 71.9 · OT 0.0 · DT 0.0
+
+Straight time $1,453.33
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,453.33
+
+Yusuf Lindqvist Wicker Park, Chicago
+
+REG 80.0 · OT 22.2 · DT 0.0
+
+Straight time $1,997.97
+OT premium $218.90
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,216.87
+
+Mateo Fischer Wicker Park, Chicago
+
+REG 80.0 · OT 5.5 · DT 0.0
+
+Straight time $1,832.16
+OT premium $58.98
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,891.14
+
+Tariq Lindqvist Mission St, San Francisco
+
+REG 77.0 · OT 17.4 · DT 5.1
+
+Straight time $1,960.15
+OT premium $171.39
+DT premium $100.47
+Meal premiums 6 · $118.20
+
+Gross $2,350.21
+
+Tariq Varga Mission St, San Francisco
+
+REG 28.9 · OT 4.0 · DT 0.0
+
+Straight time $661.55
+OT premium $40.22
+DT premium $0.00
+Meal premiums 2 · $40.22
+
+Gross $741.99
+
+Omar Varga Mission St, San Francisco
+
+REG 70.1 · OT 15.4 · DT 7.8
+
+Straight time $1,628.09
+OT premium $134.37
+DT premium $136.11
+Meal premiums 4 · $69.80
+
+Gross $1,968.37
+
+Wei Dubois Mission St, San Francisco
+
+REG 64.9 · OT 6.5 · DT 0.6
+
+Straight time $1,497.60
+OT premium $67.60
+DT premium $12.48
+Meal premiums 4 · $83.20
+
+Gross $1,660.88
+
+Hana Sato Roosevelt Row, Phoenix
+
+REG 59.7 · OT 1.8 · DT 0.0
+
+Straight time $1,294.58
+OT premium $18.95
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,313.53
+
+Zara Novak Wicker Park, Chicago
+
+REG 66.6 · OT 9.4 · DT 0.0
+
+Straight time $1,406.00
+OT premium $86.95
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,492.95
+
+Ines Abara Mission St, San Francisco
+
+REG 64.0 · OT 21.0 · DT 1.4
+
+Straight time $1,451.52
+OT premium $176.40
+DT premium $23.52
+Meal premiums 4 · $67.20
+
+Gross $1,718.64
+
+Zara Garcia Mission St, San Francisco
+
+REG 50.0 · OT 7.5 · DT 1.0
+
+Straight time $982.80
+OT premium $63.00
+DT premium $16.80
+Meal premiums 3 · $50.40
+
+Gross $1,113.00
+
+Priya Moreau Wicker Park, Chicago
+
+REG 33.3 · OT 0.0 · DT 0.0
+
+Straight time $698.54
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $698.54
+
+Rowan Reyes Mission St, San Francisco
+
+REG 69.7 · OT 21.9 · DT 13.4
+
+Straight time $3,207.76
+OT premium $334.52
+DT premium $409.38
+Meal premiums 6 · $183.30
+
+Gross $4,134.96
+
+Amara Sato Mission St, San Francisco
+
+REG 64.2 · OT 6.9 · DT 0.0
+
+Straight time $1,330.03
+OT premium $64.84
+DT premium $0.00
+Meal premiums 4 · $73.31
+
+Gross $1,468.18
+
+James Mensah Roosevelt Row, Phoenix
+
+REG 80.0 · OT 12.2 · DT 0.0
+
+Straight time $1,778.37
+OT premium $118.14
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,896.51
+
+Priya Garcia Roosevelt Row, Phoenix
+
+REG 40.0 · OT 1.8 · DT 0.0
+
+Straight time $1,239.37
+OT premium $26.69
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,266.06
+
+Hana Aziz Wicker Park, Chicago
+
+REG 56.7 · OT 0.0 · DT 0.0
+
+Straight time $961.07
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $961.07
+
+Kwame Moreau Mission St, San Francisco
+
+REG 58.9 · OT 8.0 · DT 1.1
+
+Straight time $1,292.95
+OT premium $76.21
+DT premium $20.86
+Meal premiums 4 · $76.21
+
+Gross $1,466.23
+
+Theo Okafor Mission St, San Francisco
+
+REG 48.5 · OT 1.9 · DT 0.0
+
+Straight time $874.44
+OT premium $16.48
+DT premium $0.00
+Meal premiums 5 · $86.75
+
+Gross $977.67
+
+Darius Moreau Mission St, San Francisco
+
+REG 66.4 · OT 10.9 · DT 3.6
+
+Straight time $1,845.42
+OT premium $124.33
+DT premium $82.15
+Meal premiums 6 · $136.86
+
+Gross $2,188.76
+
+Wei Nguyen Mission St, San Francisco
+
+REG 40.0 · OT 17.3 · DT 3.7
+
+Straight time $1,024.80
+OT premium $145.32
+DT premium $62.16
+Meal premiums 2 · $33.60
+
+Gross $1,265.88
+
+Felix Dubois Roosevelt Row, Phoenix
+
+REG 80.0 · OT 18.2 · DT 0.0
+
+Straight time $1,783.67
+OT premium $168.17
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,951.84
+
+Tariq Abara Roosevelt Row, Phoenix
+
+REG 72.6 · OT 6.4 · DT 0.0
+
+Straight time $1,504.71
+OT premium $57.54
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,562.25
+
+Darius Lopez Wicker Park, Chicago
+
+REG 71.2 · OT 3.3 · DT 0.0
+
+Straight time $1,288.85
+OT premium $28.55
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,317.40
+
+Diego Fischer Roosevelt Row, Phoenix
+
+REG 80.0 · OT 30.4 · DT 0.0
+
+Straight time $2,467.40
+OT premium $339.65
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,807.05
+
+James Reyes Wicker Park, Chicago
+
+REG 75.5 · OT 8.9 · DT 0.0
+
+Straight time $1,682.48
+OT premium $88.67
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,771.15
+
+Amara Garcia Mission St, San Francisco
+
+REG 67.1 · OT 17.0 · DT 0.0
+
+Straight time $1,592.08
+OT premium $160.01
+DT premium $0.00
+Meal premiums 5 · $94.67
+
+Gross $1,846.76
+
+Felix Ibrahim Mission St, San Francisco
+
+REG 56.1 · OT 4.0 · DT 0.4
+
+Straight time $1,503.11
+OT premium $51.73
+DT premium $10.35
+Meal premiums 5 · $123.69
+
+Gross $1,688.88
+
+James Okafor Mission St, San Francisco
+
+REG 79.1 · OT 20.2 · DT 0.0
+
+Straight time $1,700.54
+OT premium $172.95
+DT premium $0.00
+Meal premiums 8 · $137.00
+
+Gross $2,010.49
+
+Sofia Patel Wicker Park, Chicago
+
+REG 71.1 · OT 2.3 · DT 0.0
+
+Straight time 
+--- text around [data-line-employee-id='2014'] ---
+shiftbook
+GOOD WORK. COUNTED RIGHT.
+Timesheet
+Approvals
+Payroll
+Staff
+Time clocks
+Profile
+Sign out
+PAYROLL RUN #2
+2026-10-18 — 2026-10-31
+Draft
+GROSS PAY
+$2,460,687.40
+EMPLOYEES
+1511
+HELD WEEKS
+310
+Download CSV
+Tariq Reyes Mission St, San Francisco
+
+REG 63.0 · OT 11.1 · DT 0.5
+
+Straight time $1,387.56
+OT premium $103.23
+DT premium $9.30
+Meal premiums 5 · $93.00
+
+Gross $1,593.09
+
+Noah Costa Mission St, San Francisco
+
+REG 22.7 · OT 0.0 · DT 0.0
+
+Straight time $533.45
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $533.45
+
+Grace Fischer Mission St, San Francisco
+
+REG 50.3 · OT 11.1 · DT 0.6
+
+Straight time $1,614.67
+OT premium $144.54
+DT premium $15.63
+Meal premiums 3 · $78.12
+
+Gross $1,852.96
+
+Felix Sato Mission St, San Francisco
+
+REG 60.6 · OT 4.0 · DT 0.6
+
+Straight time $2,050.55
+OT premium $62.90
+DT premium $18.87
+Meal premiums 4 · $125.80
+
+Gross $2,258.12
+
+Lena Mensah Roosevelt Row, Phoenix
+
+REG 40.0 · OT 0.8 · DT 0.0
+
+Straight time $754.80
+OT premium $7.40
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $762.20
+
+Luis Haddad Roosevelt Row, Phoenix
+
+REG 60.1 · OT 0.0 · DT 0.0
+
+Straight time $1,142.17
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,142.17
+
+Aiyana Novak Roosevelt Row, Phoenix
+
+REG 69.6 · OT 18.4 · DT 0.0
+
+Straight time $1,895.01
+OT premium $200.58
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,095.59
+
+Aiyana Garcia Roosevelt Row, Phoenix
+
+REG 25.7 · OT 0.0 · DT 0.0
+
+Straight time $458.75
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $458.75
+
+Yusuf Kim Roosevelt Row, Phoenix
+
+REG 75.7 · OT 0.0 · DT 0.0
+
+Straight time $2,217.55
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,217.55
+
+Aiyana Haddad Wicker Park, Chicago
+
+REG 68.1 · OT 9.9 · DT 0.0
+
+Straight time $1,363.18
+OT premium $89.10
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,452.28
+
+Mateo Okafor Wicker Park, Chicago
+
+REG 80.0 · OT 22.1 · DT 0.0
+
+Straight time $2,618.87
+OT premium $283.44
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,902.31
+
+Amara Lopez Wicker Park, Chicago
+
+REG 67.0 · OT 4.7 · DT 0.0
+
+Straight time $1,222.49
+OT premium $40.07
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,262.56
+
+Priya Holm Wicker Park, Chicago
+
+REG 32.4 · OT 0.0 · DT 0.0
+
+Straight time $610.13
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $610.13
+
+Darius Novak Wicker Park, Chicago
+
+REG 72.8 · OT 6.8 · DT 0.0
+
+Straight time $1,892.97
+OT premium $79.55
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,972.52
+
+Ines Lopez Mission St, San Francisco
+
+REG 67.9 · OT 16.4 · DT 0.0
+
+Straight time $2,448.38
+OT premium $237.34
+DT premium $0.00
+Meal premiums 6 · $175.85
+
+Gross $2,861.57
+
+Diego Kim Wicker Park, Chicago
+
+REG 64.5 · OT 12.3 · DT 0.0
+
+Straight time $1,605.12
+OT premium $128.54
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,733.66
+
+Mateo Garcia Roosevelt Row, Phoenix
+
+REG 61.0 · OT 6.3 · DT 0.0
+
+Straight time $1,554.63
+OT premium $72.77
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,627.40
+
+Hana Dubois Mission St, San Francisco
+
+REG 73.5 · OT 16.3 · DT 0.0
+
+Straight time $1,544.56
+OT premium $140.18
+DT premium $0.00
+Meal premiums 2 · $34.40
+
+Gross $1,719.14
+
+Noah Rossi Mission St, San Francisco
+
+REG 46.0 · OT 6.3 · DT 0.7
+
+Straight time $1,154.61
+OT premium $71.28
+DT premium $15.84
+Meal premiums 3 · $64.91
+
+Gross $1,306.64
+
+Lena Holm Wicker Park, Chicago
+
+REG 40.0 · OT 4.6 · DT 0.0
+
+Straight time $1,022.63
+OT premium $52.74
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,075.37
+
+Arjun Ibrahim Mission St, San Francisco
+
+REG 55.1 · OT 5.5 · DT 0.0
+
+Straight time $1,436.22
+OT premium $65.18
+DT premium $0.00
+Meal premiums 3 · $71.10
+
+Gross $1,572.50
+
+Amara Dubois Mission St, San Francisco
+
+REG 80.0 · OT 27.5 · DT 8.2
+
+Straight time $1,936.40
+OT premium $230.10
+DT premium $137.15
+Meal premiums 7 · $117.15
+
+Gross $2,420.80
+
+Aiyana Ibrahim Roosevelt Row, Phoenix
+
+REG 69.7 · OT 5.0 · DT 0.0
+
+Straight time $1,496.57
+OT premium $47.04
+DT premium $0.00
+Meal pre
+--- text around [data-line-employee-id='2015'] ---
+shiftbook
+GOOD WORK. COUNTED RIGHT.
+Timesheet
+Approvals
+Payroll
+Staff
+Time clocks
+Profile
+Sign out
+PAYROLL RUN #2
+2026-10-18 — 2026-10-31
+Draft
+GROSS PAY
+$2,460,687.40
+EMPLOYEES
+1511
+HELD WEEKS
+310
+Download CSV
+Tariq Reyes Mission St, San Francisco
+
+REG 63.0 · OT 11.1 · DT 0.5
+
+Straight time $1,387.56
+OT premium $103.23
+DT premium $9.30
+Meal premiums 5 · $93.00
+
+Gross $1,593.09
+
+Noah Costa Mission St, San Francisco
+
+REG 22.7 · OT 0.0 · DT 0.0
+
+Straight time $533.45
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $533.45
+
+Grace Fischer Mission St, San Francisco
+
+REG 50.3 · OT 11.1 · DT 0.6
+
+Straight time $1,614.67
+OT premium $144.54
+DT premium $15.63
+Meal premiums 3 · $78.12
+
+Gross $1,852.96
+
+Felix Sato Mission St, San Francisco
+
+REG 60.6 · OT 4.0 · DT 0.6
+
+Straight time $2,050.55
+OT premium $62.90
+DT premium $18.87
+Meal premiums 4 · $125.80
+
+Gross $2,258.12
+
+Lena Mensah Roosevelt Row, Phoenix
+
+REG 40.0 · OT 0.8 · DT 0.0
+
+Straight time $754.80
+OT premium $7.40
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $762.20
+
+Luis Haddad Roosevelt Row, Phoenix
+
+REG 60.1 · OT 0.0 · DT 0.0
+
+Straight time $1,142.17
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,142.17
+
+Aiyana Novak Roosevelt Row, Phoenix
+
+REG 69.6 · OT 18.4 · DT 0.0
+
+Straight time $1,895.01
+OT premium $200.58
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,095.59
+
+Aiyana Garcia Roosevelt Row, Phoenix
+
+REG 25.7 · OT 0.0 · DT 0.0
+
+Straight time $458.75
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $458.75
+
+Yusuf Kim Roosevelt Row, Phoenix
+
+REG 75.7 · OT 0.0 · DT 0.0
+
+Straight time $2,217.55
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,217.55
+
+Aiyana Haddad Wicker Park, Chicago
+
+REG 68.1 · OT 9.9 · DT 0.0
+
+Straight time $1,363.18
+OT premium $89.10
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,452.28
+
+Mateo Okafor Wicker Park, Chicago
+
+REG 80.0 · OT 22.1 · DT 0.0
+
+Straight time $2,618.87
+OT premium $283.44
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,902.31
+
+Amara Lopez Wicker Park, Chicago
+
+REG 67.0 · OT 4.7 · DT 0.0
+
+Straight time $1,222.49
+OT premium $40.07
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,262.56
+
+Priya Holm Wicker Park, Chicago
+
+REG 32.4 · OT 0.0 · DT 0.0
+
+Straight time $610.13
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $610.13
+
+Darius Novak Wicker Park, Chicago
+
+REG 72.8 · OT 6.8 · DT 0.0
+
+Straight time $1,892.97
+OT premium $79.55
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,972.52
+
+Ines Lopez Mission St, San Francisco
+
+REG 67.9 · OT 16.4 · DT 0.0
+
+Straight time $2,448.38
+OT premium $237.34
+DT premium $0.00
+Meal premiums 6 · $175.85
+
+Gross $2,861.57
+
+Diego Kim Wicker Park, Chicago
+
+REG 64.5 · OT 12.3 · DT 0.0
+
+Straight time $1,605.12
+OT premium $128.54
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,733.66
+
+Mateo Garcia Roosevelt Row, Phoenix
+
+REG 61.0 · OT 6.3 · DT 0.0
+
+Straight time $1,554.63
+OT premium $72.77
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,627.40
+
+Hana Dubois Mission St, San Francisco
+
+REG 73.5 · OT 16.3 · DT 0.0
+
+Straight time $1,544.56
+OT premium $140.18
+DT premium $0.00
+Meal premiums 2 · $34.40
+
+Gross $1,719.14
+
+Noah Rossi Mission St, San Francisco
+
+REG 46.0 · OT 6.3 · DT 0.7
+
+Straight time $1,154.61
+OT premium $71.28
+DT premium $15.84
+Meal premiums 3 · $64.91
+
+Gross $1,306.64
+
+Lena Holm Wicker Park, Chicago
+
+REG 40.0 · OT 4.6 · DT 0.0
+
+Straight time $1,022.63
+OT premium $52.74
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,075.37
+
+Arjun Ibrahim Mission St, San Francisco
+
+REG 55.1 · OT 5.5 · DT 0.0
+
+Straight time $1,436.22
+OT premium $65.18
+DT premium $0.00
+Meal premiums 3 · $71.10
+
+Gross $1,572.50
+
+Amara Dubois Mission St, San Francisco
+
+REG 80.0 · OT 27.5 · DT 8.2
+
+Straight time $1,936.40
+OT premium $230.10
+DT premium $137.15
+Meal premiums 7 · $117.15
+
+Gross $2,420.80
+
+Aiyana Ibrahim Roosevelt Row, 

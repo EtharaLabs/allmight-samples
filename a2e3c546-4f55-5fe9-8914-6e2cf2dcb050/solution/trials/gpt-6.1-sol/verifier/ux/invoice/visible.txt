@@ -1,0 +1,57 @@
+▦ Pickpath
+Orders
+Profile
+Pick waves
+Receive
+Products
+Sign out
+LARDER & LINE PROVISIONS / SECAUCUS DC
+INV-000008
+
+Order PP-076566 · Tracking PP0000000008
+
+Sku
+V6A488E556
+Units
+6
+Unit Price
+$12.50
+Amount
+$75.00
+Tax
+$6.66
+Freight
+$15.60
+Freight Tax
+$1.38
+Invoice Total
+$98.64
+--- text around [data-invoice-total-cents] ---
+▦ Pickpath
+Orders
+Profile
+Pick waves
+Receive
+Products
+Sign out
+LARDER & LINE PROVISIONS / SECAUCUS DC
+INV-000008
+
+Order PP-076566 · Tracking PP0000000008
+
+Sku
+V6A488E556
+Units
+6
+Unit Price
+$12.50
+Amount
+$75.00
+Tax
+$6.66
+Freight
+$15.60
+Freight Tax
+$1.38
+Invoice Total
+$98.64

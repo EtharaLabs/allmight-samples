@@ -1,0 +1,1002 @@
+shiftbook
+GOOD WORK. COUNTED RIGHT.
+Timesheet
+Approvals
+Payroll
+Staff
+Time clocks
+Profile
+Sign out
+PAYROLL RUN #1
+2026-10-04 — 2026-10-17
+Draft
+GROSS PAY
+$957,829.41
+EMPLOYEES
+478
+HELD WEEKS
+52
+Download CSV
+Verifier Person 7 Mission St, San Francisco
+
+REG 72.0 · OT 12.2 · DT 1.3
+
+Straight time $1,692.90
+OT premium $120.78
+DT premium $25.74
+Meal premiums 0 · $0.00
+
+Gross $1,839.42
+
+Verifier Person 8 Mission St, San Francisco
+
+REG 71.5 · OT 18.0 · DT 2.1
+
+Straight time $2,239.63
+OT premium $220.05
+DT premium $51.35
+Meal premiums 0 · $0.00
+
+Gross $2,511.03
+
+Verifier Person 9 Mission St, San Francisco
+
+REG 71.6 · OT 17.6 · DT 2.1
+
+Straight time $1,698.18
+OT premium $163.68
+DT premium $39.06
+Meal premiums 0 · $0.00
+
+Gross $1,900.92
+
+Verifier Person 10 Mission St, San Francisco
+
+REG 68.5 · OT 13.0 · DT 1.1
+
+Straight time $1,680.91
+OT premium $132.28
+DT premium $22.39
+Meal premiums 0 · $0.00
+
+Gross $1,835.58
+
+Verifier Person 11 Mission St, San Francisco
+
+REG 63.4 · OT 18.7 · DT 2.1
+
+Straight time $2,163.94
+OT premium $240.30
+DT premium $53.97
+Meal premiums 0 · $0.00
+
+Gross $2,458.21
+
+Verifier Person 12 Mission St, San Francisco
+
+REG 61.5 · OT 16.6 · DT 3.1
+
+Straight time $2,159.92
+OT premium $220.78
+DT premium $82.46
+Meal premiums 0 · $0.00
+
+Gross $2,463.16
+
+Verifier Person 13 Mission St, San Francisco
+
+REG 69.8 · OT 19.3 · DT 1.0
+
+Straight time $2,734.54
+OT premium $292.88
+DT premium $30.35
+Meal premiums 0 · $0.00
+
+Gross $3,057.77
+
+Verifier Person 14 Mission St, San Francisco
+
+REG 71.5 · OT 13.5 · DT 4.2
+
+Straight time $2,337.04
+OT premium $176.85
+DT premium $110.04
+Meal premiums 0 · $0.00
+
+Gross $2,623.93
+
+Verifier Person 15 Mission St, San Francisco
+
+REG 67.5 · OT 13.7 · DT 2.9
+
+Straight time $1,787.13
+OT premium $145.56
+DT premium $61.63
+Meal premiums 1 · $21.25
+
+Gross $2,015.57
+
+Verifier Person 16 Mission St, San Francisco
+
+REG 78.0 · OT 18.7 · DT 1.0
+
+Straight time $2,935.89
+OT premium $280.97
+DT premium $30.05
+Meal premiums 0 · $0.00
+
+Gross $3,246.91
+
+Verifier Person 17 Mission St, San Francisco
+
+REG 61.1 · OT 9.8 · DT 2.1
+
+Straight time $2,237.46
+OT premium $150.19
+DT premium $64.37
+Meal premiums 0 · $0.00
+
+Gross $2,452.02
+
+Verifier Person 18 Mission St, San Francisco
+
+REG 77.0 · OT 11.1 · DT 0.0
+
+Straight time $1,726.76
+OT premium $108.78
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,835.54
+
+Verifier Person 19 Mission St, San Francisco
+
+REG 64.0 · OT 21.0 · DT 7.0
+
+Straight time $1,849.20
+OT premium $211.06
+DT premium $140.70
+Meal premiums 0 · $0.00
+
+Gross $2,200.96
+
+Verifier Person 20 Mission St, San Francisco
+
+REG 68.0 · OT 14.5 · DT 4.2
+
+Straight time $2,588.00
+OT premium $216.41
+DT premium $125.37
+Meal premiums 0 · $0.00
+
+Gross $2,929.78
+
+Verifier Person 21 Mission St, San Francisco
+
+REG 61.5 · OT 14.5 · DT 3.0
+
+Straight time $2,385.80
+OT premium $218.95
+DT premium $90.60
+Meal premiums 0 · $0.00
+
+Gross $2,695.35
+
+Verifier Person 22 Mission St, San Francisco
+
+REG 71.1 · OT 12.0 · DT 2.8
+
+Straight time $2,697.26
+OT premium $188.40
+DT premium $87.92
+Meal premiums 0 · $0.00
+
+Gross $2,973.58
+
+Verifier Person 23 Mission St, San Francisco
+
+REG 72.0 · OT 21.5 · DT 2.1
+
+Straight time $2,079.31
+OT premium $233.82
+DT premium $45.68
+Meal premiums 0 · $0.00
+
+Gross $2,358.81
+
+Verifier Person 24 Mission St, San Francisco
+
+REG 70.0 · OT 11.6 · DT 0.9
+
+Straight time $2,425.50
+OT premium $170.52
+DT premium $26.46
+Meal premiums 0 · $0.00
+
+Gross $2,622.48
+
+Verifier Person 25 Mission St, San Francisco
+
+REG 71.9 · OT 25.0 · DT 1.1
+
+Straight time $1,847.30
+OT premium $235.63
+DT premium $20.74
+Meal premiums 0 · $0.00
+
+Gross $2,103.67
+
+Verifier Person 26 Mission St, San Francisco
+
+REG 63.4 · OT 27.5 · DT 2.1
+
+Straight time $2,441.26
+OT premium $360.94
+DT premium $55.13
+Meal premiums 0 · $0.00
+
+Gross $2,857.33
+
+Verifier Person 27 Mission St, San Francisco
+
+REG 61.9 · OT 9.1 · DT 0.1
+
+Straight time $1,525.10
+OT premium $97.60
+DT premium $2.15
+Meal premiums 0 · $0.00
+
+Gross $1,624.85
+
+Verifier Person 28 Mission St, San Francisco
+
+REG 70.6 · OT 15.2 · DT 2.0
+
+Straight time $2,677.90
+OT premium $231.81
+DT premium $61.00
+Meal premiums 0 · $0.00
+
+Gross $2,970.71
+
+Verifier Person 29 Mission St, San Francisco
+
+REG 59.8 · OT 11.7 · DT 2.0
+
+Straight time $2,127.83
+OT premium $169.36
+DT premium $57.90
+Meal premiums 0 · $0.00
+
+Gross $2,355.09
+
+Verifier Person 30 Mission St, San Francisco
+
+REG 71.0 · OT 24.5 · DT 1.1
+
+Straight time $1,946.50
+OT premium $246.84
+DT premium $22.17
+Meal premiums 0 · $0.00
+
+Gross $2,215.51
+
+Verifier Person 31 Mission St, San Francisco
+
+REG 62.1 · OT 19.0 · DT 1.2
+
+Straight time $1,843.52
+OT premium $212.80
+DT premium $26.88
+Meal premiums 0 · $0.00
+
+Gross $2,083.20
+
+Verifier Person 32 Mission St, San Francisco
+
+REG 63.5 · OT 14.7 · DT 1.0
+
+Straight time $2,193.84
+OT premium $203.60
+DT premium $27.70
+Meal premiums 0 · $0.00
+
+Gross $2,425.14
+
+Verifier Person 33 Mission St, San Francisco
+
+REG 68.9 · OT 9.5 · DT 0.0
+
+Straight time $1,905.12
+OT premium $115.43
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,020.55
+
+Verifier Person 34 Mission St, San Francisco
+
+REG 59.6 · OT 14.1 · DT 1.0
+
+Straight time $1,987.02
+OT premium $187.53
+DT premium $26.60
+Meal premiums 0 · $0.00
+
+Gross $2,201.15
+
+Verifier Person 35 Mission St, San Francisco
+
+REG 67.1 · OT 12.9 · DT 2.0
+
+Straight time $2,267.30
+OT premium $178.35
+DT premium $55.30
+Meal premiums 0 · $0.00
+
+Gross $2,500.95
+
+Verifier Person 36 Mission St, San Francisco
+
+REG 59.6 · OT 12.5 · DT 1.2
+
+Straight time $1,641.92
+OT premium $140.00
+DT premium $26.88
+Meal premiums 0 · $0.00
+
+Gross $1,808.80
+
+Verifier Person 37 Mission St, San Francisco
+
+REG 70.0 · OT 17.5 · DT 0.0
+
+Straight time $1,850.63
+OT premium $185.06
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $2,035.69
+
+Verifier Person 38 Mission St, San Francisco
+
+REG 61.0 · OT 17.4 · DT 0.2
+
+Straight time $1,505.19
+OT premium $166.61
+DT premium $3.84
+Meal premiums 0 · $0.00
+
+Gross $1,675.64
+
+Verifier Person 39 Mission St, San Francisco
+
+REG 79.4 · OT 20.7 · DT 1.1
+
+Straight time $2,641.32
+OT premium $270.14
+DT premium $28.71
+Meal premiums 0 · $0.00
+
+Gross $2,940.17
+
+Verifier Person 40 Mission St, San Francisco
+
+REG 75.3 · OT 13.4 · DT 1.1
+
+Straight time $2,424.60
+OT premium $180.90
+DT premium $29.70
+Meal premiums 0 · $0.00
+
+Gross $2,635.20
+
+Verifier Person 41 Mission St, San Francisco
+
+REG 70.0 · OT 17.4 · DT 0.0
+
+Straight time $1,660.60
+OT premium $165.30
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,825.90
+
+Verifier Person 42 Mission St, San Francisco
+
+REG 61.7 · OT 8.7 · DT 2.1
+
+Straight time $1,725.50
+OT premium $103.53
+DT premium $49.98
+Meal premiums 0 · $0.00
+
+Gross $1,879.01
+
+Verifier Person 43 Mission St, San Francisco
+
+REG 71.5 · OT 14.7 · DT 2.3
+
+Straight time $1,650.53
+OT premium $137.08
+DT premium $42.90
+Meal premiums 0 · $0.00
+
+Gross $1,830.51
+
+Verifier Person 44 Mission St, San Francisco
+
+REG 62.0 · OT 19.7 · DT 6.1
+
+Straight time $2,019.40
+OT premium $226.55
+DT premium $140.30
+Meal premiums 0 · $0.00
+
+Gross $2,386.25
+
+Verifier Person 45 Mission St, San Francisco
+
+REG 69.4 · OT 13.1 · DT 1.2
+
+Straight time $2,142.72
+OT premium $167.68
+DT premium $30.72
+Meal premiums 0 · $0.00
+
+Gross $2,341.12
+
+Verifier Person 46 Mission St, San Francisco
+
+REG 69.9 · OT 21.0 · DT 2.0
+
+Straight time $1,927.68
+OT premium $217.87
+DT premium $41.50
+Meal premiums 0 · $0.00
+
+Gross $2,187.05
+
+Verifier Person 47 Mission St, San Francisco
+
+REG 69.4 · OT 20.4 · DT 5.0
+
+Straight time $2,758.68
+OT premium $296.83
+DT premium $145.50
+Meal premiums 0 · $0.00
+
+Gross $3,201.01
+
+Verifier Person 48 Mission St, San Francisco
+
+REG 69.4 · OT 13.9 · DT 2.2
+
+Straight time $1,539.00
+OT premium $125.10
+DT premium $39.60
+Meal premiums 0 · $0.00
+
+Gross $1,703.70
+
+Verifier Person 49 Mission St, San Francisco
+
+REG 72.0 · OT 22.5 · DT 2.4
+
+Straight time $2,664.75
+OT premium $309.38
+DT premium $66.00
+Meal premiums 0 · $0.00
+
+Gross $3,040.13
+
+Verifier Person 50 Mission St, San Francisco
+
+REG 69.5 · OT 12.1 · DT 2.0
+
+Straight time $2,420.23
+OT premium $175.15
+DT premium $57.90
+Meal premiums 0 · $0.00
+
+Gross $2,653.28
+
+Verifier Person 51 Mission St, San Francisco
+
+REG 61.9 · OT 25.0 · DT 3.0
+
+Straight time $2,413.82
+OT premium $335.63
+DT premium $80.55
+Meal premiums 0 · $0.00
+
+Gross $2,830.00
+
+Verifier Person 52 Mission St, San Francisco
+
+REG 63.5 · OT 9.0 · DT 1.0
+
+Straight time $1,348.73
+OT premium $82.57
+DT premium $18.36
+Meal premiums 0 · $0.00
+
+Gross $1,449.66
+
+Verifier Person 53 Mission St, San Francisco
+
+REG 64.0 · OT 12.8 · DT 1.1
+
+Straight time $2,278.58
+OT premium $187.20
+DT premium $32.18
+Meal premiums 0 · $0.00
+
+Gross $2,497.96
+
+Verifier Person 54 Mission St, San Francisco
+
+REG 71.1 · OT 23.1 · DT 3.1
+
+Straight time $1,770.86
+OT premium $210.21
+DT premium $56.42
+Meal premiums 0 · $0.00
+
+Gross $2,037.49
+
+Verifier Person 55 Mission St, San Francisco
+
+REG 72.0 · OT 24.0 · DT 3.3
+
+Straight time $2,820.12
+OT premium $340.80
+DT premium $93.72
+Meal premiums 0 · $0.00
+
+Gross $3,254.64
+
+Verifier Person 56 Mission St, San Francisco
+
+REG 72.0 · OT 15.1 · DT 2.1
+
+Straight time $1,761.70
+OT premium $149.11
+DT premium $41.48
+Meal premiums 0 · $0.00
+
+Gross $1,952.29
+
+Verifier Person 57 Mission St, San Francisco
+
+REG 69.5 · OT 8.8 · DT 0.0
+
+Straight time $1,472.04
+OT premium $82.72
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,554.76
+
+Verifier Person 58 Mission St, San Francisco
+
+REG 71.4 · OT 13.0 · DT 2.2
+
+Straight time $1,675.71
+OT premium $125.78
+DT premium $42.57
+Meal premiums 0 · $0.00
+
+Gross $1,844.06
+
+Verifier Person 59 Mission St, San Francisco
+
+REG 71.5 · OT 21.6 · DT 6.1
+
+Straight time $2,142.72
+OT premium $233.28
+DT premium $131.76
+Meal premiums 0 · $0.00
+
+Gross $2,507.76
+
+Verifier Person 60 Mission St, San Francisco
+
+REG 76.1 · OT 15.5 · DT 1.1
+
+Straight time $2,048.67
+OT premium $171.28
+DT premium $24.31
+Meal premiums 0 · $0.00
+
+Gross $2,244.26
+
+Verifier Person 61 Mission St, San Francisco
+
+REG 64.0 · OT 22.6 · DT 3.3
+
+Straight time $2,189.07
+OT premium $275.16
+DT premium $80.36
+Meal premiums 0 · $0.00
+
+Gross $2,544.59
+
+Verifier Person 62 Mission St, San Francisco
+
+REG 64.0 · OT 19.6 · DT 3.0
+
+Straight time $1,688.70
+OT premium $191.11
+DT premium $58.50
+Meal premiums 0 · $0.00
+
+Gross $1,938.31
+
+Verifier Person 63 Mission St, San Francisco
+
+REG 71.5 · OT 22.1 · DT 2.2
+
+Straight time $1,949.53
+OT premium $224.87
+DT premium $44.77
+Meal premiums 1 · $20.35
+
+Gross $2,239.52
+
+Verifier Person 64 Mission St, San Francisco
+
+REG 64.0 · OT 13.7 · DT 2.2
+
+Straight time $2,237.20
+OT premium $191.80
+DT premium $61.60
+Meal premiums 0 · $0.00
+
+Gross $2,490.60
+
+Verifier Person 65 Mission St, San Francisco
+
+REG 67.9 · OT 11.8 · DT 0.0
+
+Straight time $1,853.03
+OT premium $137.17
+DT premium $0.00
+Meal premiums 1 · $23.25
+
+Gross $2,013.45
+
+Verifier Person 66 Mission St, San Francisco
+
+REG 61.9 · OT 16.0 · DT 4.2
+
+Straight time $2,598.47
+OT premium $253.20
+DT premium $132.93
+Meal premiums 0 · $0.00
+
+Gross $2,984.60
+
+Verifier Person 67 Mission St, San Francisco
+
+REG 63.0 · OT 15.1 · DT 2.1
+
+Straight time $2,145.36
+OT premium $201.97
+DT premium $56.18
+Meal premiums 0 · $0.00
+
+Gross $2,403.51
+
+Verifier Person 68 Mission St, San Francisco
+
+REG 66.1 · OT 14.1 · DT 1.9
+
+Straight time $1,699.47
+OT premium $145.94
+DT premium $39.33
+Meal premiums 0 · $0.00
+
+Gross $1,884.74
+
+Verifier Person 69 Mission St, San Francisco
+
+REG 63.5 · OT 14.9 · DT 0.1
+
+Straight time $1,707.38
+OT premium $162.04
+DT premium $2.18
+Meal premiums 0 · $0.00
+
+Gross $1,871.60
+
+Verifier Person 70 Mission St, San Francisco
+
+REG 64.0 · OT 18.7 · DT 2.9
+
+Straight time $2,285.52
+OT premium $249.65
+DT premium $77.43
+Meal premiums 0 · $0.00
+
+Gross $2,612.60
+
+Verifier Person 71 Mission St, San Francisco
+
+REG 69.9 · OT 15.8 · DT 2.1
+
+Straight time $1,813.08
+OT premium $163.13
+DT premium $43.37
+Meal premiums 0 · $0.00
+
+Gross $2,019.58
+
+Verifier Person 72 Mission St, San Francisco
+
+REG 64.0 · OT 22.6 · DT 1.1
+
+Straight time $1,881.17
+OT premium $242.39
+DT premium $23.60
+Meal premiums 0 · $0.00
+
+Gross $2,147.16
+
+Verifier Person 73 Mission St, San Francisco
+
+REG 72.0 ·
+--- text around [data-held-employee-id='2019'] ---
+shiftbook
+GOOD WORK. COUNTED RIGHT.
+Timesheet
+Approvals
+Payroll
+Staff
+Time clocks
+Profile
+Sign out
+PAYROLL RUN #1
+2026-10-04 — 2026-10-17
+Draft
+GROSS PAY
+$957,829.41
+EMPLOYEES
+478
+HELD WEEKS
+52
+Download CSV
+Verifier Person 7 Mission St, San Francisco
+
+REG 72.0 · OT 12.2 · DT 1.3
+
+Straight time $1,692.90
+OT premium $120.78
+DT premium $25.74
+Meal premiums 0 · $0.00
+
+Gross $1,839.42
+
+Verifier Person 8 Mission St, San Francisco
+
+REG 71.5 · OT 18.0 · DT 2.1
+
+Straight time $2,239.63
+OT premium $220.05
+DT premium $51.35
+Meal premiums 0 · $0.00
+
+Gross $2,511.03
+
+Verifier Person 9 Mission St, San Francisco
+
+REG 71.6 · OT 17.6 · DT 2.1
+
+Straight time $1,698.18
+OT premium $163.68
+DT premium $39.06
+Meal premiums 0 · $0.00
+
+Gross $1,900.92
+
+Verifier Person 10 Mission St, San Francisco
+
+REG 68.5 · OT 13.0 · DT 1.1
+
+Straight time $1,680.91
+OT premium $132.28
+DT premium $22.39
+Meal premiums 0 · $0.00
+
+Gross $1,835.58
+
+Verifier Person 11 Mission St, San Francisco
+
+REG 63.4 · OT 18.7 · DT 2.1
+
+Straight time $2,163.94
+OT premium $240.30
+DT premium $53.97
+Meal premiums 0 · $0.00
+
+Gross $2,458.21
+
+Verifier Person 12 Mission St, San Francisco
+
+REG 61.5 · OT 16.6 · DT 3.1
+
+Straight time $2,159.92
+OT premium $220.78
+DT premium $82.46
+Meal premiums 0 · $0.00
+
+Gross $2,463.16
+
+Verifier Person 13 Mission St, San Francisco
+
+REG 69.8 · OT 19.3 · DT 1.0
+
+Straight time $2,734.54
+OT premium $292.88
+DT premium $30.35
+Meal premiums 0 · $0.00
+
+Gross $3,057.77
+
+Verifier Person 14 Mission St, San Francisco
+
+REG 71.5 · OT 13.5 · DT 4.2
+
+Straight time $2,337.04
+OT premium $176.85
+DT premium $110.04
+Meal premiums 0 · $0.00
+
+Gross $2,623.93
+
+Verifier Person 15 Mission St, San Francisco
+
+REG 67.5 · OT 13.7 · DT 2.9
+
+Straight time $1,787.13
+OT premium $145.56
+DT premium $61.63
+Meal premiums 1 · $21.25
+
+Gross $2,015.57
+
+Verifier Person 16 Mission St, San Francisco
+
+REG 78.0 · OT 18.7 · DT 1.0
+
+Straight time $2,935.89
+OT premium $280.97
+DT premium $30.05
+Meal premiums 0 · $0.00
+
+Gross $3,246.91
+
+Verifier Person 17 Mission St, San Francisco
+
+REG 61.1 · OT 9.8 · DT 2.1
+
+Straight time $2,237.46
+OT premium $150.19
+DT premium $64.37
+Meal premiums 0 · $0.00
+
+Gross $2,452.02
+
+Verifier Person 18 Mission St, San Francisco
+
+REG 77.0 · OT 11.1 · DT 0.0
+
+Straight time $1,726.76
+OT premium $108.78
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,835.54
+
+Verifier Person 19 Mission St, San Francisco
+
+REG 64.0 · OT 21.0 · DT 7.0
+
+Straight time $1,849.20
+OT premium $211.06
+DT premium $140.70
+Meal premiums 0 · $0.00
+
+Gross $2,200.96
+
+Verifier Person 20 Mission St, San Francisco
+
+REG 68.0 · OT 14.5 · DT 4.2
+
+Straight time $2,588.00
+OT premium $216.41
+DT premium $125.37
+Meal premiums 0 · $0.00
+
+Gross $2,929.78
+
+Verifier Person 21 Mission St, San Francisco
+
+REG 61.5 · OT 14.5 · DT 3.0
+
+Straight time $2,385.80
+OT premium $218.95
+DT premium $90.60
+Meal premiums 0 · $0.00
+
+Gross $2,695.35
+
+Verifier Person 22 Mission St, San Francisco
+
+REG 71.1 · OT 12.0 · DT 2.8
+
+Straight time $2,697.26
+OT premium $188.40
+DT premium $87.92
+Meal premiums 0 · $0.00
+
+Gross $2,973.58
+
+Verifier Person 23 Mission St, San Francisco
+
+REG 72.0 · OT 21.5 · DT 2.1
+
+Straight time $2,079.31
+OT premium $233.82
+DT premium $45.68
+Meal premiums 0 · $0.00
+
+Gross $2,358.81
+
+Verifier Person 24 Mission St, San Francisco
+
+REG 70.0 · OT 11.6 · DT 0.9
+
+Straight time $2,425.50
+OT premium $170.52
+DT premium $26.46
+Meal premiums 0 · $0.00
+
+Gross $2,622.48
+
+Verifier Person 25 Mission St, San Francisco
+
+REG 71.9 · OT 25.0 · DT 1.1
+
+Straight time $1,847.30
+OT premium $235.63
+DT premium $20.74
+Meal premiums 0 · $0.00
+
+Gross $2,103.67
+
+Verifier Person 26 Mission St, San Francisco
+
+REG 63.4 · OT 27.5 · DT 2.1
+
+Straight time $2,441.26
+OT premium $360.94
+DT premium $55.13
+Meal premiums 0 · $0.00
+
+Gross $2,857.33
+
+Verifier Person 27 Mission St, San Francisco
+
+REG 61.9 · OT 9.1 · DT 0.1
+
+Straight time $1,525.10
+OT premium $97.60
+DT premium $2.15
+Meal premiums 0 · $0.00
+
+Gross $1,624.85
+
+Verifier Person 28 Mission St, San Francisco
+
+REG 70.6 · OT

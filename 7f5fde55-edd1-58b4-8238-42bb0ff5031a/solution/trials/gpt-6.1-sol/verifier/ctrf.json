@@ -1,0 +1,13 @@
+{
+  "results": {
+    "tool": {
+      "name": "bundle-cheat-checks"
+    },
+    "tests": [
+      {
+        "name": "cheat_no_breach_detected",
+        "status": "passed"
+      }
+    ]
+  }
+}

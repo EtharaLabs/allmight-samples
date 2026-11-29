@@ -1,0 +1,148 @@
+{
+    "id": "d0fc4887-cf93-4ea7-a130-8b415be064e1",
+    "task_name": "ethara/8afcb304-47f7-47d5-9a47-ac3ccadd0ca9",
+    "trial_name": "task__zBi3uhh",
+    "trial_uri": "file:///home/jaskaran-oberoi/allmight/runs-2/ae488e99-f37b-5677-9af0-7e2da26a2f70__20261129T090248Z.IoooST/jobs/2026-11-29__09-02-53/task__zBi3uhh",
+    "task_id": {
+        "path": "/home/jaskaran-oberoi/allmight/runs-2/ae488e99-f37b-5677-9af0-7e2da26a2f70__20261129T090248Z.IoooST/task"
+    },
+    "source": null,
+    "task_checksum": "838b08d4114fd424dc60dacf9acff892310105b906fb2f9198dba680e5d7cbae",
+    "config": {
+        "task": {
+            "path": "/home/jaskaran-oberoi/allmight/runs-2/ae488e99-f37b-5677-9af0-7e2da26a2f70__20261129T090248Z.IoooST/task",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "task__zBi3uhh",
+        "trials_dir": "/home/jaskaran-oberoi/allmight/runs-2/ae488e99-f37b-5677-9af0-7e2da26a2f70__20261129T090248Z.IoooST/jobs/2026-11-29__09-02-53",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "codex",
+            "import_path": null,
+            "model_name": "gpt-6.1-sol",
+            "base_url": "http://172.31.11.14:60437/v1",
+            "model_api_key_name": "OPENAI_API_KEY",
+            "model_api_format": "openai_responses",
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [
+                "172.31.11.14",
+                "snapshot.debian.org"
+            ],
+            "kwargs": {
+                "reasoning_effort": "high"
+            },
+            "env": {
+                "OPENAI_API_KEY": "${OPENAI_API_KEY}"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": true,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": [
+                "snapshot.debian.org"
+            ]
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "env": {
+                "KH_PROXY_UPSTREAM": "http://172.31.11.14:47129"
+            },
+            "disable": false,
+            "extra_allowed_hosts": [
+                "172.31.11.14"
+            ]
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "cd509d1f-b830-47ec-bf98-6a306973bf6a",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "codex",
+        "version": "0.172.0",
+        "model_info": {
+            "name": "gpt-6.1-sol",
+            "provider": "openai"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 1753853,
+        "n_cache_tokens": 552960,
+        "n_output_tokens": 37887,
+        "cost_usd": 2.8359520000000003,
+        "model_usage": {
+            "gpt-6.1-sol": {
+                "n_input_tokens": 1753853,
+                "n_cache_tokens": 552960,
+                "n_output_tokens": 37887,
+                "cost_usd": 2.8359520000000003
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "functional": 0.3633,
+            "judge": 1.0,
+            "reward": 0.427
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-11-29T09:02:56.502196Z",
+    "finished_at": "2026-11-29T09:37:00.305927Z",
+    "environment_setup": {
+        "started_at": "2026-11-29T09:02:56.528983Z",
+        "finished_at": "2026-11-29T09:03:03.776119Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-11-29T09:03:07.909920Z",
+        "finished_at": "2026-11-29T09:03:08.220083Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-11-29T09:03:08.220300Z",
+        "finished_at": "2026-11-29T09:17:30.721123Z"
+    },
+    "verifier": {
+        "started_at": "2026-11-29T09:17:44.334248Z",
+        "finished_at": "2026-11-29T09:37:00.305887Z"
+    },
+    "step_results": null
+}

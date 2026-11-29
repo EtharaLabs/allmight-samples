@@ -1,0 +1,40 @@
+{
+    "task": {
+        "path": "/home/jaskaran-oberoi/allmight/runs-2/33bece75-f475-5460-a1a1-f5dd6d31aabb__20261129T090248Z.nTGRVZ/task"
+    },
+    "trial_name": "task__3nKk7KH",
+    "trials_dir": "/home/jaskaran-oberoi/allmight/runs-2/33bece75-f475-5460-a1a1-f5dd6d31aabb__20261129T090248Z.nTGRVZ/jobs/2026-11-29__09-02-52",
+    "agent": {
+        "name": "codex",
+        "model_name": "gpt-6.1-sol",
+        "base_url": "http://172.31.11.14:39745/v1",
+        "model_api_key_name": "OPENAI_API_KEY",
+        "model_api_format": "openai_responses",
+        "extra_allowed_hosts": [
+            "172.31.11.14",
+            "snapshot.debian.org"
+        ],
+        "kwargs": {
+            "reasoning_effort": "high"
+        },
+        "env": {
+            "OPENAI_API_KEY": "${OPENAI_API_KEY}"
+        }
+    },
+    "environment": {
+        "type": "docker",
+        "force_build": true,
+        "extra_allowed_hosts": [
+            "snapshot.debian.org"
+        ]
+    },
+    "verifier": {
+        "env": {
+            "KH_PROXY_UPSTREAM": "http://172.31.11.14:40381"
+        },
+        "extra_allowed_hosts": [
+            "172.31.11.14"
+        ]
+    },
+    "job_id": "959506b4-e090-41e6-9335-016b5b62e4dc"
+}

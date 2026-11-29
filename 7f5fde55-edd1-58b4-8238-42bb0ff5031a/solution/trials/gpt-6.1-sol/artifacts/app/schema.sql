@@ -1,0 +1,18 @@
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS app_created boolean NOT NULL DEFAULT false;
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS hold_until timestamptz;
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS checkout_id text;
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS checkout_url text;
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS payment_intent text;
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS refund_cents integer NOT NULL DEFAULT 0;
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS refund_status text NOT NULL DEFAULT 'none';
+CREATE TABLE IF NOT EXISTS hv_passwords(user_id integer PRIMARY KEY REFERENCES users(id), password_hash text NOT NULL);
+CREATE TABLE IF NOT EXISTS hv_sessions(token_hash text PRIMARY KEY,user_id integer REFERENCES users(id),csrf text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS hv_resets(token_hash text PRIMARY KEY,user_id integer NOT NULL REFERENCES users(id),expires timestamptz NOT NULL,valid boolean NOT NULL DEFAULT true);
+CREATE TABLE IF NOT EXISTS hv_events(id text PRIMARY KEY,payload jsonb NOT NULL,processed boolean NOT NULL DEFAULT false);
+CREATE TABLE IF NOT EXISTS hv_mail(id text PRIMARY KEY,user_id integer NOT NULL,subject text NOT NULL,body text NOT NULL,sent boolean NOT NULL DEFAULT false);
+CREATE TABLE IF NOT EXISTS hv_refunds(appointment_id integer PRIMARY KEY, payment_intent text NOT NULL,amount integer NOT NULL,idem text NOT NULL,accepted boolean NOT NULL DEFAULT false,next_try timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS hv_expirations(checkout_id text PRIMARY KEY,done boolean NOT NULL DEFAULT false);
+CREATE TABLE IF NOT EXISTS hv_waitlist(id bigserial PRIMARY KEY,patient_id integer NOT NULL,clinician_id integer NOT NULL,type_id integer NOT NULL,on_date date NOT NULL,status text NOT NULL DEFAULT 'waiting',joined timestamptz NOT NULL DEFAULT now(),appointment_id integer,token_hash text UNIQUE,expires timestamptz);
+CREATE TABLE IF NOT EXISTS hv_settings(key text PRIMARY KEY,value text NOT NULL);
+CREATE INDEX IF NOT EXISTS hv_app_status ON appointments(status) WHERE app_created;
+CREATE INDEX IF NOT EXISTS hv_waiting ON hv_waitlist(clinician_id,on_date,status,id);

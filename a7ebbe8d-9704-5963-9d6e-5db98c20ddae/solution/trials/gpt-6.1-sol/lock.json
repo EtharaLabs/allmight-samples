@@ -1,0 +1,58 @@
+{
+    "schema_version": 2,
+    "task": {
+        "name": "task",
+        "version": "1.0.0",
+        "type": "local",
+        "digest": "sha256:2f04da5215a35567dfbf98050f5ecac0d26543759a80f762b34791f9b7eb1c6c",
+        "path": "/home/jaskaran-oberoi/allmight/runs-2/d7a8bff8-e3b3-5102-88da-80e3e09a56a9__20261129T090248Z.BmFj8y/task"
+    },
+    "install_only": false,
+    "timeout_multiplier": 1.0,
+    "agent": {
+        "name": "codex",
+        "model_name": "gpt-6.1-sol",
+        "base_url": "http://172.31.11.14:42101/v1",
+        "model_api_key_name": "OPENAI_API_KEY",
+        "model_api_format": "openai_responses",
+        "skip_model_parsing": false,
+        "skills": [],
+        "resume_trajectory": false,
+        "extra_allowed_hosts": [
+            "172.31.11.14",
+            "snapshot.debian.org"
+        ],
+        "kwargs": {
+            "reasoning_effort": "high"
+        },
+        "env": {
+            "OPENAI_API_KEY": "${OPENAI_API_KEY}"
+        },
+        "mcp_servers": []
+    },
+    "bridge_inputs": {},
+    "skills": [],
+    "environment": {
+        "type": "docker",
+        "force_build": true,
+        "delete": true,
+        "stream": false,
+        "cpu_enforcement_policy": "auto",
+        "memory_enforcement_policy": "auto",
+        "extra_docker_compose": [],
+        "kwargs": {},
+        "extra_allowed_hosts": [
+            "snapshot.debian.org"
+        ]
+    },
+    "verifier": {
+        "env": {
+            "KH_PROXY_UPSTREAM": "http://172.31.11.14:54431"
+        },
+        "disable": false,
+        "extra_allowed_hosts": [
+            "172.31.11.14"
+        ],
+        "environment_mode": "separate"
+    }
+}

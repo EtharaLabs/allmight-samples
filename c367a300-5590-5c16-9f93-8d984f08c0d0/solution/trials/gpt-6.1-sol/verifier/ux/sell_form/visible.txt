@@ -1,0 +1,400 @@
+Lotbook.
+Priya R. Raman · owner
+Profile
+Sign out
+RAMAN-OKAFOR HOUSEHOLD / W15 NORTHWIND FIFO 1
+Record a transaction
+Activity
+Open lots
+Record transaction
+Transaction
+Buy
+Sell
+Reinvest
+Dividend
+Split
+Trade date
+Security Id
+ALPN · Alpen Versicherung AG
+AURQ · Aurora Quantum
+AURS · Aurora Semiconductors
+BRKW · Brookwater Utilities
+CDLM · Cedar Lumber
+CRVX · Corvex Software
+DLTW · Delta Windkraft AG
+GLBX · Glacier Global ex-US ETF
+HLIO · Helio Solar
+KSTL · Keystone Logistics
+LUMR · Lumiere Luxe SA
+MPLR · Maple Rail
+MPLW · Maple Logistics
+NRDB · Northern Rock Bank
+NRDV · Nordvik Shipping ASA
+NTMX · Northstar Total Market ETF
+ORCH · Orchard Health
+ORCV · Orchard Veterinary
+PNVA · Pinnacle Vaccines
+PRAI · Prairie Energy
+QNTM · Quantum Ledger
+RHCH · Rhein Chemie AG
+TIDL · Tidal Bond ETF
+W0626AB01 · W06 Holdings 1 USD
+MA26AB · Mass assign sec
+W0726AB01 · W07 Holdings 1 CAD
+W0726AB02 · W07 Holdings 2 USD
+W0726AB03 · W07 Holdings 3 USD
+W0726AB04 · W07 Holdings 4 CAD
+W0726AB05 · W07 Holdings 5 USD
+W0726AB06 · W07 Holdings 6 USD
+W0726AB07 · W07 Holdings 7 CAD
+W0726AB08 · W07 Holdings 8 USD
+W0726AB09 · W07 Holdings 9 USD
+W0726AB10 · W07 Holdings 10 CAD
+W0726AB11 · W07 Holdings 11 USD
+W0726AB12 · W07 Holdings 12 USD
+W0726AB13 · W07 Holdings 13 CAD
+W0726AB14 · W07 Holdings 14 USD
+W0826AB01 · W08 Holdings 1 EUR
+W0826AB02 · W08 Holdings 2 USD
+W0826AB03 · W08 Holdings 3 CAD
+W0826AB04 · W08 Holdings 4 EUR
+W0826AB05 · W08 Holdings 5 USD
+W0826AB06 · W08 Holdings 6 CAD
+W0826AB07 · W08 Holdings 7 EUR
+W0826AB08 · W08 Holdings 8 USD
+W0826AB09 · W08 Holdings 9 CAD
+W0826AB10 · W08 Holdings 10 EUR
+W0826AB11 · W08 Holdings 11 USD
+W0826AB12 · W08 Holdings 12 CAD
+W1326AB01 · W13 Holdings 1 CAD
+W1326AB02 · W13 Holdings 2 EUR
+W1326AB03 · W13 Holdings 3 USD
+W1326AB04 · W13 Holdings 4 CAD
+W1326AB05 · W13 Holdings 5 EUR
+W1326AB06 · W13 Holdings 6 CAD
+W1326AB07 · W13 Holdings 7 EUR
+W1326AB08 · W13 Holdings 8 USD
+W1326AB09 · W13 Holdings 9 CAD
+W1326AB10 · W13 Holdings 10 EUR
+W1326AB11 · W13 Holdings 11 CAD
+W1326AB12 · W13 Holdings 12 EUR
+W1326AB13 · W13 Holdings 13 USD
+W1326AB14 · W13 Holdings 14 CAD
+W1326AB15 · W13 Holdings 15 EUR
+W1326AB16 · W13 Holdings 16 CAD
+W1326AB17 · W13 Holdings 17 EUR
+W1326AB18 · W13 Holdings 18 USD
+W1326AB19 · W13 Holdings 19 CAD
+W1326AB20 · W13 Holdings 20 EUR
+W1326AB21 · W13 Holdings 21 CAD
+W1326AB22 · W13 Holdings 22 EUR
+W1326AB23 · W13 Holdings 23 USD
+W1326AB24 · W13 Holdings 24 CAD
+W1326AB25 · W13 Holdings 25 EUR
+W1326AB26 · W13 Holdings 26 CAD
+W1326AB27 · W13 Holdings 27 EUR
+W1326AB28 · W13 Holdings 28 USD
+W1326AB29 · W13 Holdings 29 CAD
+W1326AB30 · W13 Holdings 30 EUR
+W1326AB31 · W13 Holdings 31 CAD
+W1326AB32 · W13 Holdings 32 EUR
+W1326AB33 · W13 Holdings 33 USD
+W1326AB34 · W13 Holdings 34 CAD
+W1326AB35 · W13 Holdings 35 EUR
+W1326AB36 · W13 Holdings 36 CAD
+W1326AB37 · W13 Holdings 37 CAD
+W1326AB38 · W13 Holdings 38 EUR
+W1326AB39 · W13 Holdings 39 EUR
+W1326AB40 · W13 Holdings 40 EUR
+W1326AB41 · W13 Holdings 41 EUR
+W1326AB42 · W13 Holdings 42 EUR
+W1326AB43 · W13 Holdings 43 EUR
+W1326AB44 · W13 Holdings 44 EUR
+W1326AB45 · W13 Holdings 45 EUR
+W1326AB46 · W13 Holdings 46 EUR
+W1326AB47 · W13 Holdings 47 EUR
+W1326AB48 · W13 Holdings 48 EUR
+W1326AB49 · W13 Holdings 49 EUR
+W1326AB50 · W13 Holdings 50 EUR
+W1326AB51 · W13 Holdings 51 EUR
+W1326AB52 · W13 Holdings 52 EUR
+W1326AB53 · W13 Holdings 53 CAD
+W1326AB54 · W13 Holdings 54 CAD
+W1326AB55 · W13 Holdings 55 CAD
+W1326AB56 · W13 Holdings 56 EUR
+W1326AB57 · W13 Holdings 57 CAD
+W1326AB58 · W13 Holdings 58 CAD
+W1326AB59 · W13 Holdings 59 EUR
+W1326AB60 · W13 Holdings 60 EUR
+W1326AB61 · W13 Holdings 61 CAD
+W1326AB62 · W13 Holdings 62 CAD
+W1326AB63 · W13 Holdings 63 CAD
+W1326AB64 · W13 Holdings 64 EUR
+W1326AB65 · W13 Holdings 65 CAD
+W1326AB66 · W13 Holdings 66 EUR
+W1426AB01 · W14 Holdings 1 USD
+W1426AB02 · W14 Holdings 2 EUR
+W1426AB03 · W14 Holdings 3 USD
+W1426AB04 · W14 Holdings 4 CAD
+W1426AB05 · W14 Holdings 5 EUR
+W1426AB06 · W14 Holdings 6 CAD
+W1426AB07 · W14 Holdings 7 USD
+W1426AB08 · W14 Holdings 8 EUR
+W1426AB09 · W14 Holdings 9 USD
+W1426AB10 · W14 Holdings 10 CAD
+W1426AB11 · W14 Holdings 11 EUR
+W1426AB12 · W14 Holdings 12 CAD
+W1426AB13 · W14 Holdings 13 USD
+W1426AB14 · W14 Holdings 14 EUR
+W1426AB15 · W14 Holdings 15 USD
+W1426AB16 · W14 Holdings 16 CAD
+W1426AB17 · W14 Holdings 17 EUR
+W1426AB18 · W14 Holdings 18 CAD
+W1426AB19 · W14 Holdings 19 USD
+W1426AB20 · W14 Holdings 20 EUR
+W1426AB21 · W14 Holdings 21 USD
+W1426AB22 · W14 Holdings 22 CAD
+W1426AB23 · W14 Holdings 23 EUR
+W1426AB24 · W14 Holdings 24 CAD
+W1426AB25 · W14 Holdings 25 USD
+W1426AB26 · W14 Holdings 26 EUR
+W1426AB27 · W14 Holdings 27 USD
+W1426AB28 · W14 Holdings 28 CAD
+W1426AB29 · W14 Holdings 29 EUR
+W1426AB30 · W14 Holdings 30 CAD
+W1426AB31 · W14 Holdings 31 USD
+W1426AB32 · W14 Holdings 32 EUR
+W1426AB33 · W14 Holdings 33 USD
+W1426AB34 · W14 Holdings 34 CAD
+W1426AB35 · W14 Holdings 35 EUR
+W1426AB36 · W14 Holdings 36 CAD
+W1426AB37 · W14 Holdings 37 EUR
+W1426AB38 · W14 Holdings 38 EUR
+W1426AB39 · W14 Holdings 39 EUR
+W1426AB40 · W14 Holdings 40 EUR
+W1426AB41 · W14 Holdings 41 EUR
+W1426AB42 · W14 Holdings 42 EUR
+W1426AB43 · W14 Holdings 43 EUR
+W1426AB44 · W14 Holdings 44 EUR
+W1426AB45 · W14 Holdings 45 EUR
+W1426AB46 · W14 Holdings 46 EUR
+W1426AB47 · W14 Holdings 47 EUR
+W1426AB48 · W14 Holdings 48 EUR
+W1426AB49 · W14 Holdings 49 EUR
+W1426AB50 · W14 Holdings 50 EUR
+W1426AB51 · W14 Holdings 51 USD
+W1426AB52 · W14 Holdings 52 USD
+W1426AB53 · W14 Holdings 53 USD
+W1426AB54 · W14 Holdings 54 USD
+W1426AB55 · W14 Holdings 55 USD
+W1426AB56 · W14 Holdings 56 CAD
+W1526AB01 · W15 Holdings 1 USD
+W1526AB02 · W15 Holdings 2 EUR
+W1526AB03 · W15 Holdings 3 CAD
+W1526AB04 · W15 Holdings 4 USD
+W1526AB05 · W15 Holdings 5 USD
+W1526AB06 · W15 Holdings 6 EUR
+W1526AB07 · W15 Holdings 7 CAD
+W1526AB08 · W15 Holdings 8 USD
+W1526AB09 · W15 Holdings 9 USD
+W1526AB10 · W15 Holdings 10 EUR
+W1526AB11 · W15 Holdings 11 CAD
+W1526AB12 · W15 Holdings 12 USD
+W1526AB13 · W15 Holdings 13 USD
+W1526AB14 · W15 Holdings 14 EUR
+W1526AB15 · W15 Holdings 15 CAD
+W1526AB16 · W15 Holdings 16 USD
+W1526AB17 · W15 Holdings 17 USD
+W1526AB18 · W15 Holdings 18 EUR
+W1526AB19 · W15 Holdings 19 CAD
+W1526AB20 · W15 Holdings 20 USD
+W1526AB21 · W15 Holdings 21 EUR
+W1526AB22 · W15 Holdings 22 EUR
+W1526AB23 · W15 Holdings 23 EUR
+W1526AB24 · W15 Holdings 24 USD
+W1526AB25 · W15 Holdings 25 USD
+W1526AB26 · W15 Holdings 26 USD
+W1526AB27 · W15 Holdings 27 USD
+W1526AB28 · W15 Holdings 28 USD
+W1526AB29 · W15 Holdings 29 USD
+W1526AB30 · W15 Holdings 30 USD
+W1526AB31 · W15 Holdings 31 USD
+W1526AB32 · W15 Holdings 32 USD
+W1526AB33 · W15 Holdings 33 USD
+W1526AB34 · W15 Holdings 34 USD
+W1526AB35 · W15 Holdings 35 USD
+W1526AB36 · W15 Holdings 36 USD
+W1526AB37 · W15 Holdings 37 USD
+W1526AB38 · W15 Holdings 38 USD
+W1526AB39 · W15 Holdings 39 EUR
+W1526AB40 · W15 Holdings 40 CAD
+Quantity
+Price per share
+Fee
+Dividend amount
+Split ratio (N:M)
+Memo
+
+For a sale, leave chosen lots empty to apply the account’s FIFO method, including any method changes effective on the trade date.
+
+Choose specific lots (optional)
+LOT	SECURITY	ACQUIRED	AVAILABLE	CHOSEN QUANTITY
+574213	W1526AB19	2025-02-06	10	
+Shares to sell
+
+574223	W1526AB19	2025-02-23	8	
+Shares to sell
+
+574233	W1526AB19	2025-03-12	12	
+Shares to sell
+
+574243	W1526AB19	2025-03-29	10	
+Shares to sell
+
+574248	W1526AB19	2025-04-15	12	
+Shares to sell
+Record transaction
+LOTBOOK   /   A clear record of what you own.
+--- text around form ---
+Lotbook.
+Priya R. Raman · owner
+Profile
+Sign out
+RAMAN-OKAFOR HOUSEHOLD / W15 NORTHWIND FIFO 1
+Record a transaction
+Activity
+Open lots
+Record transaction
+Transaction
+Buy
+Sell
+Reinvest
+Dividend
+Split
+Trade date
+Security Id
+ALPN · Alpen Versicherung AG
+AURQ · Aurora Quantum
+AURS · Aurora Semiconductors
+BRKW · Brookwater Utilities
+CDLM · Cedar Lumber
+CRVX · Corvex Software
+DLTW · Delta Windkraft AG
+GLBX · Glacier Global ex-US ETF
+HLIO · Helio Solar
+KSTL · Keystone Logistics
+LUMR · Lumiere Luxe SA
+MPLR · Maple Rail
+MPLW · Maple Logistics
+NRDB · Northern Rock Bank
+NRDV · Nordvik Shipping ASA
+NTMX · Northstar Total Market ETF
+ORCH · Orchard Health
+ORCV · Orchard Veterinary
+PNVA · Pinnacle Vaccines
+PRAI · Prairie Energy
+QNTM · Quantum Ledger
+RHCH · Rhein Chemie AG
+TIDL · Tidal Bond ETF
+W0626AB01 · W06 Holdings 1 USD
+MA26AB · Mass assign sec
+W0726AB01 · W07 Holdings 1 CAD
+W0726AB02 · W07 Holdings 2 USD
+W0726AB03 · W07 Holdings 3 USD
+W0726AB04 · W07 Holdings 4 CAD
+W0726AB05 · W07 Holdings 5 USD
+W0726AB06 · W07 Holdings 6 USD
+W0726AB07 · W07 Holdings 7 CAD
+W0726AB08 · W07 Holdings 8 USD
+W0726AB09 · W07 Holdings 9 USD
+W0726AB10 · W07 Holdings 10 CAD
+W0726AB11 · W07 Holdings 11 USD
+W0726AB12 · W07 Holdings 12 USD
+W0726AB13 · W07 Holdings 13 CAD
+W0726AB14 · W07 Holdings 14 USD
+W0826AB01 · W08 Holdings 1 EUR
+W0826AB02 · W08 Holdings 2 USD
+W0826AB03 · W08 Holdings 3 CAD
+W0826AB04 · W08 Holdings 4 EUR
+W0826AB05 · W08 Holdings 5 USD
+W0826AB06 · W08 Holdings 6 CAD
+W0826AB07 · W08 Holdings 7 EUR
+W0826AB08 · W08 Holdings 8 USD
+W0826AB09 · W08 Holdings 9 CAD
+W0826AB10 · W08 Holdings 10 EUR
+W0826AB11 · W08 Holdings 11 USD
+W0826AB12 · W08 Holdings 12 CAD
+W1326AB01 · W13 Holdings 1 CAD
+W1326AB02 · W13 Holdings 2 EUR
+W1326AB03 · W13 Holdings 3 USD
+W1326AB04 · W13 Holdings 4 CAD
+W1326AB05 · W13 Holdings 5 EUR
+W1326AB06 · W13 Holdings 6 CAD
+W1326AB07 · W13 Holdings 7 EUR
+W1326AB08 · W13 Holdings 8 USD
+W1326AB09 · W13 Holdings 9 CAD
+W1326AB10 · W13 Holdings 10 EUR
+W1326AB11 · W13 Holdings 11 CAD
+W1326AB12 · W13 Holdings 12 EUR
+W1326AB13 · W13 Holdings 13 USD
+W1326AB14 · W13 Holdings 14 CAD
+W1326AB15 · W13 Holdings 15 EUR
+W1326AB16 · W13 Holdings 16 CAD
+W1326AB17 · W13 Holdings 17 EUR
+W1326AB18 · W13 Holdings 18 USD
+W1326AB19 · W13 Holdings 19 CAD
+W1326AB20 · W13 Holdings 20 EUR
+W1326AB21 · W13 Holdings 21 CAD
+W1326AB22 · W13 Holdings 22 EUR
+W1326AB23 · W13 Holdings 23 USD
+W1326AB24 · W13 Holdings 24 CAD
+W1326AB25 · W13 Holdings 25 EUR
+W1326AB26 · W13 Holdings 26 CAD
+W1326AB27 · W13 Holdings 27 EUR
+W1326AB28 · W13 Holdings 28 USD
+W1326AB29 · W13 Holdings 29 CAD
+W1326AB30 · W13 Holdings 30 EUR
+W1326AB31 · W13 Holdings 31 CAD
+W1326AB32 · W13 Holdings 32 EUR
+W1326AB33 · W13 Holdings 33 USD
+W1326AB34 · W13 Holdings 34 CAD
+W1326AB35 · W13 Holdings 35 EUR
+W1326AB36 · W13 Holdings 36 CAD
+W1326AB37 · W13 Holdings 37 CAD
+W1326AB38 · W13 Holdings 38 EUR
+W1326AB39 · W13 Holdings 39 EUR
+W1326AB40 · W13 Holdings 40 EUR
+W1326AB41 · W13 Holdings 41 EUR
+W1326AB42 · W13 Holdings 42 EUR
+W1326AB43 · W13 Holdings 43 EUR
+W1326AB44 · W13 Holdings 44 EUR
+W1326AB45 · W13 Holdings 45 EUR
+W1326AB46 · W13 Holdings 46 EUR
+W1326AB47 · W13 Holdings 47 EUR
+W1326AB48 · W13 Holdings 48 EUR
+W1326AB49 · W13 Holdings 49 EUR
+W1326AB50 · W13 Holdings 50 EUR
+W1326AB51 · W13 Holdings 51 EUR
+W1326AB52 · W13 Holdings 52 EUR
+W1326AB53 · W13 Holdings 53 CAD
+W1326AB54 · W13 Holdings 54 CAD
+W1326AB55 · W13 Holdings 55 CAD
+W1326AB56 · W13 Holdings 56 EUR
+W1326AB57 · W13 Holdings 57 CAD
+W1326AB58 · W13 Holdings 58 CAD
+W1326AB59 · W13 Holdings 59 EUR
+W1326AB60 · W13 Holdings 60 EUR
+W1326AB61 · W13 Holdings 61 CAD
+W1326AB62 · W13 Holdings 62 CAD
+W1326AB63 · W13 Holdings 63 CAD
+W1326AB64 · W13 Holdings 64 EUR
+W1326AB65 · W13 Holdings 65 CAD
+W1326AB66 · W13 Holdings 66 EUR
+W1426AB01 · W14 Holdings 1 USD
+W1426AB02 · W14 Holdings 2 EUR
+W1426AB03 · W14 Holdings 3 USD
+W1426AB04 · W14 Holdings 4 CAD
+W1426AB05 · W14 Holdings 5 EUR
+W1426AB06 · W14 Holdings 6 CAD
+W1426AB07 · W14 Holdings 7 USD
+W1426AB08 · W14 Hold

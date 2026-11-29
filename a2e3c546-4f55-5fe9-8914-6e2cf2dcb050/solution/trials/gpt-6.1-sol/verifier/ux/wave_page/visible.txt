@@ -1,0 +1,31 @@
+▦ Pickpath
+Orders
+Profile
+Pick waves
+Receive
+Products
+Sign out
+LARDER & LINE PROVISIONS / SECAUCUS DC
+Wave 59
+
+Zone A · Ship date 2027-08-06 · Total walking distance: 64
+
+1. A03-20-4
+
+V6A488E556 · Lot <svg/onload=__fk_xss('lotcode')> · 6 units · picked
+--- text around [data-stop-seq='1'] ---
+▦ Pickpath
+Orders
+Profile
+Pick waves
+Receive
+Products
+Sign out
+LARDER & LINE PROVISIONS / SECAUCUS DC
+Wave 59
+
+Zone A · Ship date 2027-08-06 · Total walking distance: 64
+
+1. A03-20-4
+
+V6A488E556 · Lot <svg/onload=__fk_xss('lotcode')> · 6 units · picked

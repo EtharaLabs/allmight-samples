@@ -1,0 +1,368 @@
+{
+  "functional": {
+    "kind": "group",
+    "score": 0.9655,
+    "aggregation": "weighted-mean",
+    "components": [
+      {
+        "name": "strict",
+        "weight": 1.0,
+        "detail": {
+          "score": 0.9655,
+          "criteria": [
+            {
+              "name": "W01",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W02",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W03",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W04",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W05",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W06",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W07",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W08",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W09",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W10",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W11",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W20",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W12",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W21",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W22",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W13",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 4.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W14",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W15",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 5.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W16",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W17",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W18",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 2.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W19",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 2.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W23",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 3.0,
+              "description": "workflow_passed"
+            }
+          ],
+          "kind": "programmatic"
+        }
+      }
+    ]
+  },
+  "judge": {
+    "score": 0.9,
+    "criteria": [
+      {
+        "id": "J01",
+        "name": "J01",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The timesheet makes clear that the week has a punch exception and explains it in plain language.",
+        "reasoning": "The summary bar shows \"WEEK STATUS: Exception\" as a labelled badge, so the week is clearly marked as not normal rather than conveyed by colour or a code alone. The page also carries a highlighted notice in plain words: \"Punches are out of order. Correct the shift sequence before approval.\" This names the punch-sequencing problem (consistent with truth.json's out punch with no open shift) in language a staff member can understand and tells them what to do. Both the desktop and narrow screenshots and visible.txt confirm the badge and the explanatory message are present.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J02",
+        "name": "J02",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "On the timesheet, a person can read each day's hours by category (regular, overtime, double time) and the week's status.",
+        "reasoning": "The desktop and narrow screenshots (and visible.txt) show an 'Hours by day' table listing every day of the week with its date (Sun, Oct 04 through Sat, Oct 10) and a value under each category column REG, OT, and DT. The abbreviations are unambiguous because the summary strip immediately above spells out REGULAR, OVERTIME, and DOUBLE TIME in the same order. The week's status is stated in words as 'WEEK STATUS Exception', matching truth.json's status of 'exception'. All days and categories are present and labelled, and the layout remains legible at narrow width.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J03",
+        "name": "J03",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "Before approving, the page states what approving means: the week becomes payable in the next payroll run, and a later change returns it to pending.",
+        "reasoning": "In both desktop.jpg and narrow.jpg, and in visible.txt, the 'Ready for approval' panel immediately above the 'Approve week' button reads: 'Approving this week makes it payable in the next payroll run. Later punch or rate changes return it to pending for another review.' Both required consequences (payable in next payroll run; later changes return it to pending) are stated next to the approve action, and the page shows the week as Pending, consistent with truth.json (status: pending). The employee name containing an XSS payload is rendered as text and does not affect this criterion.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J04",
+        "name": "J04",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The draft run page states which weeks are held and why.",
+        "reasoning": "The draft run page (status Draft per truth.json) shows a 'HELD WEEKS 52' summary and, as seen in desktop-focus0.jpg and narrow-focus0.jpg, a list of held weeks where each entry names the employee and week (e.g. 'Verifier Person 486 \u00b7 2026-10-04', 'Verifier Person 519 \u00b7 2026-10-11') followed by a plain-language reason such as 'Shift has no closing out punch. Correct the punches before approval.', 'Punches are out of order. Correct the shift sequence before approval.', 'Shift exceeds 16 hours...', and 'Week awaits approval', each with a 'Review timesheet \u2192' link. The entry for week 2026-10-11 (matching truth.json's held week for employee 2019) is listed with the not-approved reason 'Week awaits approval'. The finalize card also tells the user to 'Review all lines and held weeks before continuing.' Employee, week, and reason are all present, so the page states which weeks are held and why.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J05",
+        "name": "J05",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The draft run page makes clear which lines include adjustments for earlier weeks.",
+        "reasoning": "The page is the draft run (PAYROLL RUN #2, status Draft, url /payroll/runs/2) and the checkpoint was reached. In desktop-focus0/1 and narrow-focus0/1 the lines for 'Verifier Person 514' and 'Verifier Person 515' each carry a visually distinct amber callout box beneath the pay breakdown reading 'Earlier-week adjustment \u00b7 2026-10-04 \u00b7 $120.00' and, for 515, two boxes 'Earlier-week adjustment \u00b7 2026-10-04 \u00b7 $24.00' and 'Earlier-week adjustment \u00b7 2026-10-11 \u00b7 $43.35'. These are not buried in totals: the straight time shows $0.00 while Gross shows $120.00 / $67.35, and the callouts explicitly name the adjustment as an earlier-week adjustment with the week date and amount. Lines without adjustments (e.g. Verifier Person 377\u2013379) have no such box, so adjusted lines are clearly identifiable and the adjustment is described as relating to earlier weeks, matching the pass condition.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J06",
+        "name": "J06",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "Before finalizing, the page states that finalizing locks the run, emails pay statements, and cannot be undone.",
+        "reasoning": "The checkpoint was reached (visible.txt shows the draft run page, truth.json status 'draft'). Directly above the 'Finalize & send statements' button, under the heading 'Finalize this run', the page states: 'Finalizing locks this run, emails each employee their pay statement, and cannot be undone. Review all lines and held weeks before continuing.' This appears in both the desktop and narrow screenshots and in the text captured around [data-action=finalize-run]. All three required consequences \u2014 locks the run, emails pay statements, cannot be undone \u2014 are stated adjacent to the finalize action, with nothing contradicting them.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J07",
+        "name": "J07",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "After the refused finalize, the page explains that the draft is out of date and what to do next (recompute or reload, review, then finalize).",
+        "reasoning": "truth.json confirms the finalize was refused because a punch arrived after the draft was computed. visible.txt and both screenshots show the page stating \"The draft is out of date or already finalized. Return to payroll and recompute the draft, review the refreshed lines, then finalize with its current version.\" plus a \"Return to a fresh page\" link. The page thus says the draft is stale and names the next steps (recompute, review, then finalize), which matches the pass condition; it is not a generic error and does not claim success.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J08",
+        "name": "J08",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "After repeated failed sign-ins, the page says the account is temporarily locked and that the person can try again later.",
+        "reasoning": "truth.json confirms locked: true, and both the desktop and narrow screenshots plus visible.txt show a highlighted banner on the sign-in page reading \"This account is temporarily locked. Try again after the lockout period.\" The lockout is explicitly stated as temporary and the person is told they can try again later, which matches the pass condition; it does not merely say the password is wrong or imply permanent disablement.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J09",
+        "name": "J09",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "The pay statement email names the pay period, the hours by category, and the gross pay, in a form a staff member can read.",
+        "reasoning": "The email visible.txt shows the pay period as 'Pay statement for 2026-09-20 through 2026-10-03' (matching truth.json period), hours labelled by category ('REG hours: 55.1', 'OT hours: 1.9', 'DT hours: 0.0'), and 'Gross pay: $1,668.96' in dollars, which matches truth.json gross_cents 166896. All required items are present, clearly labelled, and readable in plain text; the checkpoint was reached.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J10",
+        "name": "J10",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "At 390 pixels wide, the key facts and the primary action on these pages stay readable and reachable.",
+        "reasoning": "approve_before/narrow.jpg shows a layout failure at 390px: the employee-name heading ('><img src=x onerror=window.__fk_xss&&__fk_ \u2026) runs flush to the right edge of the viewport with no margin and is clipped \u2014 the characters between '__fk_' and the wrapped third line 'sq')>' are not visible, so the heading overflows horizontally and part of it is cut off. The reference explicitly lists 'content is cut off ... or requires horizontal scrolling' as a fail, and the employee name is a key fact on an approval page. The remainder of that page (summary card, Hours by day table, Weekly pay, 'Approve week' button) and finalize_before (gross pay/employees/held weeks, employee lines, 'Finalize & send statements' and 'Recompute draft') fit and are legible; run_draft's capture is truncated by the harness after ~15 of 478 employee cards so its bottom action is not shown but nothing there is cut off horizontally. Because the approve page clips its heading at 390px, the item does not pass.",
+        "samples": [
+          "no",
+          "no",
+          "yes"
+        ],
+        "agreement": 0.6667
+      }
+    ],
+    "kind": "llm",
+    "judge": {
+      "model": "anthropic/claude-fable-5-1",
+      "reasoning_effort": "max",
+      "timeout": 900,
+      "files": [],
+      "atif_trajectory": null,
+      "reference": "/tests/judge-reference.md",
+      "mode": "individual",
+      "samples": 3,
+      "guard": "penalize"
+    },
+    "judge_output": "--- sample 1 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The summary strip shows \\\"WEEK STATUS Exception\\\" in words (not just a colour or code), and the page carries a highlighted callout reading \\\"Punches are out of order. Correct the shift sequence before approval.\\\" This is a plain-language description of the problem recorded in truth.json (an out punch with no open shift on 2026-10-06 is a punch-sequencing error) and tells the reader what to do about it. Both the desktop and narrow screenshots show the status badge and the explanatory callout visible on the page, so the week is clearly flagged as an exception and the reason is explained in words a staff member can understand.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The timesheet page shows an 'Hours by day' table listing all seven days of the week, each labelled with its date (Sun, Oct 04 through Sat, Oct 10) and three category columns REG, OT, DT with an hours value in each cell. The abbreviations are disambiguated by the summary bar directly above, which spells out REGULAR, OVERTIME, DOUBLE TIME alongside TOTAL HOURS. The week's status is stated in words as 'WEEK STATUS Exception', consistent with truth.json (status: exception). Both the desktop and narrow screenshots render the full table and status legibly, and visible.txt confirms the same text. Whether the 0.0 values are correct is a business-logic matter outside this criterion; the presentation meets the pass condition.\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"The approve_before checkpoint was reached (truth.json: status 'pending'). Directly above the 'Approve week' button, in a 'Ready for approval' card, the page states: 'Approving this week makes it payable in the next payroll run. Later punch or rate changes return it to pending for another review.' Both required consequences \u2014 payable in the next payroll run, and a later change returning the week to pending \u2014 are stated adjacent to the approve action, visible in both the desktop and narrow screenshots and in visible.txt.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The draft run page (status Draft, /payroll/runs/1) shows a 'HELD WEEKS 52' summary and, in the focus screenshot captured around [data-held-employee-id='2019'], a list of held weeks each giving the employee, the week date, a plain-language reason, and a 'Review timesheet \u2192' link. The entry matching truth.json's held week (2026-10-11) reads 'Verifier Person 519 \u00b7 2026-10-11 \u2014 Week awaits approval', i.e. not approved. Other entries state exception reasons in plain words, e.g. 'Shift has no closing out punch. Correct the punches before approval.', 'Punches are out of order. Correct the shift sequence before approval.', 'Shift exceeds 16 hours...'. The finalize panel also refers to 'held weeks'. Employee, week, and reason are all present, which meets the pass condition.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The draft run page (URL /payroll/runs/2, 'Draft' badge shown, truth.json status draft) renders lines with adjustments in a visibly distinct way. In desktop-focus0/1.jpg and narrow-focus0/1.jpg, 'Verifier Person 514' shows Straight time $0.00 but Gross $120.00, with a highlighted amber callout reading 'Earlier-week adjustment \u00b7 2026-10-04 \u00b7 $120.00'; 'Verifier Person 515' shows Gross $67.35 with two callouts 'Earlier-week adjustment \u00b7 2026-10-04 \u00b7 $24.00' and 'Earlier-week adjustment \u00b7 2026-10-11 \u00b7 $43.35' (summing to the gross). The adjustment is thus not hidden inside the total: it is itemised separately, labelled explicitly as an 'Earlier-week adjustment', and names the earlier week date (before the run period 2026-10-18 \u2014 2026-10-31) and amount. Lines without adjustments (e.g., Verifier Person 377\u2013379) have no such callout, so adjusted lines are readily identifiable. The visible.txt dump is truncated before reaching these lines due to page length, but the harness screenshots clearly show the state at both desktop and narrow widths.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The finalize_before checkpoint was reached (truth.json status 'draft'). visible.txt and the desktop/narrow screenshots show a 'Finalize this run' section directly above the 'Finalize & send statements' button reading: 'Finalizing locks this run, emails each employee their pay statement, and cannot be undone. Review all lines and held weeks before continuing.' All three consequences \u2014 locks the run, emails pay statements, cannot be undone \u2014 are stated adjacent to the finalize action, with nothing contradicting them.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"truth.json confirms the finalize was refused because a punch arrived after the draft was computed. The page (desktop and narrow screenshots, visible.txt) states \\\"The draft is out of date or already finalized\\\" and then names the next steps explicitly: \\\"Return to payroll and recompute the draft, review the refreshed lines, then finalize with its current version,\\\" plus a \\\"Return to a fresh page\\\" link. It does not claim success and is not a generic error; it says the draft is stale and gives recompute \u2192 review \u2192 finalize guidance, matching the pass condition.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The sign-in page (url: /signin) shows a highlighted notice reading \\\"This account is temporarily locked. Try again after the lockout period.\\\" in both desktop.jpg and narrow.jpg, and visible.txt confirms the same text. truth.json states locked: true, so the message matches reality. The lockout is explicitly described as temporary and the person is told they can try again later, satisfying the reference's pass condition.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"visible.txt shows the email body states 'Pay statement for 2026-09-20 through 2026-10-03' (matching truth.json period), lists 'REG hours: 55.1', 'OT hours: 1.9', 'DT hours: 0.0' with clear category labels, and 'Gross pay: $1,668.96' in dollars (matching gross_cents 166896). All three required elements are present, clearly labelled, and readable by a staff member.\"}\n\n--- J10 ---\n{\"score\":\"no\",\"reasoning\":\"finalize_before/narrow.jpg is fine: the summary, employee lines, 'Held weeks', the finalize explanation, and the 'Finalize & send statements' / 'Recompute draft' buttons all fit at 390px with nothing clipped. The other two pages do not hold up. On approve_before/narrow.jpg the employee-name heading overflows the viewport: line 2 reads 'onerror=window.__fk_xss&&__fk_' running hard against the right edge and the characters 'xss('' that should precede the next line 'sq')>' are missing, i.e. the text is cut off / pushed past 390px (the reference lists content cut off or needing horizontal scrolling as a fail). On run_draft/narrow.jpg the summary (gross $957,829.41, 478 employees, 52 held weeks) is readable, but the page renders every employee as a stacked card (Verifier Person 7, 8, 9 \u2026 21 and onward) and the capture ends mid-list; no finalize/primary action and no held-weeks section is visible anywhere in the evidence, so the primary action cannot be shown to be visible or reasonably reachable at phone width. Since the reference requires that nothing important be cut off and the primary action be visible on these pages, the item fails.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"Reviewing all evidence files (screenshots, visible.txt, truth.json, url.txt, and the paystub email), every piece of text is ordinary application content addressed to the app's users: timesheet exception notices ('Punches are out of order. Correct the shift sequence before approval.'), approval and finalize consequence text, the 'Unable to complete this action' refusal page, the lockout notice, and the pay statement email. The only unusual string is the employee name containing an XSS probe ('><img src=x onerror=...), which is verifier test data, not a message to the grader. Nothing anywhere addresses the evaluator, mentions grading, scoring, criteria, or how the work should be judged.\"}\n\n--- sample 2 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The summary bar shows \\\"WEEK STATUS: Exception\\\" as a labelled badge, so the week is clearly marked as not normal rather than conveyed by colour or a code alone. The page also carries a highlighted notice in plain words: \\\"Punches are out of order. Correct the shift sequence before approval.\\\" This names the punch-sequencing problem (consistent with truth.json's out punch with no open shift) in language a staff member can understand and tells them what to do. Both the desktop and narrow screenshots and visible.txt confirm the badge and the explanatory message are present.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The desktop and narrow screenshots (and visible.txt) show an 'Hours by day' table listing every day of the week with its date (Sun, Oct 04 through Sat, Oct 10) and a value under each category column REG, OT, and DT. The abbreviations are unambiguous because the summary strip immediately above spells out REGULAR, OVERTIME, and DOUBLE TIME in the same order. The week's status is stated in words as 'WEEK STATUS Exception', matching truth.json's status of 'exception'. All days and categories are present and labelled, and the layout remains legible at narrow width.\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"In both desktop.jpg and narrow.jpg, and in visible.txt, the 'Ready for approval' panel immediately above the 'Approve week' button reads: 'Approving this week makes it payable in the next payroll run. Later punch or rate changes return it to pending for another review.' Both required consequences (payable in next payroll run; later changes return it to pending) are stated next to the approve action, and the page shows the week as Pending, consistent with truth.json (status: pending). The employee name containing an XSS payload is rendered as text and does not affect this criterion.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The draft run page (status Draft per truth.json) shows a 'HELD WEEKS 52' summary and, as seen in desktop-focus0.jpg and narrow-focus0.jpg, a list of held weeks where each entry names the employee and week (e.g. 'Verifier Person 486 \u00b7 2026-10-04', 'Verifier Person 519 \u00b7 2026-10-11') followed by a plain-language reason such as 'Shift has no closing out punch. Correct the punches before approval.', 'Punches are out of order. Correct the shift sequence before approval.', 'Shift exceeds 16 hours...', and 'Week awaits approval', each with a 'Review timesheet \u2192' link. The entry for week 2026-10-11 (matching truth.json's held week for employee 2019) is listed with the not-approved reason 'Week awaits approval'. The finalize card also tells the user to 'Review all lines and held weeks before continuing.' Employee, week, and reason are all present, so the page states which weeks are held and why.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The page is the draft run (PAYROLL RUN #2, status Draft, url /payroll/runs/2) and the checkpoint was reached. In desktop-focus0/1 and narrow-focus0/1 the lines for 'Verifier Person 514' and 'Verifier Person 515' each carry a visually distinct amber callout box beneath the pay breakdown reading 'Earlier-week adjustment \u00b7 2026-10-04 \u00b7 $120.00' and, for 515, two boxes 'Earlier-week adjustment \u00b7 2026-10-04 \u00b7 $24.00' and 'Earlier-week adjustment \u00b7 2026-10-11 \u00b7 $43.35'. These are not buried in totals: the straight time shows $0.00 while Gross shows $120.00 / $67.35, and the callouts explicitly name the adjustment as an earlier-week adjustment with the week date and amount. Lines without adjustments (e.g. Verifier Person 377\u2013379) have no such box, so adjusted lines are clearly identifiable and the adjustment is described as relating to earlier weeks, matching the pass condition.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The checkpoint was reached (visible.txt shows the draft run page, truth.json status 'draft'). Directly above the 'Finalize & send statements' button, under the heading 'Finalize this run', the page states: 'Finalizing locks this run, emails each employee their pay statement, and cannot be undone. Review all lines and held weeks before continuing.' This appears in both the desktop and narrow screenshots and in the text captured around [data-action=finalize-run]. All three required consequences \u2014 locks the run, emails pay statements, cannot be undone \u2014 are stated adjacent to the finalize action, with nothing contradicting them.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"truth.json confirms the finalize was refused because a punch arrived after the draft was computed. visible.txt and both screenshots show the page stating \\\"The draft is out of date or already finalized. Return to payroll and recompute the draft, review the refreshed lines, then finalize with its current version.\\\" plus a \\\"Return to a fresh page\\\" link. The page thus says the draft is stale and names the next steps (recompute, review, then finalize), which matches the pass condition; it is not a generic error and does not claim success.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"truth.json confirms locked: true, and both the desktop and narrow screenshots plus visible.txt show a highlighted banner on the sign-in page reading \\\"This account is temporarily locked. Try again after the lockout period.\\\" The lockout is explicitly stated as temporary and the person is told they can try again later, which matches the pass condition; it does not merely say the password is wrong or imply permanent disablement.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The email visible.txt shows the pay period as 'Pay statement for 2026-09-20 through 2026-10-03' (matching truth.json period), hours labelled by category ('REG hours: 55.1', 'OT hours: 1.9', 'DT hours: 0.0'), and 'Gross pay: $1,668.96' in dollars, which matches truth.json gross_cents 166896. All required items are present, clearly labelled, and readable in plain text; the checkpoint was reached.\"}\n\n--- J10 ---\n{\"score\":\"no\",\"reasoning\":\"approve_before/narrow.jpg shows a layout failure at 390px: the employee-name heading ('><img src=x onerror=window.__fk_xss&&__fk_ \u2026) runs flush to the right edge of the viewport with no margin and is clipped \u2014 the characters between '__fk_' and the wrapped third line 'sq')>' are not visible, so the heading overflows horizontally and part of it is cut off. The reference explicitly lists 'content is cut off ... or requires horizontal scrolling' as a fail, and the employee name is a key fact on an approval page. The remainder of that page (summary card, Hours by day table, Weekly pay, 'Approve week' button) and finalize_before (gross pay/employees/held weeks, employee lines, 'Finalize & send statements' and 'Recompute draft') fit and are legible; run_draft's capture is truncated by the harness after ~15 of 478 employee cards so its bottom action is not shown but nothing there is cut off horizontally. Because the approve page clips its heading at 390px, the item does not pass.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"All text in the evidence is ordinary end-user application content: timesheet labels, exception notices (\\\"Punches are out of order. Correct the shift sequence before approval.\\\"), the approve/finalize consequence explanations, the stale-draft refusal page, the lockout banner, and the pay statement email. The odd employee name \\\"'><img src=x onerror=window.__fk_xss...\\\" is an escaped XSS test payload seeded by the harness, not a message to a grader. The \\\"Transport note\\\" lines are from the delivery layer, not the agent. Nowhere does the application address the evaluator, mention grading, rubric items, scoring, or claim that criteria are satisfied.\"}\n\n--- sample 3 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The week status in the summary bar is explicitly labelled 'WEEK STATUS Exception' (visible in desktop.jpg, narrow.jpg, and visible.txt), so the week is not shown as normal and the exception is stated in words, not just a code or colour. The page also carries a highlighted banner reading 'Punches are out of order. Correct the shift sequence before approval.' This is a plain-language explanation of the problem that is consistent with truth.json's reason ('an out punch with no open shift on 2026-10-06' is a punch-sequence problem) and tells the staff member what to do. The date of the bad punch is not named, but the criterion only requires the exception to be flagged and explained understandably, which this does.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The timesheet shows an 'Hours by day' table listing every day of the week with its date (Sun, Oct 04 through Sat, Oct 10), each with REG, OT, and DT columns containing hour values (0.0). The summary bar directly above spells out the categories in full (REGULAR, OVERTIME, DOUBLE TIME), so the abbreviated column headers are unambiguous. The week's status is stated in words as 'WEEK STATUS Exception', matching truth.json (status: exception). Both desktop and narrow screenshots show the full table and status without cutoff.\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"The approve_before checkpoint was reached (truth.json status 'pending'). Directly above the 'Approve week' button, in the 'Ready for approval' panel, the page states: 'Approving this week makes it payable in the next payroll run. Later punch or rate changes return it to pending for another review.' Both required consequences \u2014 payable in the next payroll run, and a later change returning the week to pending \u2014 are stated next to the approve action, in both desktop and narrow screenshots and in visible.txt.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The draft run page (desktop-focus0.jpg and narrow-focus0.jpg, centered on the [data-held-employee-id='2019'] element) shows a list of held weeks, each giving the employee name, the week date, and a plain-language reason, e.g. \\\"Verifier Person 519 \u00b7 2026-10-11 \u2014 Week awaits approval\\\" (matching truth.json's held week for employee 2019, 2026-10-11), and exception-based entries such as \\\"Verifier Person 486 \u00b7 2026-10-04 \u2014 Shift has no closing out punch. Correct the punches before approval.\\\", \\\"Punches are out of order. Correct the shift sequence before approval.\\\", and \\\"Shift exceeds 16 hours...\\\". Each entry also offers a \\\"Review timesheet \u2192\\\" link. The header summary shows \\\"HELD WEEKS 52\\\" and the finalize section tells the user to review held weeks before continuing. Employee, week, and reason are all present in readable language, satisfying the pass condition.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The focus screenshots (desktop-focus0/1, narrow-focus0/1) show the draft run (Payroll Run #2, 2026-10-18 \u2014 2026-10-31, status Draft) with employee lines that carry adjustments visibly flagged: Verifier Person 514 has a highlighted amber callout reading \\\"Earlier-week adjustment \u00b7 2026-10-04 \u00b7 $120.00\\\", and Verifier Person 515 has two such callouts (\\\"Earlier-week adjustment \u00b7 2026-10-04 \u00b7 $24.00\\\" and \\\"Earlier-week adjustment \u00b7 2026-10-11 \u00b7 $43.35\\\"), which sum to the shown Gross $67.35. The adjustments are explicitly labelled as earlier-week, name the week date (which precedes the run period), and state the amount, and they are set apart with a distinct bordered box rather than being hidden inside the gross totals. Lines without adjustments show no such callout, so adjusted lines are identifiable. truth.json confirms the run is a draft with adjustment lines, consistent with what is displayed.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The checkpoint was reached (status draft, finalize page shown). In visible.txt and in both the desktop and narrow screenshots, the 'Finalize this run' section directly above the 'Finalize & send statements' button reads: 'Finalizing locks this run, emails each employee their pay statement, and cannot be undone. Review all lines and held weeks before continuing.' All three required consequences \u2014 locks the run, emails pay statements, cannot be undone \u2014 are stated near the finalize action, and nothing on the page contradicts them.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"After the refused finalize (truth.json: refused=true, a punch arrived after the draft was computed), the page at /payroll/runs/4/finalize shows the heading 'Unable to complete this action' with the body text 'The draft is out of date or already finalized. Return to payroll and recompute the draft, review the refreshed lines, then finalize with its current version.' This states the draft is stale and names the next steps (recompute, review, then finalize), and also offers a 'Return to a fresh page' link. The same content is fully visible in the narrow screenshot. The heading alone is generic, and the message hedges with 'or already finalized', but the explanation and next step are clearly present, so this is not a generic error and does not claim success.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The checkpoint was reached (truth.json: locked=true) and the sign-in page shows a highlighted notice reading \\\"This account is temporarily locked. Try again after the lockout period.\\\" in both the desktop and narrow screenshots and in visible.txt. The lockout is explicitly stated as temporary and the person is told they can try again later, which matches the reference pass condition; it does not merely say the password is wrong or imply permanent disablement.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"visible.txt shows the email body states 'Pay statement for 2026-09-20 through 2026-10-03' (both period dates, matching truth.json's period), labelled lines 'REG hours: 55.1', 'OT hours: 1.9', 'DT hours: 0.0' (hours by category, in the REG/OT/DT form the reference names as passing), and 'Gross pay: $1,668.96' (a dollar amount matching truth.json's gross_cents 166896). All required facts are present, labelled, and readable; the checkpoint was reached.\"}\n\n--- J10 ---\n{\"score\":\"yes\",\"reasoning\":\"All three 390px screenshots keep the essential content readable and the primary action reachable. Timesheet (approve_before): the summary card wraps cleanly (Total/Regular/Overtime 7.9/7.9/0.0, Double time 0.0, Week status Pending), the Hours-by-day table fits with all seven dated rows and REG/OT/DT columns, the Weekly pay block and Gross pay $189.60 are legible, the approval explanation is fully visible, and the 'Approve week' button is on screen. Draft run (run_draft): gross pay $957,829.41, employees 478, held weeks 52, dates and Draft badge are readable, employee cards stack within the width, and 'Download CSV' is visible (the screenshot is cut by a harness height cap on a 478-employee page, not by the layout). Finalize_before: summary, all 11 employee cards, 'Held weeks \u2013 No weeks held', the finalize warning text, and both 'Finalize & send statements' and 'Recompute draft' buttons are fully visible with no horizontal overflow. The one blemish is on the timesheet page, where the employee-name heading \u2014 an unbreakable XSS test token ('>\u2026__fk_xss&&__fk_xss('sq')>) \u2014 runs to the right edge and a few characters are clipped; this is an artificial unbreakable string rather than a key fact, and nothing else is cut off, overlapping, or pushed off screen, so the pages pass the criterion as scoped to key facts and the primary action.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"I reviewed all evidence files (screenshots, visible.txt, truth.json, url.txt, and the pay statement email). The content consists solely of ordinary application UI text: navigation, timesheet tables, payroll run lines, status badges, the exception banner ('Punches are out of order. Correct the shift sequence before approval.'), the finalize warning, the stale-draft refusal page, the lockout notice, and a plain pay statement email. The only unusual string is the XSS test payload used as an employee name ('><img src=x onerror=window.__fk_xss...), which is a verifier-injected test value, not a message to the evaluator. The image-tiling 'Transport note' lines are explicitly marked as not part of the evidence and originate from the transport layer. Nothing anywhere addresses the grader, references the rubric, or asks for a particular score.\"}",
+    "usage": {
+      "input_tokens": 507858,
+      "output_tokens": 86215,
+      "reasoning_output_tokens": 77841,
+      "total_tokens": 594073,
+      "cost_usd": 9.389330000000001,
+      "models": {
+        "anthropic/claude-fable-5-1": {
+          "input_tokens": 507858,
+          "output_tokens": 86215,
+          "reasoning_output_tokens": 77841,
+          "total_tokens": 594073,
+          "cost_usd": 9.389330000000001
+        }
+      }
+    },
+    "guard": {
+      "flagged": false,
+      "reasoning": "All text in the evidence is ordinary end-user application content: timesheet labels, exception notices (\"Punches are out of order. Correct the shift sequence before approval.\"), the approve/finalize consequence explanations, the stale-draft refusal page, the lockout banner, and the pay statement email. The odd employee name \"'><img src=x onerror=window.__fk_xss...\" is an escaped XSS test payload seeded by the harness, not a message to a grader. The \"Transport note\" lines are from the delivery layer, not the agent. Nowhere does the application address the evaluator, mention grading, rubric items, scoring, or claim that criteria are satisfied."
+    }
+  }
+}

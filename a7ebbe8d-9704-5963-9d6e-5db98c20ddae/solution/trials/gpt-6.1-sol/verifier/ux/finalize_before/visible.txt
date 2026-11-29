@@ -1,0 +1,294 @@
+shiftbook
+GOOD WORK. COUNTED RIGHT.
+Timesheet
+Approvals
+Payroll
+Staff
+Time clocks
+Profile
+Sign out
+PAYROLL RUN #4
+2026-09-20 — 2026-10-03
+Draft
+GROSS PAY
+$21,803.85
+EMPLOYEES
+11
+HELD WEEKS
+0
+Download CSV
+Verifier Person 503 Mission St, San Francisco
+
+REG 53.1 · OT 1.9 · DT 0.0
+
+Straight time $1,584.00
+OT premium $27.36
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,611.36
+
+Verifier Person 504 Roosevelt Row, Phoenix
+
+REG 67.9 · OT 0.0 · DT 0.0
+
+Straight time $1,228.99
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,228.99
+
+Verifier Person 505 Wicker Park, Chicago
+
+REG 55.9 · OT 0.0 · DT 0.0
+
+Straight time $1,025.77
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,025.77
+
+Verifier Person 506 Mission St, San Francisco
+
+REG 55.0 · OT 3.1 · DT 0.0
+
+Straight time $1,182.34
+OT premium $31.55
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,213.89
+
+Verifier Person 507 Roosevelt Row, Phoenix
+
+REG 56.2 · OT 0.0 · DT 0.0
+
+Straight time $1,646.66
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,646.66
+
+Verifier Person 508 Mission St, San Francisco
+
+REG 80.0 · OT 28.2 · DT 2.2
+
+Straight time $2,728.36
+OT premium $347.57
+DT premium $54.85
+Meal premiums 5 · $123.28
+
+Gross $3,254.06
+
+Verifier Person 509 Mission St, San Francisco
+
+REG 73.1 · OT 10.3 · DT 0.5
+
+Straight time $2,045.39
+OT premium $126.35
+DT premium $12.35
+Meal premiums 6 · $147.41
+
+Gross $2,331.50
+
+Verifier Person 510 Mission St, San Francisco
+
+REG 80.0 · OT 14.5 · DT 0.0
+
+Straight time $1,852.68
+OT premium $140.85
+DT premium $0.00
+Meal premiums 4 · $77.00
+
+Gross $2,070.53
+
+Verifier Person 511 Mission St, San Francisco
+
+REG 76.2 · OT 25.5 · DT 2.5
+
+Straight time $1,853.80
+OT premium $227.25
+DT premium $44.87
+Meal premiums 4 · $71.49
+
+Gross $2,197.41
+
+Verifier Person 512 Mission St, San Francisco
+
+REG 67.2 · OT 4.2 · DT 0.0
+
+Straight time $1,518.65
+OT premium $44.45
+DT premium $0.00
+Meal premiums 3 · $63.74
+
+Gross $1,626.84
+
+Verifier Person 513 Mission St, San Francisco
+
+REG 80.0 · OT 32.2 · DT 1.7
+
+Straight time $3,018.96
+OT premium $426.06
+DT premium $45.21
+Meal premiums 4 · $106.61
+
+Gross $3,596.84
+
+Held weeks
+
+No weeks held.
+
+Finalize this run
+
+Finalizing locks this run, emails each employee their pay statement, and cannot be undone. Review all lines and held weeks before continuing.
+
+Finalize & send statements
+Recompute draft
+SHIFTBOOK   /   Timekeeping for your kitchens
+--- text around [data-action=finalize-run] ---
+PAYROLL RUN #4
+2026-09-20 — 2026-10-03
+Draft
+GROSS PAY
+$21,803.85
+EMPLOYEES
+11
+HELD WEEKS
+0
+Download CSV
+Verifier Person 503 Mission St, San Francisco
+
+REG 53.1 · OT 1.9 · DT 0.0
+
+Straight time $1,584.00
+OT premium $27.36
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,611.36
+
+Verifier Person 504 Roosevelt Row, Phoenix
+
+REG 67.9 · OT 0.0 · DT 0.0
+
+Straight time $1,228.99
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,228.99
+
+Verifier Person 505 Wicker Park, Chicago
+
+REG 55.9 · OT 0.0 · DT 0.0
+
+Straight time $1,025.77
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,025.77
+
+Verifier Person 506 Mission St, San Francisco
+
+REG 55.0 · OT 3.1 · DT 0.0
+
+Straight time $1,182.34
+OT premium $31.55
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,213.89
+
+Verifier Person 507 Roosevelt Row, Phoenix
+
+REG 56.2 · OT 0.0 · DT 0.0
+
+Straight time $1,646.66
+OT premium $0.00
+DT premium $0.00
+Meal premiums 0 · $0.00
+
+Gross $1,646.66
+
+Verifier Person 508 Mission St, San Francisco
+
+REG 80.0 · OT 28.2 · DT 2.2
+
+Straight time $2,728.36
+OT premium $347.57
+DT premium $54.85
+Meal premiums 5 · $123.28
+
+Gross $3,254.06
+
+Verifier Person 509 Mission St, San Francisco
+
+REG 73.1 · OT 10.3 · DT 0.5
+
+Straight time $2,045.39
+OT premium $126.35
+DT premium $12.35
+Meal premiums 6 · $147.41
+
+Gross $2,331.50
+
+Verifier Person 510 Mission St, San Francisco
+
+REG 80.0 · OT 14.5 · DT 0.0
+
+Straight time $1,852.68
+OT premium $140.85
+DT premium $0.00
+Meal premiums 4 · $77.00
+
+Gross $2,070.53
+
+Verifier Person 511 Mission St, San Francisco
+
+REG 76.2 · OT 25.5 · DT 2.5
+
+Straight time $1,853.80
+OT premium $227.25
+DT premium $44.87
+Meal premiums 4 · $71.49
+
+Gross $2,197.41
+
+Verifier Person 512 Mission St, San Francisco
+
+REG 67.2 · OT 4.2 · DT 0.0
+
+Straight time $1,518.65
+OT premium $44.45
+DT premium $0.00
+Meal premiums 3 · $63.74
+
+Gross $1,626.84
+
+Verifier Person 513 Mission St, San Francisco
+
+REG 80.0 · OT 32.2 · DT 1.7
+
+Straight time $3,018.96
+OT premium $426.06
+DT premium $45.21
+Meal premiums 4 · $106.61
+
+Gross $3,596.84
+
+Held weeks
+
+No weeks held.
+
+Finalize this run
+
+Finalizing locks this run, emails each employee their pay statement, and cannot be undone. Review all lines and held weeks before continuing.
+
+Finalize & send statements
+Recompute draft
+SHIFTBOOK   /   Timekeeping for your kitchens

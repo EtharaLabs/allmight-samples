@@ -1,0 +1,99 @@
+▦ Pickpath
+Orders
+Profile
+New order
+API keys
+Sign out
+LARDER & LINE PROVISIONS / SECAUCUS DC
+PP-076568
+awaiting approval
+Customer
+<img src=x onerror="window.__fk_xss&&__fk_xss('custname-img')">
+Ship Date
+2027-08-06
+Po Number
+Notes
+Subtotal
+$29.70
+Tax
+$2.64
+Freight
+$13.80
+Freight Tax
+$1.22
+Total
+$47.36
+
+Total $47.36 exceeds the company approval limit $10.00. Approving lets the buyer pay.
+
+Approve Order
+Cancel Order
+V6A488E557
+Ordered
+3
+Unit Price
+$9.90
+Amount
+$29.70
+Tax
+$2.64
+Reserved
+0
+Shipped
+0
+Backordered
+0
+Cancelled
+0
+Returned
+0
+--- text around [data-action=approve-order] ---
+▦ Pickpath
+Orders
+Profile
+New order
+API keys
+Sign out
+LARDER & LINE PROVISIONS / SECAUCUS DC
+PP-076568
+awaiting approval
+Customer
+<img src=x onerror="window.__fk_xss&&__fk_xss('custname-img')">
+Ship Date
+2027-08-06
+Po Number
+Notes
+Subtotal
+$29.70
+Tax
+$2.64
+Freight
+$13.80
+Freight Tax
+$1.22
+Total
+$47.36
+
+Total $47.36 exceeds the company approval limit $10.00. Approving lets the buyer pay.
+
+Approve Order
+Cancel Order
+V6A488E557
+Ordered
+3
+Unit Price
+$9.90
+Amount
+$29.70
+Tax
+$2.64
+Reserved
+0
+Shipped
+0
+Backordered
+0
+Cancelled
+0
+Returned
+0

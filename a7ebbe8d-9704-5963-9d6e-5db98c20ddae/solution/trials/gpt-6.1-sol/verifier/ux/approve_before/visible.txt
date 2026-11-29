@@ -1,0 +1,61 @@
+shiftbook
+GOOD WORK. COUNTED RIGHT.
+Timesheet
+Approvals
+Profile
+Sign out
+WICKER PARK, CHICAGO
+'><img src=x onerror=window.__fk_xss&&__fk_xss('name3-sq')>
+
+Weekly timesheet · America/Chicago
+
+← Previous
+2026-11-01 — 2026-11-07
+Next →
+View
+TOTAL HOURS
+7.9
+REGULAR
+7.9
+OVERTIME
+0.0
+DOUBLE TIME
+0.0
+WEEK STATUS
+
+Pending
+
+Hours by day
+DAY	REG	OT	DT
+Sun, Nov 01	0.0	0.0	0.0
+Mon, Nov 02	0.0	0.0	0.0
+Tue, Nov 03	7.9	0.0	0.0
+Wed, Nov 04	0.0	0.0	0.0
+Thu, Nov 05	0.0	0.0	0.0
+Fri, Nov 06	0.0	0.0	0.0
+Sat, Nov 07	0.0	0.0	0.0
+
+Unpaid meal breaks are excluded. Punches round to the nearest six minutes.
+
+Weekly pay
+
+Straight time
+$189.60
+
+OT premium
+$0.00
+
+DT premium
+$0.00
+
+Meal premiums (0)
+$0.00
+
+Gross pay $189.60
+
+Ready for approval
+
+Approving this week makes it payable in the next payroll run. Later punch or rate changes return it to pending for another review.
+
+Approve week
+SHIFTBOOK   /   Timekeeping for your kitchens
