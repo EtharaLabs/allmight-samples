@@ -1,3 +1,0 @@
-[[reward]]
-aggregation = "weighted-mean"
-weights = { strict = 1 }
