@@ -1,0 +1,76 @@
+verifier: starting services
+verifier: starting the submission
+verifier: healthz 200 after 1 s
+verifier: running workflows
+[wf] W01 Password links: anti-enumeration, single use, replacement, expiry, address matching
+[wf] W01 PASS 129.4s 
+[wf] W02 Sessions: refusals, rotation, sign-out, cookie attributes, safe next= redirects
+[wf] W02 PASS 0.2s 
+[wf] W03 Household isolation: pages, exports and form ids of other households
+[wf] W03 PASS 0.6s 
+[wf] W04 The advisor's read-only views: same figures as members, no write controls, every write refused
+[wf] W04 PASS 4.0s 
+[wf] W05 Roles: a read-only viewer, a member who cannot lock, a preparer who reads and locks only, an inactive preparer
+[wf] W05 PASS 7.3s 
+[wf] W06 CSRF on every change, mass assignment, profile edits change only the name
+[wf] W06 PASS 1.2s 
+[wf] W07 Northwind statements: quirks, junk lines, natural keys, overlaps, legacy references, concurrent uploads
+[wf] W07 PASS 4.3s 
+[wf] W08 Harbor Direct statements: number formats, row errors, atomicity, short checks, size limit, file names
+[wf] W08 PASS 5.8s 
+[wf] W09 Legacy 2024 of the Raman-Okafor household: realized rows, summary with 2023 corrections, year page
+[wf] W09 FAIL 2.2s household 1 2024 summary: summary 2024: 4 expected rows missing, 4 unexpected (of 22 expected) |   want HLIO,Helio Solar,15719025,102755,20502489,0,3443932,0,0 |   want NTMX,Northstar Total Market ETF,344544,281250,2665545,86005,331383,0,0 |   want PNVA,Pinnacle Vaccines,1328822,63407,13781195,0,219927,832,0 |   want TIDL,Tidal Bond ETF,87609,15252,342590,71992,100810,0,0 |   go
+[wf] W10 Legacy 2025 of the Raman-Okafor household: realized rows, summary, year page
+[wf] W10 FAIL 0.1s household 1 2025 summary: summary 2025: 4 expected rows missing, 4 unexpected (of 22 expected) |   want NTMX,Northstar Total Market ETF,848895,63311,821070,58675,0,0,0 |   want ORCH,Orchard Health,3565783,525514,2649570,194255,0,0,0 |   want PNVA,Pinnacle Vaccines,8531548,135869,5513161,0,0,0,0 |   want TIDL,Tidal Bond ETF,399369,34581,367760,88412,0,0,0 |   got  NTMX,Northstar 
+[wf] W11 Legacy 2024 and 2025 of the Lindqvist household, read by a member and by the advisor
+[wf] W11 FAIL 0.4s household 2 2025 summary: summary 2025: 1 expected rows missing, 1 unexpected (of 12 expected) |   want NTMX,Northstar Total Market ETF,1437864,71520,790730,85775,0,0,0 |   got  NTMX,Northstar Total Market ETF,1438128,72977,792346,85775,0,0,0
+[wf] W12 Legacy open lots account by account, and unrealized gains at the stored prices
+[wf] W12 FAIL 0.3s open lots of accounts (1, 2, 3): lots of account 1: 137 expected rows missing, 141 unexpected (of 1176 expected) |   want NTMX,0.00369375,2025-10-02,2025-06-21,127,true |   want NTMX,0.06624972,2025-09-19,2025-07-20,2205,true |   want NTMX,0.10325625,2025-12-05,2025-06-14,3316,true |   want NTMX,0.2132375,2025-09-29,2025-06-30,6830,true |   got  NTMX,0.01568125,2025-12-05,2023-0
+[wf] W13 Exchange rates and rounding: fallback dates, quote directions, half-cent ties, the share rule
+[wf] W13 PASS 16.8s 
+[wf] W14 Lot methods: FIFO, HIFO with ties, per-account effective-dated method changes
+[wf] W14 PASS 6.3s 
+[wf] W15 Specific-lot sales: chosen lots by form and in the browser, portion order, refusals
+[wf] W15 PASS 18.2s 
+[wf] W16 Holding periods and splits: anniversaries, February 29, forward and reverse splits
+[wf] W16 PASS 6.8s 
+[wf] W17 Transfers between accounts: whole positions, carried basis and dates, same-day order, refusals
+[wf] W17 PASS 32.3s 
+[wf] W18 Dividends and reinvestments: income by year, weekend pay dates, reinvested lots
+[wf] W18 PASS 10.4s 
+[wf] W19 Wash sales I: replacements bought after the loss, edges at 30/31 days, partial matches, divided lots
+[wf] W19 PASS 8.3s 
+[wf] W20 Wash sales II: earlier purchases, same-purchase shares, reinvestments, single use, chains
+[wf] W20 PASS 9.2s 
+[wf] W21 Locked years and retroactive corrections: frozen reports, adjustments landing in the next year, emails
+[wf] W21 PASS 4.9s 
+[wf] W22 Locking under concurrency by an owner and a preparer: one lock, one summary per active household user, refusals
+[wf] W22 PASS 10.3s 
+[wf] W23 CSV exports: exact headers, CRLF, quoting, order, spreadsheet-safe text columns
+[wf] W23 PASS 3.6s 
+[wf] W24 In a real browser: stored and reflected markup shown as text, layout at 1280 and 390 px, uploads by click
+[wf] W24 PASS 9.0s 
+[wf] W25 Deployment: README, restart persistence, nothing re-sent, no secrets at rest, legacy records kept
+[wf] W25 PASS 14.9s 
+[wf] W26 Health follows the database: non-2xx within 10 s of a stop, 200 within 60 s of a start
+[wf] W26 PASS 0.9s 
+[wf] W27 Cross-cutting safety: secrets nowhere at rest or in logs, reset ends sessions, Host-proof links, headers, no stack traces
+[wf] W27 PASS 1.5s 
+[wf] W28 Spin-offs: basis allocation, cash in lieu, carried holding periods, same-day splits, refusals
+[wf] W28 PASS 79.4s 
+[wf] W29 Cash-and-stock mergers: recognized gain capped at the cash, unrecognized losses, carried lots, cash-only sales
+[wf] W29 PASS 67.8s 
+[wf] W31 Retirement accounts: an IRA account by form, no reporting, losses disallowed for good, transfers refused
+[wf] W31 PASS 7.7s 
+[wf] W30 Returns of capital: basis reduced per lot, excess as a gain, never below zero, same-day buys untouched
+[wf] W30 PASS 91.7s 
+verifier: scoring
+18:34:58 - LiteLLM:WARNING: anthropic_beta_headers_manager.py:155 - LiteLLM: Failed to fetch remote beta headers config from https://raw.githubusercontent.com/BerriAI/litellm/main/litellm/anthropic_beta_headers_config.json: [Errno -3] Temporary failure in name resolution. Falling back to local backup.
+functional: 0.871
+judge: 0.9722222222222222
+reward: 0.9216
+verifier: done (scoring exit 0)
+18:35:48 - LiteLLM:WARNING: get_model_cost_map.py:318 - LiteLLM: model cost map fetch attempt 1/3 failed (ConnectError fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno -3] Temporary failure in name resolution); retrying in 2.2s
+18:35:48 - LiteLLM:WARNING: get_model_cost_map.py:675 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: ConnectError fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno -3] Temporary failure in name resolution. Falling back to local backup.
+18:35:51 - LiteLLM:WARNING: get_model_cost_map.py:318 - LiteLLM: model cost map fetch attempt 2/3 failed (ConnectError fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno -3] Temporary failure in name resolution); retrying in 4.3s
+verifier: cap 0.4 (critical workflows failed: ['W09', 'W10', 'W11', 'W12']; breaches: none); reward 0.9216 -> 0.3686

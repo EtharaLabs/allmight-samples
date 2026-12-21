@@ -82,7 +82,7 @@ def _signing_key(reload: bool = False) -> str:
     return _KEY["key"] or ""
 
 
-def verify(header: str | None, body: bytes, tolerance: int = 300) -> bool:
+def check_stripe_signature(header: str | None, body: bytes, tolerance: int = 300) -> bool:
     if not header:
         return False
     t, sigs = None, []

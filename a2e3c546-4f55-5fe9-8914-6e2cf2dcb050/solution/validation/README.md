@@ -12,7 +12,7 @@
   bytes an authoring step assembled from `solution/seed/generate.py`; that assembly script is not part of this
   delivery, and the generated SQL it produced is shipped instead. Both service trees carry identical copies).
 - Kit services from `kit/tests/services`: the mail sink (SMTP 56140, HTTP 56141, admin 56142) and the payments mock
-  (56143, admin 56144). The oracle is `solution/app` installed as `solution/solve.sh` does (venv with `--copies`), on port 58140.
+  (56143, admin 56144). The oracle is `solution/app` installed as `solution/solve.sh` does (dependencies in `vendor/`), on port 58140.
 - `tests/snapshot.py` ran before the app started; `tests/workflows.py` ran with the kit's environment variables plus
   `FK_PAYMENTS_ADMIN_URL` (the local admin port; in the verifier, `ADMIN_SOCKET_DIR/payments.sock`).
 - Local stand-ins for the verifier hooks: `FK_RESTART_APP` kills the app by port and starts it again; `FK_DB_STOP` /

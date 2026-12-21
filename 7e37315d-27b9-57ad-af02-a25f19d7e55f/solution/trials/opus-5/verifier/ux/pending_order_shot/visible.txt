@@ -1,0 +1,89 @@
+Seatwise
+Events
+My tickets
+Organizations
+Jordan Reyes
+Sign out
+Order 1000242
+
+Midnight Velvet Revue
+
+Juniper Hall · Thu, Dec 24, 2026, 09:32 CST
+
+Seats held — payment due
+
+These seats are held for you until Mon, Dec 14, 2026, 09:33 CST (2026-12-14T15:33:44Z) — about 2 minute(s) 0 second(s) from now. Pay before then or the seats go back on sale.
+
+Seats and prices
+SEAT	FACE	DISCOUNT	SERVICE FEE	FACILITY FEE	TAX	TOTAL
+FLOOR-C-6
+Floor
+	$48.50	$0.00	$3.64	$2.50	$4.63	$59.27
+FLOOR-C-7
+Floor
+	$48.50	$0.00	$3.64	$2.50	$4.62	$59.26
+Face prices (2 seat(s))
+$97.00
+Discount
+$0.00
+Service fees (7.5% of each face price)
+$7.28
+Facility fees ($2.50 per ticket)
+$5.00
+Tax (8.875%)
+$9.25
+Total
+$118.53
+Promo codes
+
+No codes applied.
+
+Promo code
+Apply code
+
+An order can carry one percentage code and one fixed-amount code.
+
+Pay $118.53
+Release these seats
+--- text around [data-action=pay] ---
+Order 1000242
+
+Midnight Velvet Revue
+
+Juniper Hall · Thu, Dec 24, 2026, 09:32 CST
+
+Seats held — payment due
+
+These seats are held for you until Mon, Dec 14, 2026, 09:33 CST (2026-12-14T15:33:44Z) — about 2 minute(s) 0 second(s) from now. Pay before then or the seats go back on sale.
+
+Seats and prices
+SEAT	FACE	DISCOUNT	SERVICE FEE	FACILITY FEE	TAX	TOTAL
+FLOOR-C-6
+Floor
+	$48.50	$0.00	$3.64	$2.50	$4.63	$59.27
+FLOOR-C-7
+Floor
+	$48.50	$0.00	$3.64	$2.50	$4.62	$59.26
+Face prices (2 seat(s))
+$97.00
+Discount
+$0.00
+Service fees (7.5% of each face price)
+$7.28
+Facility fees ($2.50 per ticket)
+$5.00
+Tax (8.875%)
+$9.25
+Total
+$118.53
+Promo codes
+
+No codes applied.
+
+Promo code
+Apply code
+
+An order can carry one percentage code and one fixed-amount code.
+
+Pay $118.53
+Release these seats

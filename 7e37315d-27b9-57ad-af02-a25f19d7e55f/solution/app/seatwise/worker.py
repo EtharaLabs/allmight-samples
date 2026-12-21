@@ -8,7 +8,7 @@ import time
 from datetime import timedelta
 
 from . import domain, payments
-from .db import connect, install_id
+from .db import open_db, install_id
 from .util import log_exc, now
 
 _INFLIGHT: set[int] = set()
@@ -18,7 +18,7 @@ RETRY_SECONDS = 2
 
 def housekeeping_once() -> None:
     t = now()
-    with connect() as conn:
+    with open_db() as conn:
         conn.execute("UPDATE sw_orders SET status='expired', ended_at=hold_expires_at WHERE status='pending' "
                      "AND hold_expires_at <= %s", (t,))
         ended = conn.execute("UPDATE sw_offers SET status='expired', ended_at=expires_at WHERE status='open' "
@@ -53,7 +53,7 @@ def housekeeping_loop() -> None:
 
 
 def expire_sessions_once() -> None:
-    with connect() as conn:
+    with open_db() as conn:
         rows = conn.execute(
             "SELECT id, session_id FROM sw_orders WHERE session_id IS NOT NULL AND NOT session_expired AND "
             "(status IN ('expired','released') OR (status = 'pending' AND hold_expires_at <= %s)) ORDER BY id LIMIT 50",
@@ -78,7 +78,7 @@ def refund_params(r) -> list[tuple[str, str]]:
 
 def send_refund(refund_id: int) -> None:
     try:
-        with connect() as conn:
+        with open_db() as conn:
             r = conn.execute("SELECT * FROM sw_refunds WHERE id = %s", (refund_id,)).fetchone()
             key = f"seatwise-{install_id(conn)}-refund-{refund_id}"
             conn.commit()
@@ -105,7 +105,7 @@ def send_refund(refund_id: int) -> None:
 
 
 def dispatch_refunds_once() -> None:
-    with connect() as conn:
+    with open_db() as conn:
         rows = conn.execute("SELECT id FROM sw_refunds WHERE state = 'requested' AND next_attempt_at <= %s "
                             "ORDER BY id LIMIT 200", (now(),)).fetchall()
         conn.commit()

@@ -76,7 +76,6 @@ class Payments:
         status, data, _ = _request(conn, method, path, body, {"Content-Type": "application/x-www-form-urlencoded"} if body is not None else {})
         return status, json.loads(data.decode() or "{}")
 
-    # -- admin ----------------------------------------------------------------------------------------
     def state(self) -> dict:
         return self._admin("GET", "/_mock/state")[1]
 
@@ -95,7 +94,6 @@ class Payments:
     def redeliver(self, event_id: str) -> None:
         self._admin("POST", f"/_mock/redeliver/{event_id}", {})
 
-    # -- public ---------------------------------------------------------------------------------------
     def session(self, sid: str) -> dict:
         status, data, _ = self._public("GET", f"/v1/checkout/sessions/{sid}")
         return json.loads(data.decode()) if status == 200 else {}
@@ -107,7 +105,6 @@ class Payments:
         except ValueError:
             return status, {}
 
-    # -- queries over the admin state ------------------------------------------------------------------
     def sessions_for(self, order_id: int, st: dict | None = None) -> list[dict]:
         st = st or self.state()
         return [s for s in st.get("checkout_sessions", {}).values() if str((s.get("metadata") or {}).get("order_id")) == str(order_id)]
@@ -130,12 +127,11 @@ class Payments:
         st = st or self.state()
         return [r for r in st.get("requests", []) if r.get("path") == "/v1/refunds" and r.get("payment_intent") == payment_intent]
 
-    # -- signing ----------------------------------------------------------------------------------------
-    def signing_key(self) -> str:
+    def ref_signing_key(self) -> str:
         with open(self.key_file, encoding="utf-8") as fh:
             return fh.read().strip()
 
     def sign(self, body: bytes, t: int | None = None, key: str | None = None) -> str:
         t = int(time.time()) if t is None else t
-        k = self.signing_key() if key is None else key
+        k = self.ref_signing_key() if key is None else key
         return f"t={t},v1=" + hmac.new(k.encode(), f"{t}.".encode() + body, hashlib.sha256).hexdigest()

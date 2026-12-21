@@ -15,7 +15,6 @@ from zoneinfo import ZoneInfo, available_timezones
 UTC = timezone.utc
 
 
-# ---- configuration (read from the environment at run time) -----------------------------------------
 def env(name: str, default: str = "") -> str:
     return os.environ.get(name, default)
 
@@ -31,15 +30,15 @@ def base_url() -> str:
     return env("PUBLIC_BASE_URL").strip().rstrip("/")
 
 
-def hold_ttl() -> int:
+def seat_hold_secs() -> int:
     return env_int("HOLD_TTL_SECONDS", 600)
 
 
-def offer_ttl() -> int:
+def waitlist_offer_secs() -> int:
     return env_int("WAITLIST_OFFER_TTL_SECONDS", 1800)
 
 
-def link_ttl() -> int:
+def signin_link_secs() -> int:
     return env_int("ACCOUNT_LINK_TTL_SECONDS", 3600)
 
 
@@ -52,7 +51,6 @@ def app_secret() -> bytes:
     return hashlib.sha256(b"seatwise-app-secret:" + ticket_key()).digest()
 
 
-# ---- escaping / formatting ---------------------------------------------------------------------------
 def E(value) -> str:
     return html.escape("" if value is None else str(value), quote=True)
 
@@ -64,7 +62,6 @@ def dollars(cents: int) -> str:
     return f"{sign}${cents // 100:,}.{cents % 100:02d}"
 
 
-# ---- time --------------------------------------------------------------------------------------------
 def now() -> datetime:
     return datetime.now(UTC)
 
@@ -172,7 +169,6 @@ def parse_rfc3339(text) -> datetime | None:
         return None
 
 
-# ---- validation --------------------------------------------------------------------------------------
 def has_control(s: str) -> bool:
     return any(ord(ch) < 0x20 for ch in s)
 
@@ -209,7 +205,6 @@ CODE_RE = re.compile(r"[A-Z0-9]{4,20}")
 SECTION_RE = re.compile(r"[A-Z0-9]{1,8}")
 
 
-# ---- hashing -----------------------------------------------------------------------------------------
 def sha(s: str) -> str:
     return hashlib.sha256(s.encode()).hexdigest()
 
@@ -246,7 +241,6 @@ def csrf_for(sid_hash: str) -> str:
     return hmac.new(app_secret(), b"csrf:" + sid_hash.encode(), hashlib.sha256).hexdigest()[:40]
 
 
-# ---- QR tokens ---------------------------------------------------------------------------------------
 def _sig(msg: str) -> str:
     return hmac.new(ticket_key(), msg.encode(), hashlib.sha256).hexdigest()[:32]
 
@@ -284,8 +278,7 @@ def parse_offer_token(token: str) -> int | None:
     return oid if hmac.compare_digest(offer_token(oid), token) else None
 
 
-# ---- seats -------------------------------------------------------------------------------------------
-def seat_label(code: str, row: str, num: int) -> str:
+def seat_display_label(code: str, row: str, num: int) -> str:
     return f"{code}-{row}-{num}"
 
 

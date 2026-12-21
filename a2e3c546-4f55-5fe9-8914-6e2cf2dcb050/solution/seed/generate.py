@@ -136,7 +136,7 @@ CREATE TABLE legacy_order_lines (
 STATES = [("NY", "0.08875", True), ("NJ", "0.06625", True), ("PA", "0.06000", False), ("CT", "0.06350", True),
           ("MA", "0.06250", False), ("VT", "0.06000", True), ("NH", "0.00000", False), ("DE", "0.00000", False),
           ("MD", "0.06000", False), ("VA", "0.05300", False), ("IL", "0.10250", False), ("CA", "0.07250", False)]
-CATS = {  # prefix: (storage, taxable, words, shelf-life days range, case packs)
+CATS = {
     "OIL": ("ambient", False, ["Arbequina Olive Oil", "Picual Olive Oil", "Koroneiki Oil", "Walnut Oil", "Pumpkin Seed Oil"], (300, 700), [6, 12]),
     "VIN": ("ambient", False, ["Sherry Vinegar", "Balsamic Vinegar", "Cider Vinegar", "Moscatel Vinegar"], (400, 900), [6, 12]),
     "TIN": ("ambient", False, ["Sardines in Oil", "Mackerel Fillets", "Octopus in Garlic", "Cockles", "Bonito Ventresca"], (500, 1000), [12, 24, 48]),
@@ -207,7 +207,6 @@ def main(out: Path) -> None:
     for st, rate, ft in STATES:
         L.append(f"INSERT INTO tax_rates VALUES ({q(st)}, {rate}, {'true' if ft else 'false'});")
 
-    # ---- bins ------------------------------------------------------------------------------------
     bins = []
     zone_bins: dict[str, list[int]] = {"A": [], "C": [], "F": []}
     for aisle in range(1, 17):
@@ -222,7 +221,6 @@ def main(out: Path) -> None:
     L += copy_block("bins", ["id", "code", "zone", "aisle", "bay", "level"], bins)
     L.append(f"SELECT setval('bins_id_seq', {len(bins)});")
 
-    # ---- skus ------------------------------------------------------------------------------------
     skus = []
     cat_names = list(CATS)
     per_cat: dict[str, int] = {}
@@ -244,7 +242,6 @@ def main(out: Path) -> None:
                              "storage", "taxable", "reorder_point", "active"], skus)
     L.append(f"SELECT setval('skus_id_seq', {len(skus)});")
 
-    # ---- prices ----------------------------------------------------------------------------------
     prices = []
     for s in skus:
         base = rnd.randint(180, 9000)
@@ -263,7 +260,6 @@ def main(out: Path) -> None:
     L += copy_block("price_list", ["id", "tier", "sku_id", "unit_price_cents", "effective_from"], prices)
     L.append(f"SELECT setval('price_list_id_seq', {len(prices)});")
 
-    # ---- customers and users ---------------------------------------------------------------------
     customers = []
     for i in range(160):
         nm = f"{rnd.choice(BIZ_A)} {rnd.choice(BIZ_B)}"
@@ -296,58 +292,57 @@ def main(out: Path) -> None:
         users.append((uid, stored, name, role, cust, zone, active))
         return uid
 
-    user("finance", "Priya Raman", "priya.raman@larderline.example", quirk=False)
-    user("finance", "Tom Becker", "tom.becker@larderline.example", quirk=False)
-    user("finance", "Iris Vann", "iris.vann@larderline.example", quirk=False, active=False)
-    user("supervisor", "Grace Okafor", "grace.okafor@larderline.example", quirk=False)
-    user("supervisor", "Luis Ortega", "luis.ortega@larderline.example", quirk=False)
-    user("supervisor", "Hana Sato", "hana.sato@larderline.example")
+    user("finance", "Priya Raman", "priya.raman@larderline.internal", quirk=False)
+    user("finance", "Tom Becker", "tom.becker@larderline.internal", quirk=False)
+    user("finance", "Iris Vann", "iris.vann@larderline.internal", quirk=False, active=False)
+    user("supervisor", "Grace Okafor", "grace.okafor@larderline.internal", quirk=False)
+    user("supervisor", "Luis Ortega", "luis.ortega@larderline.internal", quirk=False)
+    user("supervisor", "Hana Sato", "hana.sato@larderline.internal")
     for z in "ACF":
         for k in range(6):
             fn, ln = rnd.choice(FIRST), rnd.choice(LAST)
-            user("picker", f"{fn} {ln}", f"{fn}.{ln}.p{z}{k}@larderline.example".lower().replace("'", ""), zone=z,
+            user("picker", f"{fn} {ln}", f"{fn}.{ln}.p{z}{k}@larderline.internal".lower().replace("'", ""), zone=z,
                  active=rnd.random() > 0.1)
     for c in customers:
         dom = "".join(ch for ch in c[1].lower() if ch.isalnum())[:14] or "shop"
         for k in range(rnd.randint(1, 4)):
             fn, ln = rnd.choice(FIRST), rnd.choice(LAST)
-            user("buyer", f"{fn} {ln}", f"{fn}.{ln}.{c[0]}{k}@{dom}.example".lower().replace("'", ""), cust=c[0],
+            user("buyer", f"{fn} {ln}", f"{fn}.{ln}.{c[0]}{k}@{dom}.internal".lower().replace("'", ""), cust=c[0],
                  active=rnd.random() > 0.05)
         for k in range(rnd.randint(0, 2)):
             fn, ln = rnd.choice(FIRST), rnd.choice(LAST)
-            user("approver", f"{fn} {ln}", f"{fn}.{ln}.{c[0]}a{k}@{dom}.example".lower().replace("'", ""), cust=c[0])
+            user("approver", f"{fn} {ln}", f"{fn}.{ln}.{c[0]}a{k}@{dom}.internal".lower().replace("'", ""), cust=c[0])
     L += copy_block("users", ["id", "email", "full_name", "role", "customer_id", "zone", "active"], users)
     L.append(f"SELECT setval('users_id_seq', {len(users)});")
 
-    # ---- lots and movements ----------------------------------------------------------------------
     start = datetime(2025, 11, 1, 12, tzinfo=timezone.utc)
     end = datetime(2026, 11, 9, 23, tzinfo=timezone.utc)
     span = int((end - start).total_seconds())
     fold_nights = [datetime(2025, 11, 2, 5, 0, tzinfo=timezone.utc), datetime(2026, 11, 1, 5, 0, tzinfo=timezone.utc)]
-    gap_night = datetime(2026, 3, 8, 7, 0, tzinfo=timezone.utc)  # 02:00 EST would be 07:00Z
+    gap_night = datetime(2026, 3, 8, 7, 0, tzinfo=timezone.utc)
 
     def rand_instant() -> datetime:
         r = rnd.random()
-        if r < 0.05:  # inside a repeated hour (01:00-02:00 twice: 05:00Z-07:00Z)
+        if r < 0.05:
             return rnd.choice(fold_nights) + timedelta(seconds=rnd.randint(0, 7199))
         return start + timedelta(seconds=rnd.randint(0, span))
 
     lots, mov = [], []
-    gap_rows = []  # movements stored at wall-clock times that never happened
+    gap_rows = []
     zone_of = {"ambient": "A", "chilled": "C", "frozen": "F"}
     for s in skus:
         sid, code, storage = s[0], s[1], s[8]
         cat = code.split("-")[0]
         lo, hi = CATS[cat][3]
         nlots = rnd.choice([2, 3, 4, 5, 6, 6, 7, 8, 9, 10])
-        pair_fold = rnd.random() < 0.04  # two receipts in one repeated hour, wall clock out of order
+        pair_fold = rnd.random() < 0.04
         same_instant = rnd.random() < 0.01
         for k in range(nlots):
             lid = len(lots) + 1
             t0 = rand_instant()
             if pair_fold and k < 2:
                 night = rnd.choice(fold_nights)
-                t0 = night + timedelta(minutes=40) if k == 0 else night + timedelta(minutes=70)  # 01:40 fold0, 01:10 fold1
+                t0 = night + timedelta(minutes=40) if k == 0 else night + timedelta(minutes=70)
             if same_instant and k < 2:
                 t0 = datetime(2026, 6, 15, 14, 30, tzinfo=timezone.utc)
             exp = (t0.astimezone(TZ).date() + timedelta(days=rnd.randint(lo, hi)))
@@ -361,7 +356,7 @@ def main(out: Path) -> None:
                 lc = f" {lc}  "
             bin_id = qa_bin if rnd.random() < 0.015 else rnd.choice(zone_bins[zone_of[storage]])
             cost = Decimal(rnd.randint(9000, 900000)) / Decimal(10000)
-            if rnd.random() < 0.12:  # costs on a half-cent grid: odd unit counts value at exactly half a cent
+            if rnd.random() < 0.12:
                 cost = Decimal(2 * rnd.randint(9, 900) + 1) / Decimal(200)
             hold = rnd.random() < 0.02
             lots.append((lid, sid, lc, exp.isoformat(), bin_id, f"{cost:.4f}", hold))
@@ -397,17 +392,15 @@ def main(out: Path) -> None:
                     continue
                 lt, fold = to_local(at)
                 if rnd.random() < 0.01 and kind != "receipt":
-                    fold = 1 if lt.hour not in (1,) else fold  # fold=1 where it changes nothing (quirk)
+                    fold = 1 if lt.hour not in (1,) else fold
                 mov.append([None, lid, kind, u, lt, fold, None])
-        if rnd.random() < 0.01 and lots:  # receipts written at a wall-clock time that never happened
+        if rnd.random() < 0.01 and lots:
             lid = lots[-1][0]
             gap_rows.append(lid)
-    # gap-hour receipts (02:00-03:00 on 2026-03-08 never happened): extra small receipts on existing lots
     for lid in gap_rows:
         minute = rnd.randint(0, 59)
         fold = rnd.randint(0, 1)
         mov.append([None, lid, "adjust", rnd.randint(1, 6), datetime(2026, 3, 8, 2, minute), fold, "gap"])
-    # movement ids: recorded order is not time order (ids follow lots, then the gap fixes)
     for i, m in enumerate(mov):
         m[0] = 10_000_000 + i + 1
         if m[6] is None:
@@ -417,7 +410,6 @@ def main(out: Path) -> None:
     L += copy_block("legacy_movements", ["id", "lot_id", "kind", "units", "local_time", "fold", "ref"],
                     [(m[0], m[1], m[2], m[3], m[4].strftime("%Y-%m-%d %H:%M:%S"), m[5], m[6]) for m in mov])
 
-    # ---- legacy orders ---------------------------------------------------------------------------
     buyers_by_cust: dict[int, list[int]] = {}
     for u in users:
         if u[3] in ("buyer", "approver"):

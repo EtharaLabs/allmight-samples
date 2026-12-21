@@ -23,7 +23,7 @@ import urllib.parse
 from http.server import ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from adminsock import AdminAwareHandler, start_admin_listener  # noqa: E402
+from adminsock import AdminAwareHandler, start_admin_listener
 
 SMTP_PORT = int(os.environ.get("MAILSINK_SMTP_PORT", "1025"))
 HTTP_PORT = int(os.environ.get("MAILSINK_HTTP_PORT", "8025"))
@@ -201,7 +201,7 @@ class Handler(AdminAwareHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         path = urllib.parse.urlsplit(self.path).path.rstrip("/") or "/"
         if path == "/":
             return self._send(200, DOCS, "text/html; charset=utf-8")
@@ -234,7 +234,7 @@ class Handler(AdminAwareHandler):
             return self._send(200, found)
         return self._send(404, {"error": "unknown path"})
 
-    def do_DELETE(self) -> None:  # noqa: N802
+    def do_DELETE(self) -> None:
         path = urllib.parse.urlsplit(self.path).path.rstrip("/")
         if path == "/api/v1/messages":
             if not self.is_admin_request():

@@ -15,29 +15,27 @@ from datetime import date, datetime, timedelta, timezone
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # Reward Kit imports every file standalone
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import psycopg  # noqa: E402
+import psycopg
 
-from kitlib.mail import Mail, links  # noqa: E402
-from kitlib.web import Client, FormNotFound, Response, csrf_from, find_form, submit_form, visible_text  # noqa: E402
-from kitlib.wf import InfraError, StepFailed  # noqa: E402
-from paylib import Payments  # noqa: E402
-from reference import engine as E  # noqa: E402
-from reference.model import Model, norm  # noqa: E402
+from kitlib.mail import Mail, links
+from kitlib.web import Client, FormNotFound, Response, csrf_from, find_form, submit_form, visible_text
+from kitlib.wf import InfraError, StepFailed
+from paylib import Payments
+from reference import engine as E
+from reference.model import Model, norm
 
 PASSWORD = "Harbor-View-Pass-77"
-ADMIN_EMAIL = "leilani.kahale@harborviewphysio.example"
-ADMIN2_EMAIL = "marcus.webb@harborviewphysio.example"
-DESK_EMAIL = "jun.park@harborviewphysio.example"
-DESK_EMAILS = {1: "jun.park@harborviewphysio.example", 2: "ikaika.long@harborviewphysio.example"}
-MANAGER_EMAILS = {1: "tess.harlow@harborviewphysio.example", 2: "kalea.nakoa@harborviewphysio.example"}
+ADMIN_EMAIL = "leilani.kahale@harborviewphysio.internal"
+ADMIN2_EMAIL = "marcus.webb@harborviewphysio.internal"
+DESK_EMAIL = "jun.park@harborviewphysio.internal"
+DESK_EMAILS = {1: "jun.park@harborviewphysio.internal", 2: "ikaika.long@harborviewphysio.internal"}
+MANAGER_EMAILS = {1: "tess.harlow@harborviewphysio.internal", 2: "kalea.nakoa@harborviewphysio.internal"}
 SEA, HNL = 1, 2
 CARD_OK, CARD_DECLINE = "4242424242424242", "4000000000000002"
 REDIRECTS = (301, 302, 303, 307, 308)
 ALL_DAY = "\n".join(f"{d} 00:00-24:00" for d in E.DAY_NAMES)
-# The spec bounds no delay for emails, confirmations after a verified webhook, offers, session expiry, or refunds
-# (only the first refund retry, R7.5). Effects are polled for up to these limits; polls return as soon as they hold.
 EFFECT_WAIT = 90.0
 REFUND_WAIT = 120.0
 
@@ -66,14 +64,13 @@ class Harness:
         self.n = 0
         self.created_appts: list[int] = []
         self.renamed_users: set[int] = set()
-        self.sessions: dict[int, str] = {}  # appointment id -> checkout session id
-        self.patient_email: dict[int, str] = {}  # appointment id -> patient address
-        self.names: dict[str, str] = {}  # normalized address -> display name of verifier-registered patients
-        self.reset_tokens: list[str] = []  # plain reset tokens seen in emails (R14.5 at-rest scan)
-        self.hold_lo: dict[int, float] = {}  # appointment id -> earliest moment its hold can expire
-        self.session_values: list[str] = []  # cookie values set at sign-in (R14.5 at-rest scan)
+        self.sessions: dict[int, str] = {}
+        self.patient_email: dict[int, str] = {}
+        self.names: dict[str, str] = {}
+        self.reset_tokens: list[str] = []
+        self.hold_lo: dict[int, float] = {}
+        self.session_values: list[str] = []
 
-    # -- plumbing -----------------------------------------------------------------------------------
     def _baseline(self) -> dict:
         path = os.environ.get("FK_BASELINE")
         if path and os.path.exists(path):
@@ -98,7 +95,6 @@ class Harness:
     def now() -> float:
         return time.time()
 
-    # -- accounts -----------------------------------------------------------------------------------
     def request_reset(self, email: str, client: Client | None = None) -> Response:
         return submit_form(client or self.client(), "/password-reset", "request-reset", {"email": email}, follow=True)
 
@@ -208,7 +204,7 @@ class Harness:
 
     def register(self, name: str | None = None, email: str | None = None) -> tuple[Client, str]:
         tag = self.uid()
-        email = email or f"p{tag}@verify.example"
+        email = email or f"p{tag}@verify.internal"
         name = name or f"Verifier Patient {tag}"
         c = self.client()
         r = submit_form(c, "/register", "register", {"email": email, "full_name": name, "password": PASSWORD}, follow=True)
@@ -221,15 +217,14 @@ class Harness:
     def token(self, c: Client, path: str = "/profile") -> list[tuple[str, str]]:
         return csrf_from(c.get(path, follow=True))
 
-    # -- reference data through the app ---------------------------------------------------------------
     def create_clinician(self, clinic: int, max_per_day: int = 20, name: str | None = None) -> int:
         self.ensure_staff()
         tag = self.uid()
-        email = f"c{tag}@verify.example"
+        email = f"c{tag}@verify.internal"
         name = name or f"Verifier Clinician {tag}"
         r = submit_form(self.admin, "/admin/clinicians/new", "create-clinician",
                         {"email": email, "full_name": name, "clinic_id": str(clinic), "max_per_day": str(max_per_day)}, follow=True)
-        node, unode = r.dom.attr_one("data-clinician-id"), r.dom.attr_one("data-user-id")  # the page carries both
+        node, unode = r.dom.attr_one("data-clinician-id"), r.dom.attr_one("data-user-id")
         if r.status >= 400 or node is None or unode is None:
             raise StepFailed(f"creating a clinician answered {r.status} without data-clinician-id/data-user-id")
         cid, uid = int(node.attrs["data-clinician-id"]), int(unode.attrs["data-user-id"])
@@ -297,7 +292,6 @@ class Harness:
     def room_type(self, wid: str) -> str:
         return f"rt-{wid.lower()}-{self.uid()}"
 
-    # -- dates --------------------------------------------------------------------------------------
     def today(self, clinic: int) -> date:
         return E.local_date(int(time.time()), self.model.w.clinics[clinic])
 
@@ -327,14 +321,13 @@ class Harness:
     def at(self, clinic: int, day: date, hhmm: str) -> int:
         return E.wall_to_epoch(day, E.hm(hhmm), self.model.w.clinics[clinic])
 
-    # -- availability -------------------------------------------------------------------------------
     def availability(self, cid: int, code: str, day: date) -> tuple[int, list[int] | None, dict]:
         r = self.client().get(f"/api/availability?clinician_id={cid}&type={urllib.parse.quote(code)}&date={day.isoformat()}")
         if r.status != 200:
             return r.status, None, {}
         try:
             data = r.json()
-            return 200, [E.parse_instant(s["start"]) for s in data["slots"]], data
+            return 200, [E.ref_parse_instant(s["start"]) for s in data["slots"]], data
         except Exception:
             return r.status, None, {}
 
@@ -359,11 +352,10 @@ class Harness:
     def _check_ends(self, cid: int, code: str, data: dict) -> str | None:
         dur = self.model.w.types[code].duration * 60
         for s in data.get("slots", []):
-            if E.parse_instant(s["end"]) - E.parse_instant(s["start"]) != dur:
+            if E.ref_parse_instant(s["end"]) - E.ref_parse_instant(s["start"]) != dur:
                 return f"clinician {cid} {code}: slot {s} does not end duration after its start"
         return None
 
-    # -- booking ---------------------------------------------------------------------------------------
     def book(self, c: Client, cid: int, code: str, start: int, extra: dict | None = None, drop_csrf: bool = False) -> tuple[Response, int | None, str | None]:
         """POST /book. Returns (response, appointment id, session id) when it redirected to a Checkout Session."""
         tz = self.model.tz_of(cid)
@@ -394,7 +386,7 @@ class Harness:
         dep = self.model.deposit_on(code, self.model.local_day(cid, start))
         a = self.model.add_booking(aid, cid, code, int(room) if room else None, start, "held", None, dep, expires=t_hi + self.hold_ttl)
         a.patient_email = norm(email)
-        acct = self.model.account_for(email)
+        acct = self.model.ref_account_for(email)
         a.patient_name = self.names.get(norm(email)) or (self.model.users[acct]["full_name"] if acct else "")
         self.created_appts.append(aid)
         if sid:
@@ -452,7 +444,7 @@ class Harness:
             part = []
             for c, email, cid, code, start in plan[i:i + chunk]:
                 if start not in self.model.slots(cid, code, self.model.local_day(cid, start), self.now()):
-                    continue  # an earlier booking of the plan took the room or the time
+                    continue
                 aid = self.hold(c, email, cid, code, start)
                 st, body = self.pay.pay(self.sessions[aid])
                 if st != 200 or not body.get("ok"):
@@ -482,7 +474,6 @@ class Harness:
         sid = self.sessions.get(aid)
         return self.pay.session(sid).get("payment_intent") if sid else None
 
-    # -- mail -------------------------------------------------------------------------------------------
     def mails(self, email: str, subject_part: str) -> list[dict]:
         return [m for m in self.mail.to(norm(email)) if subject_part.lower() in (m["subject"] or "").lower()]
 
@@ -507,8 +498,7 @@ class Harness:
     def restart_app(self) -> bool:
         if not self.restart_hook:
             return False
-        # The hook is the verifier's own root-owned script (tests/test.sh writes it); no user input reaches it.
-        return subprocess.run([self.restart_hook], check=False).returncode == 0
+        return subprocess.run([self.restart_hook], check=False, timeout=900).returncode == 0
 
 
 def actions(resp: Response) -> set[str]:

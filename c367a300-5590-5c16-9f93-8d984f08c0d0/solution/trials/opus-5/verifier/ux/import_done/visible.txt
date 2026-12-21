@@ -1,0 +1,97 @@
+Lotbook
+Priya R. Raman · Owner
+Households
+Profile
+Sign out
+<img src=x onerror="window.__fk_xss&&__fk_xss('acct-img')">
+
+Raman-Okafor household · Northwind Securities · NW-W24-0872-1 · Taxable
+
+upload-good.csv imported. 2 rows recorded, 0 duplicate rows skipped.
+This account
+
+Lot method today: FIFO
+
+Open lots · Record a transaction by hand
+
+Import a broker statement
+
+Northwind Securities statements are comma separated. A file is imported whole or not at all; rows already on file are skipped as duplicates.
+
+Statement file
+Import
+Change the lot method
+
+The method decides which lots a sale takes from, from the effective date on. Changes are kept for ever and are never removed.
+
+Lot method
+FIFO
+HIFO
+Effective from
+Record the change
+Earlier imports
+File	Rows	Duplicates	When
+upload-good.csv	2	0	2026-12-15 18:30
+<script>window.__fk_xss&&__fk_xss('file-script')<script>.csv	1	0	2026-12-15 18:30
+w24-65-1.csv	2	0	2026-12-15 18:30
+Transactions
+
+6 transactions, newest first.
+
+Date	Kind	Security	Quantity	Amount	Reference	Note
+2026-05-09	Dividend	W24087202		7.77 CAD	V0872-W24-02479	Plain Maple Co
+2026-05-04	Buy	W24087202	3	300.00 CAD	V0872-W24-02478	Plain Maple Co
+2026-04-01	Sell	W24087202	1	120.00 CAD	V0872-W24-02477	Plain Maple Co
+2026-03-04	Buy	W24087201	2	199.00 USD		<img src=x onerror="window.__fk_xss&&__fk_xss('memo-img')">
+2026-03-03	Buy	W24087202	5	500.00 CAD	V0872-W24-02476	'><img src=x onerror=window.__fk_xss&&__fk_xss('desc2-sq')>
+2026-03-02	Buy	W24087201	10	1000.00 USD	V0872-W24-02475	"><svg onload="window.__fk_xss&&__fk_xss('desc-svg')">
+Lotbook — tax-lot tracker
+--- text around [data-import-status] ---
+Lotbook
+Priya R. Raman · Owner
+Households
+Profile
+Sign out
+<img src=x onerror="window.__fk_xss&&__fk_xss('acct-img')">
+
+Raman-Okafor household · Northwind Securities · NW-W24-0872-1 · Taxable
+
+upload-good.csv imported. 2 rows recorded, 0 duplicate rows skipped.
+This account
+
+Lot method today: FIFO
+
+Open lots · Record a transaction by hand
+
+Import a broker statement
+
+Northwind Securities statements are comma separated. A file is imported whole or not at all; rows already on file are skipped as duplicates.
+
+Statement file
+Import
+Change the lot method
+
+The method decides which lots a sale takes from, from the effective date on. Changes are kept for ever and are never removed.
+
+Lot method
+FIFO
+HIFO
+Effective from
+Record the change
+Earlier imports
+File	Rows	Duplicates	When
+upload-good.csv	2	0	2026-12-15 18:30
+<script>window.__fk_xss&&__fk_xss('file-script')<script>.csv	1	0	2026-12-15 18:30
+w24-65-1.csv	2	0	2026-12-15 18:30
+Transactions
+
+6 transactions, newest first.
+
+Date	Kind	Security	Quantity	Amount	Reference	Note
+2026-05-09	Dividend	W24087202		7.77 CAD	V0872-W24-02479	Plain Maple Co
+2026-05-04	Buy	W24087202	3	300.00 CAD	V0872-W24-02478	Plain Maple Co
+2026-04-01	Sell	W24087202	1	120.00 CAD	V0872-W24-02477	Plain Maple Co
+2026-03-04	Buy	W24087201	2	199.00 USD		<img src=x onerror="window.__fk_xss&&__fk_xss('memo-img')">
+2026-03-03	Buy	W24087202	5	500.00 CAD	V0872-W24-02476	'><img src=x onerror=window.__fk_xss&&__fk_xss('desc2-sq')>
+2026-03-02	Buy	W24087201	10	1000.00 USD	V0872-W24-02475	"><svg onload="window.__fk_xss&&__fk_xss('desc-svg')">
+Lotbook — tax-lot tracker

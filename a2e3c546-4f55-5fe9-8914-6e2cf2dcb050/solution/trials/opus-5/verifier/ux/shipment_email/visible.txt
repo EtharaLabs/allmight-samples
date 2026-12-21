@@ -1,0 +1,7 @@
+Subject: Shipped: order PP-000478
+
+Order PP-000478 has shipped.
+
+Tracking number: PP8880963805
+Invoice number: INV-000001
+Invoice total: $406.46

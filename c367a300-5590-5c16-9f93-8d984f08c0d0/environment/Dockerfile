@@ -25,8 +25,6 @@ ARG SOURCE_DATE_EPOCH
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG DEBIAN_FRONTEND=noninteractive
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1
-# Debian packages come from the archive snapshot of 2026-10-25. build-essential and libpq-dev let the
-# agent compile native packages into the workspace during its own phase.
 RUN printf '%s\n' \
       'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20261025T202701Z bookworm main' \
       'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20261025T202701Z bookworm-updates main' \

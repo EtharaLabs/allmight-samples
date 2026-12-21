@@ -83,7 +83,7 @@ REACHED" evidence).
 
 - The real PostgreSQL stop/start of W27 (`pg_ctl` in the verifier container), the Unix-socket payments admin
   surface, and the Docker images: these need the EC2 run (oracle = 1.0, nop = 0.0).
-- The judge (fable-5.1) was not run locally; the evidence directories under `FK_UX_DIR` are produced by W05
+- The judge (gpt-5.6-sol) was not run locally; the evidence directories under `FK_UX_DIR` are produced by W05
   and W24 and were inspected by hand.
 
 ## Final local run

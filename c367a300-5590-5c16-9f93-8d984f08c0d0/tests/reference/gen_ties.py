@@ -29,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from reference import engine as E  # noqa: E402
+from reference import engine as E
 
 PLAN = {"fx": 40, "share": 40, "split": 24, "transfer": 20, "wash": 40, "dividend": 24}
 
@@ -49,7 +49,7 @@ def load_rates(sql_path: str) -> E.Rates:
 
 
 def _dec_rhu(x: Decimal) -> int:
-    q = int(x)  # x >= 0
+    q = int(x)
     return q + (1 if x - q >= Decimal("0.5") else 0)
 
 
@@ -73,7 +73,7 @@ def variant(name: str, rates: E.Rates):
             raise ValueError("no rate")
         if name == "float":
             return math.floor(cents * float(r) + 0.5)
-        dr = Decimal(r.numerator) / Decimal(r.denominator)  # units_per_usd rows were inverted once (28 digits)
+        dr = Decimal(r.numerator) / Decimal(r.denominator)
         return _dec_rhu(Decimal(cents) * dr)
 
     E.share, E.Rates.usd = share, usd
@@ -90,7 +90,7 @@ def run(rows: list[dict], cur: str, rates: E.Rates, methods: list[str]):
         t = E.Txn(i, i, r["a"], 1, r["kind"], date.fromisoformat(r["day"]), F(r["qty"]) if r.get("qty") else None,
                   r.get("amount"), tuple(r["ratio"]) if r.get("ratio") else None, r.get("to"))
         txns.append(t)
-    res = E.compute(txns, {1: cur}, rates, E.method_lookup({i: m for i, m in enumerate(methods)}, []))
+    res = E.compute(txns, {1: cur}, rates, E.ref_method_lookup({i: m for i, m in enumerate(methods)}, []))
     if res.errors:
         return None
     return (sorted((p.day, p.index, p.proceeds, p.basis, p.disallowed, p.holding) for p in res.portions),
@@ -142,7 +142,7 @@ def scenario(cat: str, rnd: random.Random, rates: E.Rates) -> tuple[list[dict], 
     lo, hi = (date(2024, 1, 8), date(2024, 6, 14)) if cur == "CAD" and rnd.random() < 0.6 else (date(2025, 1, 6), date(2025, 6, 30))
     d0 = day(rnd, lo, hi)
     rows = []
-    amt = lambda d, lo_=20000, hi_=900000: (tie_cents(rates, cur, d, rnd, lo_, hi_) if cur != "USD" and rnd.random() < 0.7  # noqa: E731
+    amt = lambda d, lo_=20000, hi_=900000: (tie_cents(rates, cur, d, rnd, lo_, hi_) if cur != "USD" and rnd.random() < 0.7
                                             else rnd.randrange(lo_, hi_))
     if cat in ("fx", "dividend"):
         a = rnd.choice([0, 2])
@@ -204,7 +204,7 @@ def scenario(cat: str, rnd: random.Random, rates: E.Rates) -> tuple[list[dict], 
             return None
         rd = D + timedelta(days=gap)
         rows.append({"a": b, "kind": "buy", "day": iso(rd), "qty": str(rq), "amount": amt(rd, 1001, 200000)})
-        rows.sort(key=lambda r: (r["day"], E.KIND_RANK[r["kind"]]))
+        rows.sort(key=lambda r: (r["day"], E.REF_KIND_RANK[r["kind"]]))
         if rnd.random() < 0.6:
             q2 = rq * rnd.choice([F(1, 2), F(1, 3), F(1)])
             if (q2 * 10 ** 8).denominator != 1:

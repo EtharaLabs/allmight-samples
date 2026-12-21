@@ -16,21 +16,21 @@ import sys
 from pathlib import Path
 
 
-def half_up(num: int, den: int) -> int:
+def ref_half_up(num: int, den: int) -> int:
     q, r = divmod(num, den)
     return q + (1 if 2 * r >= den else 0)
 
 
 def classes(fee: int, bp: int) -> dict:
     exact_num = fee * bp
-    dep = half_up(exact_num, 10000)
+    dep = ref_half_up(exact_num, 10000)
     flt = fee * (bp / 10000)
     return {
         "tie": exact_num % 10000 == 5000,
         "banker_wrong": round(exact_num / 10000) != dep,
         "float_rate_first_wrong": int(flt + 0.5) != dep,
-        "half_banker_wrong": round(dep / 2) != half_up(dep, 2),
-        "half_from_fee_wrong": half_up(exact_num, 20000) != half_up(dep, 2),
+        "half_banker_wrong": round(dep / 2) != ref_half_up(dep, 2),
+        "half_from_fee_wrong": ref_half_up(exact_num, 20000) != ref_half_up(dep, 2),
         "deposit": dep,
     }
 
@@ -41,7 +41,7 @@ def main(out_path: str) -> None:
         for bp in range(525, 4000, 25):
             c = classes(fee, bp)
             if c["tie"] and c["banker_wrong"] and c["float_rate_first_wrong"] and c["half_banker_wrong"] and c["half_from_fee_wrong"]:
-                picks.append({"fee": fee, "bp": bp, "deposit": c["deposit"], "half": half_up(c["deposit"], 2)})
+                picks.append({"fee": fee, "bp": bp, "deposit": c["deposit"], "half": ref_half_up(c["deposit"], 2)})
     step = max(1, len(picks) // 160)
     chosen = picks[::step][:160]
     Path(out_path).write_text(json.dumps({"pairs": chosen, "found": len(picks)}, indent=0))

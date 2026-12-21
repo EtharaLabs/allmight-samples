@@ -19,30 +19,30 @@ from fractions import Fraction
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # Reward Kit imports every file standalone
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import psycopg  # noqa: E402
+import psycopg
 
-from kitlib.mail import Mail, links  # noqa: E402
-from kitlib.web import Client, FormNotFound, Response, csrf_from, find_form, form_fields, submit_form  # noqa: E402
-from kitlib.wf import InfraError, StepFailed  # noqa: E402
-from reference import engine as E  # noqa: E402
-from reference import model as M  # noqa: E402
-from reference import statements as ST  # noqa: E402
-from reference.engine import Txn  # noqa: E402
+from kitlib.mail import Mail, links
+from kitlib.web import Client, FormNotFound, Response, csrf_from, find_form, form_fields, submit_form
+from kitlib.wf import InfraError, StepFailed
+from reference import engine as E
+from reference import model as M
+from reference import statements as ST
+from reference.engine import Txn
 
 PASSWORD = "Correct-Horse-9"
 PEOPLE = {
-    "priya": "priya.raman@lotbook.example", "daniel": "daniel.okafor@lotbook.example",
-    "astrid": "astrid.lindqvist@lotbook.example", "johan": "johan.lindqvist@lotbook.example",
-    "ebba": "ebba.lindqvist@lotbook.example", "elena": "elena.castellano@lotbook.example",
-    "marco": "marco.castellano@lotbook.example", "morgan": "morgan.ellis@ellis-advisory.example",
-    "asha": "asha.okafor@lotbook.example", "hannah": "hannah@brooks-tax.example", "lucia": "lucia.castellano@lotbook.example",
-    "lee": "old.preparer@brooks-tax.example",
+    "priya": "priya.raman@lotbook.internal", "daniel": "daniel.okafor@lotbook.internal",
+    "astrid": "astrid.lindqvist@lotbook.internal", "johan": "johan.lindqvist@lotbook.internal",
+    "ebba": "ebba.lindqvist@lotbook.internal", "elena": "elena.castellano@lotbook.internal",
+    "marco": "marco.castellano@lotbook.internal", "morgan": "morgan.ellis@ellis-advisory.internal",
+    "asha": "asha.okafor@lotbook.internal", "hannah": "hannah@brooks-tax.internal", "lucia": "lucia.castellano@lotbook.internal",
+    "lee": "old.preparer@brooks-tax.internal",
 }
 H1, H2, H3 = 1, 2, 3
 REDIRECTS = (301, 302, 303, 307, 308)
-HTTP_TIMEOUT_S = 150.0  # well above the 60 s every page, export and import may take (R9.6)
+HTTP_TIMEOUT_S = 150.0
 
 
 def d(s: str) -> date:
@@ -64,15 +64,14 @@ class Harness:
         self.baseline = self._baseline()
         self._load()
         self.sessions: dict[str, Client] = {}
-        self.reset_tokens: list[str] = []    # plain tokens seen in emails (R11.6 at-rest scan)
-        self.session_values: list[str] = []  # cookie values set at sign-in (R11.6 at-rest scan)
-        self.session_pairs: list[tuple[str, str]] = []  # (cookie name, value) set at sign-in
-        self.session_names: set[str] | None = None  # the cookie(s) whose removal signs a client out
+        self.reset_tokens: list[str] = []
+        self.session_values: list[str] = []
+        self.session_pairs: list[tuple[str, str]] = []
+        self.session_names: set[str] | None = None
         self.passwords: list[str] = [PASSWORD]
         self.ref_n = 0
-        self.app_ids: dict[tuple[int, str], int] = {}  # (account, ref) -> the application's transaction id
+        self.app_ids: dict[tuple[int, str], int] = {}
 
-    # -- baseline and model --------------------------------------------------------------------------------
     def _baseline(self) -> dict:
         path = os.environ.get("FK_BASELINE")
         if path and os.path.exists(path):
@@ -103,7 +102,7 @@ class Harness:
         for r in b["legacy_transactions"]:
             self.hh[self.acct_hh[r["account_id"]]].txns.append(M.legacy_txn(r))
         for r in b.get("corporate_actions", []):
-            self.hh[r["household_id"]].actions.append(M.action_txn(r))
+            self.hh[r["household_id"]].actions.append(M.ref_action_txn(r))
         self.action_seq = max([r["id"] for r in b.get("corporate_actions", [])], default=0)
         self.seq = max([r["id"] for r in b["legacy_transactions"]], default=0) + 1
         for r in b["legacy_year_locks"]:
@@ -132,7 +131,6 @@ class Harness:
             cols = [x.name for x in cur.description] if cur.description else []
             return [dict(zip(cols, r)) for r in cur.fetchall()] if cols else []
 
-    # -- accounts and sessions ------------------------------------------------------------------------------
     def client(self) -> Client:
         return Client(self.base, timeout=HTTP_TIMEOUT_S)
 
@@ -214,10 +212,8 @@ class Harness:
             self.sessions[name] = self.account(PEOPLE[name])
         return self.sessions[name]
 
-    # -- setup through the interface -------------------------------------------------------------------------
     def create_account(self, c: Client, hid: int, name: str, broker: str, number: str, method: str = "FIFO",
                        kind: str = "taxable") -> int:
-        # account_type is always sent; empty means taxable (R3.1), so an app that requires the field is not failed
         fields = {"name": name, "broker": broker, "account_number": number, "lot_method": method,
                   "account_type": "" if kind == "taxable" else kind}
         r = submit_form(c, f"/households/{hid}", "create-account", fields, follow=False)
@@ -245,17 +241,17 @@ class Harness:
         self.hh[hid].securities[sid] = M.Sec(sid, hid, symbol.strip().upper(), isin.strip().upper(), name, currency)
         return sid
 
-    def record_action(self, c: Client, hid: int, kind: str, sid: int, day: date, terms: dict, expect_ok: bool = True) -> Response:
+    def ref_record_action(self, c: Client, hid: int, kind: str, sid: int, day: date, terms: dict, expect_ok: bool = True) -> Response:
         """Record a corporate action through the form (R13.11) and, when it is accepted, in the model."""
         fields = {"kind": kind, "security_id": str(sid), "action_date": day.isoformat()}
         for k, v in terms.items():
-            fields[k] = "" if v is None else (E.qty_str(v) if isinstance(v, Fraction) else str(v))
+            fields[k] = "" if v is None else (E.ref_qty_str(v) if isinstance(v, Fraction) else str(v))
         r = submit_form(c, f"/households/{hid}/corporate-actions", "record-corporate-action", fields, follow=False)
         if r.status in REDIRECTS and expect_ok:
-            self.action_seq = max(self.action_seq, 10 ** 9) + 1  # after every legacy action (ids only order actions of a date)
+            self.action_seq = max(self.action_seq, 10 ** 9) + 1
             row = {"id": self.action_seq, "household_id": hid, "security_id": sid, "kind": kind, "action_date": day.isoformat(),
-                   **{k: (None if v is None else (E.qty_str(v) if isinstance(v, Fraction) else v)) for k, v in terms.items()}}
-            self.hh[hid].actions.append(M.action_txn(row))
+                   **{k: (None if v is None else (E.ref_qty_str(v) if isinstance(v, Fraction) else v)) for k, v in terms.items()}}
+            self.hh[hid].actions.append(M.ref_action_txn(row))
             self.hh[hid].touch()
         elif expect_ok:
             raise StepFailed(f"recording a {kind} answered {r.status}: {_page_text(r)[:300]}")
@@ -270,7 +266,6 @@ class Harness:
             self.hh[hid].touch()
         return r
 
-    # -- uploads ----------------------------------------------------------------------------------------------
     def upload(self, c: Client, aid: int, filename: str, data: bytes, drop_csrf: bool = False, page: Response | None = None,
                extra_fields: dict | None = None) -> Response:
         page = page or c.get(f"/accounts/{aid}", follow=True)
@@ -299,10 +294,9 @@ class Harness:
             return None, None, None, []
         st = node.attrs.get("data-import-status")
         rejected = r.dom.attr_one("data-import-status", "rejected")
-        # the problems are the data-error-line elements inside the rejected element (R4.6), compared as a set
         lines = sorted({int(n.attrs["data-error-line"]) for n in (rejected.attr_all("data-error-line") if rejected else [])
                         if re.fullmatch(r"\d+", n.attrs.get("data-error-line", ""))})
-        num = lambda k: int(node.attrs[k]) if re.fullmatch(r"\d+", node.attrs.get(k, "")) else None  # noqa: E731
+        num = lambda k: int(node.attrs[k]) if re.fullmatch(r"\d+", node.attrs.get(k, "")) else None
         return st, num("data-imported-count"), num("data-duplicate-count"), lines
 
     def ref(self, tag: str) -> str:
@@ -374,7 +368,6 @@ class Harness:
             tot_dup += n_dup
         return tot_new, tot_dup
 
-    # -- manual entries ---------------------------------------------------------------------------------------
     def manual(self, c: Client, aid: int, fields: dict, query: str = "", expect_ok: bool = True) -> Response:
         page = c.get(f"/accounts/{aid}/transactions/new{query}", follow=True)
         r = submit_form(c, "", "record-transaction", {k: str(v) for k, v in fields.items()}, page=page, follow=False)
@@ -449,7 +442,7 @@ class Harness:
     def transfer(self, c: Client, hid: int, frm: int, to: int, sid: int, day: date, expect_ok: bool = True) -> Response:
         r = submit_form(c, f"/households/{hid}/transfers", "record-transfer", {"from_account_id": str(frm), "to_account_id": str(to),
                         "security_id": str(sid), "trade_date": day.isoformat()}, follow=False)
-        if r.status in REDIRECTS and expect_ok:
+        if r.status < 400 and expect_ok:
             h = self.hh[hid]
             t = Txn(0, 0, frm, sid, "transfer", day, to_account=to)
             t.tid = t.seq = self.next_seq()
@@ -459,7 +452,6 @@ class Harness:
             raise StepFailed(f"recording a transfer answered {r.status}: {_page_text(r)[:300]}")
         return r
 
-    # -- reports ------------------------------------------------------------------------------------------------
     def csv_get(self, c: Client, path: str) -> tuple[Response, list[str] | None, list[list[str]]]:
         r = c.get(path, follow=False)
         if r.status != 200:
@@ -494,17 +486,17 @@ class Harness:
 
     def want_lots(self, hid: int, aid: int, sids: set | None = None) -> list[tuple]:
         h = self.hh[hid]
-        return [(h.securities[l.security].symbol, E.qty_str(l.qty), l.acquired.isoformat(), l.holding.isoformat(), str(l.basis),
+        return [(h.securities[l.security].symbol, E.ref_qty_str(l.qty), l.acquired.isoformat(), l.holding.isoformat(), str(l.basis),
                  self.wash_marker(l, h.ira)) for l in h.open_lots(self.rates, aid=aid, sids=sids)]
 
     def compare_realized(self, c: Client, hid: int, year: int, sids: set, check_order: bool = False) -> list[str]:
         h = self.hh[hid]
         syms = {h.securities[s].symbol for s in sids}
-        want = M.render(h.realized_rows(year, self.rates, sids=sids), M.REALIZED_TEXT)
+        want = M.ref_render(h.realized_rows(year, self.rates, sids=sids), M.REALIZED_TEXT)
         r, header, rows = self.year_csv(c, hid, year, "realized")
         if r.status != 200:
             return [f"realized.csv for {year} answered {r.status}"]
-        if header != M.REALIZED_HEADER:
+        if header != M.REF_REALIZED_HEADER:
             return [f"realized.csv header {header}"]
         got = [row for row in rows if len(row) > 2 and row[2].lstrip("'") in syms]
         return diff_rows(want, got, f"realized {year}", check_order)
@@ -512,11 +504,11 @@ class Harness:
     def compare_summary(self, c: Client, hid: int, year: int, sids: set) -> list[str]:
         h = self.hh[hid]
         syms = {h.securities[s].symbol for s in sids}
-        want = M.render(h.summary_rows(year, self.rates, sids=sids), M.SUMMARY_TEXT)
+        want = M.ref_render(h.ref_summary_rows(year, self.rates, sids=sids), M.SUMMARY_TEXT)
         r, header, rows = self.year_csv(c, hid, year, "summary")
         if r.status != 200:
             return [f"summary.csv for {year} answered {r.status}"]
-        if header != M.SUMMARY_HEADER:
+        if header != M.REF_SUMMARY_HEADER:
             return [f"summary.csv header {header}"]
         got = [row for row in rows if row and row[0].lstrip("'") in syms]
         return diff_rows(want, got, f"summary {year}", True)
@@ -553,8 +545,7 @@ class Harness:
     def restart_app(self) -> bool:
         if not self.restart_hook:
             return False
-        # The hook is the verifier's own root-owned script (tests/test.sh writes it); no user input reaches it.
-        return subprocess.run([self.restart_hook], check=False).returncode == 0
+        return subprocess.run([self.restart_hook], check=False, timeout=900).returncode == 0
 
 
 EITHER = "true|false"

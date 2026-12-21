@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-SECTIONS = ["PA", "PB", "PC", "PD", "PE", "PF"]
+REF_SECTIONS = ["PA", "PB", "PC", "PD", "PE", "PF"]
 
 
 def floatall_lines(lines_in, fee, codes):
@@ -58,11 +58,11 @@ def main(out_path: str) -> None:
     def breaks(lines_in, fee, used):
         exact = [l.total for l in M.quote(lines_in, fee, used).lines]
         bad = []
-        if M.approx_quote(lines_in, fee, used, "decimal28") != exact:
+        if M.ref_approx_quote(lines_in, fee, used, "decimal28") != exact:
             bad.append("decimal")
-        if M.approx_quote(lines_in, fee, used, "float") != exact:
+        if M.ref_approx_quote(lines_in, fee, used, "float") != exact:
             bad.append("float")
-        if M.bankers_quote(lines_in, fee, used) != exact:
+        if M.ref_bankers_quote(lines_in, fee, used) != exact:
             bad.append("bankers")
         if floatall_lines(lines_in, fee, used) != exact:
             bad.append("floatall")
@@ -70,10 +70,10 @@ def main(out_path: str) -> None:
 
     for ei in range(4):
         prices = {}
-        for code in SECTIONS:
+        for code in REF_SECTIONS:
             p = rnd.randrange(1500, 9600, 5)
             if rnd.random() < 0.35:
-                p = p - p % 40 + 20          # 7.5 % of the price ends in exactly half a cent
+                p = p - p % 40 + 20
             prices[code] = p
         fee = rnd.choice([0, 125, 150, 175, 200, 250, 300])
         codes = [{"code": f"E{ei}PCT{j}", "kind": "percent", "value": rnd.choice([5, 7, 10, 12, 15, 17, 20, 25, 30, 33, 35])}
@@ -83,7 +83,7 @@ def main(out_path: str) -> None:
         while any(got[k] < want[k] for k in want) and tries < 20000:
             tries += 1
             n = rnd.randint(2, 6)
-            secs = sorted(rnd.sample(SECTIONS, rnd.randint(2, min(4, n))))
+            secs = sorted(rnd.sample(REF_SECTIONS, rnd.randint(2, min(4, n))))
             counts = {x: 1 for x in secs}
             for _ in range(n - len(secs)):
                 counts[rnd.choice(secs)] += 1

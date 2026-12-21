@@ -25,7 +25,6 @@ ACQUIRE = ("buy", "reinvest")
 WINDOW_DAYS = 30
 
 
-# ---- rounding and the share rule (R5.2, R5.4) -------------------------------------------------------
 def rhu(x: Fraction) -> int:
     """Round a non-negative exact value to an integer, half up."""
     x = Fraction(x)
@@ -69,7 +68,6 @@ def qty_str(q: Fraction) -> str:
     return sign + whole + ("." + frac if frac else "")
 
 
-# ---- exchange rates (R5.1) ----------------------------------------------------------------------------
 class Rates:
     def __init__(self, rows):
         """rows: iterable of (currency, rate_date, value: Fraction|str, quote)."""
@@ -98,23 +96,22 @@ class Rates:
         return rhu(Fraction(cents) * r)
 
 
-# ---- records -----------------------------------------------------------------------------------------
 @dataclass
 class Txn:
-    tid: int                 # transaction id (legacy id, or the id the application gave it); for a corporate action, its id
-    seq: int                 # record order (R6.1)
-    account: int | None      # None for a corporate action (it applies to every account, R13)
-    security: int            # for a corporate action: the parent, the target, or the distributing security
-    kind: str                # buy, reinvest, sell, dividend, split, transfer, spinoff, merger, return_of_capital
+    tid: int
+    seq: int
+    account: int | None
+    security: int
+    kind: str
     day: date
-    quantity: Fraction | None = None   # shares, positive (buy, reinvest, sell)
-    amount: int | None = None          # currency cents, non-negative (buy, reinvest, sell, dividend)
-    ratio: tuple[int, int] | None = None   # (new, old) for split
-    to_account: int | None = None          # transfer destination
-    selection: list | None = None          # specific lots: [(acquisition tid, Fraction qty)]
+    quantity: Fraction | None = None
+    amount: int | None = None
+    ratio: tuple[int, int] | None = None
+    to_account: int | None = None
+    selection: list | None = None
     ref: str | None = None
     note: str = ""
-    params: dict | None = None             # corporate action terms (Fractions; security ids)
+    params: dict | None = None
 
     def sort_key(self):
         return (self.day, KIND_RANK[self.kind], self.seq)
@@ -122,29 +119,29 @@ class Txn:
 
 @dataclass
 class Lot:
-    acq: int                 # tid of the acquiring buy/reinvestment ("lot id"); lots from a spin-off or merger keep it
+    acq: int
     acq_seq: int
     acquired: date
-    holding: date            # holding-period start
+    holding: date
     qty: Fraction
-    basis: int               # USD cents
+    basis: int
     account: int
     security: int
-    used: bool = False       # has served as replacement shares (R7.2)
+    used: bool = False
     path: tuple = ()
     wash_adjusted: bool = False
-    wash_cents: int = 0      # disallowed loss added to this lot's basis when it became replacement shares (R7.3)
+    wash_cents: int = 0
 
     def key(self):
         return (self.acquired, self.acq_seq, self.path)
 
-    def per_share(self) -> Fraction:
+    def cost_per_share(self) -> Fraction:
         return Fraction(self.basis) / self.qty
 
 
 @dataclass
 class Portion:
-    sale: Txn                # the sale, or the corporate action that produced the row
+    sale: Txn
     index: int
     acq: int
     account: int
@@ -154,8 +151,8 @@ class Portion:
     proceeds: int
     basis: int
     disallowed: int = 0
-    kind: str = "sale"       # sale, cash_in_lieu, merger, return_of_capital
-    ira: bool = False        # in a retirement account: never reported (R13.9)
+    kind: str = "sale"
+    ira: bool = False
 
     @property
     def raw_gain(self) -> int:
@@ -179,12 +176,12 @@ class Portion:
 
 
 @dataclass
-class Result:
+class LedgerResult:
     portions: list = field(default_factory=list)
-    dividends: list = field(default_factory=list)   # (Txn, usd cents)
-    lots: list = field(default_factory=list)        # open Lots after everything
-    errors: list = field(default_factory=list)      # (Txn, reason)
-    ira: frozenset = frozenset()                    # retirement account ids
+    dividends: list = field(default_factory=list)
+    lots: list = field(default_factory=list)
+    errors: list = field(default_factory=list)
+    ira: frozenset = frozenset()
 
 
 @dataclass
@@ -193,7 +190,7 @@ class Fig:
     long: int = 0
     disallowed: int = 0
     dividends: int = 0
-    active: bool = False     # had a sale portion or a dividend in the year
+    active: bool = False
 
     def get(self, cat: str) -> int:
         return {"short": self.short, "long": self.long, "dividends": self.dividends}[cat]
@@ -202,13 +199,12 @@ class Fig:
 CATS = ("short", "long", "dividends")
 
 
-# ---- the engine (R6-R8, R13) --------------------------------------------------------------------------------
-def linked(t: Txn) -> int | None:
+def linked_security(t: Txn) -> int | None:
     p = t.params or {}
     return p.get("new_security") if t.kind == "spinoff" else p.get("acquirer") if t.kind == "merger" else None
 
 
-def groups(txns: list[Txn]) -> dict[int, int]:
+def groups(ledger_txns: list[Txn]) -> dict[int, int]:
     """security -> group representative (securities linked by spin-offs and mergers share a group)."""
     parent: dict[int, int] = {}
 
@@ -218,9 +214,9 @@ def groups(txns: list[Txn]) -> dict[int, int]:
             parent[x] = parent[parent[x]]
             x = parent[x]
         return x
-    for t in txns:
+    for t in ledger_txns:
         find(t.security)
-        other = linked(t)
+        other = linked_security(t)
         if other is not None:
             a, b = find(t.security), find(other)
             if a != b:
@@ -228,15 +224,15 @@ def groups(txns: list[Txn]) -> dict[int, int]:
     return {s: find(s) for s in list(parent)}
 
 
-def compute(txns: list[Txn], currency_of: dict[int, str], rates: Rates, method_for, wash: bool = True,
-            ira=frozenset()) -> Result:
-    res = Result(ira=frozenset(ira))
-    rep = groups(txns)
+def compute_ledger(ledger_txns: list[Txn], currency_of: dict[int, str], rates: Rates, lot_method_for, wash: bool = True,
+            ira=frozenset()) -> LedgerResult:
+    res = LedgerResult(ira=frozenset(ira))
+    rep = groups(ledger_txns)
     by_group: dict[int, list[Txn]] = {}
-    for t in txns:
+    for t in ledger_txns:
         by_group.setdefault(rep[t.security], []).append(t)
     for g, ts in sorted(by_group.items()):
-        _group(sorted(ts, key=Txn.sort_key), currency_of, rates, method_for, wash, res)
+        _group(sorted(ts, key=Txn.sort_key), currency_of, rates, lot_method_for, wash, res)
     return res
 
 
@@ -258,9 +254,9 @@ def floor_of(q: Fraction) -> int:
     return q.numerator // q.denominator
 
 
-def _group(order: list[Txn], currency_of: dict[int, str], rates: Rates, method_for, wash: bool, res: Result) -> None:
-    lots: dict[tuple[int, int], list[Lot]] = {}     # (account, security) -> open lots in FIFO order
-    where: dict[tuple[int, int], int] = {}          # (lot id, security) -> the account holding them (R6.5)
+def _group(order: list[Txn], currency_of: dict[int, str], rates: Rates, lot_method_for, wash: bool, res: LedgerResult) -> None:
+    lots: dict[tuple[int, int], list[Lot]] = {}
+    where: dict[tuple[int, int], int] = {}
     claims: dict[int, list[tuple[Fraction, int, int]]] = {}
     acqs: dict[int, list[Txn]] = {}
     for t in order:
@@ -271,7 +267,7 @@ def _group(order: list[Txn], currency_of: dict[int, str], rates: Rates, method_f
 
     def make_replacement(lot: Lot, d: int, shift: int) -> None:
         lot.used = True
-        if lot.account in ira:  # R13.10: the loss is disallowed for good; nothing is added, the holding period stays
+        if lot.account in ira:
             return
         lot.basis += d
         lot.holding = lot.acquired - timedelta(days=shift)
@@ -326,7 +322,7 @@ def _group(order: list[Txn], currency_of: dict[int, str], rates: Rates, method_f
         elif t.kind == "dividend":
             res.dividends.append((t, rates.usd(t.amount, cur, t.day)))
         elif t.kind == "sell":
-            picks = _relief(t, acct, method_for)
+            picks = _relief(t, acct, lot_method_for)
             if isinstance(picks, str):
                 res.errors.append((t, picks))
                 continue
@@ -354,7 +350,7 @@ def _group(order: list[Txn], currency_of: dict[int, str], rates: Rates, method_f
         res.lots.extend(acct)
 
 
-def _action(t: Txn, lots, where, currency_of, rates: Rates, res: Result, accounts_holding, carry, ira) -> None:
+def _action(t: Txn, lots, where, currency_of, rates: Rates, res: LedgerResult, accounts_holding, carry, ira) -> None:
     """Spin-off, merger or return of capital (R13): every account holding the security, in account id order, and in
     each account its lots in FIFO order. Rows these actions produce are never matched by the wash-sale rule."""
     p = t.params
@@ -376,7 +372,7 @@ def _action(t: Txn, lots, where, currency_of, rates: Rates, res: Result, account
         a = r * fn / (r * fn + fp)
         for acct in accounts_holding(sec):
             for lot in lots[(acct, sec)]:
-                alloc = rhu(lot.basis * a)                  # R13.2
+                alloc = rhu(lot.basis * a)
                 lot.basis -= alloc
                 n = lot.qty * r
                 whole = floor_of(n)
@@ -393,19 +389,19 @@ def _action(t: Txn, lots, where, currency_of, rates: Rates, res: Result, account
         for acct in accounts_holding(sec):
             for lot in lots[(acct, sec)]:
                 cash = usd_of(lot.qty, k) if k else 0
-                if not s:                                   # cash only: a sale (R13.6)
+                if not s:
                     row("merger", lot, acct, sec, lot.qty, cash, lot.basis)
                     continue
                 value = usd_of(lot.qty, s * fa)
                 realized = cash + value - lot.basis
-                recognized = min(realized, cash) if realized > 0 else 0   # R13.5
+                recognized = min(realized, cash) if realized > 0 else 0
                 if cash:
                     row("merger", lot, acct, sec, lot.qty, cash, cash - recognized)
                 nl = carry(lot, acq, lot.qty * s, lot.basis - cash + recognized)
                 _insert(lots.setdefault((acct, acq), []), nl)
                 where[(lot.acq, acq)] = acct
             lots[(acct, sec)] = []
-    else:                                                   # return of capital (R13.7)
+    else:
         d = p["amount_per_share"]
         for acct in accounts_holding(sec):
             for lot in lots[(acct, sec)]:
@@ -416,7 +412,7 @@ def _action(t: Txn, lots, where, currency_of, rates: Rates, res: Result, account
                     row("return_of_capital", lot, acct, sec, lot.qty, u - lot.basis, 0)
                     lot.basis = 0
 
-def _relief(t: Txn, acct: list[Lot], method_for):
+def _relief(t: Txn, acct: list[Lot], lot_method_for):
     q = Fraction(t.quantity)
     held = sum((l.qty for l in acct), Fraction(0))
     if t.selection:
@@ -430,7 +426,7 @@ def _relief(t: Txn, acct: list[Lot], method_for):
             if qq <= 0 or have < qq:
                 return f"lot {acq} does not hold {qty_str(qq)} shares in this account at that point"
         picks = []
-        for lot in acct:  # portions in FIFO order of the chosen lots
+        for lot in acct:
             need = want.get(lot.acq, Fraction(0))
             if need > 0:
                 m = min(need, lot.qty)
@@ -439,8 +435,8 @@ def _relief(t: Txn, acct: list[Lot], method_for):
         return picks
     if held < q:
         return f"sells {qty_str(q)} shares but the account holds {qty_str(held)} at that point"
-    method = method_for(t.account, t.day)
-    ordered = acct if method == "FIFO" else sorted(acct, key=lambda l: (-l.per_share(), l.key()))
+    method = lot_method_for(t.account, t.day)
+    ordered = acct if method == "FIFO" else sorted(acct, key=lambda l: (-l.cost_per_share(), l.key()))
     picks, rem = [], q
     for lot in ordered:
         if rem == 0:
@@ -458,12 +454,12 @@ def _wash(por: Portion, sale: Txn, lots, where, claims, acqs, acq_days, make_rep
     shift = (D - por.holding).days
     lo = bisect.bisect_left(acq_days, D - timedelta(days=WINDOW_DAYS))
     hi = bisect.bisect_right(acq_days, D + timedelta(days=WINDOW_DAYS))
-    for c in acqs[lo:hi]:  # earliest acquisition first (date, then record order)
+    for c in acqs[lo:hi]:
         if q_rem == 0:
             break
         if c.tid == por.acq:
             continue
-        if c.day <= D:  # already processed: its still-open, unused shares (wherever they are held now)
+        if c.day <= D:
             acct = lots.get((where.get((c.tid, c.security)), c.security), [])
             i = bisect.bisect_left(acct, (c.day, c.seq), key=lambda l: (l.acquired, l.acq_seq))
             while i < len(acct) and q_rem > 0 and acct[i].acq == c.tid:
@@ -480,7 +476,7 @@ def _wash(por: Portion, sale: Txn, lots, where, claims, acqs, acq_days, make_rep
                         acct[i:i + 1] = [head, rest]
                         i += 1
                 i += 1
-        else:  # a later acquisition: claim its shares now; the claim is applied when it is processed
+        else:
             taken = sum((m for m, _, _ in claims.get(c.tid, [])), Fraction(0))
             avail = Fraction(c.quantity) - taken
             if avail <= 0:
@@ -492,7 +488,7 @@ def _wash(por: Portion, sale: Txn, lots, where, claims, acqs, acq_days, make_rep
     por.disallowed = loss - l_rem
 
 
-def year_figures(res: Result) -> dict[tuple[int, int], Fig]:
+def tax_year_figures(res: LedgerResult) -> dict[tuple[int, int], Fig]:
     """Per tax year and security (R8.1); retirement accounts report nothing (R13.9)."""
     out: dict[tuple[int, int], Fig] = {}
     for p in res.portions:
@@ -522,10 +518,10 @@ def method_lookup(initial: dict[int, str], changes: list[tuple[int, date, int, s
     for v in by.values():
         v.sort()
 
-    def method_for(account: int, day: date) -> str:
+    def lot_method_for(account: int, day: date) -> str:
         best = initial.get(account, "FIFO")
         for eff, _seq, m in by.get(account, []):
             if eff <= day:
                 best = m
         return best
-    return method_for
+    return lot_method_for

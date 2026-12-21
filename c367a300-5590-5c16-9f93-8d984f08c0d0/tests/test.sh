@@ -1,46 +1,34 @@
 #!/usr/bin/env bash
-# Verifier. Runs as root inside the separate verifier container.
-#   1. fresh services (PostgreSQL seeded from tests/services/db/init, mail sink, payments mock if any)
-#   2. baseline snapshot of the pre-existing records (tests/snapshot.py), before the submission runs
-#   3. the submission's start.sh as uid 1000 with only the service variables
-#   4. tests/workflows.py drives every workflow and writes /logs/verifier/results.json
-#   5. Reward Kit scores functional (strict workflows, breach-capped) and judge (experience evidence)
-# A failure of the verifier, its services or the judge ends this script nonzero, leaves the fail-closed zero
-# reward and records why in evaluation-invalid.json; a failure of the application is evidence and is scored.
-# Apart from the fail-closed zero below, only Reward Kit writes reward.json; reward.txt always carries
-# the same reward value (the fail-closed 0.0, or the figure Reward Kit wrote into reward.json).
 set -uo pipefail
 
-FK_MODEL_KEY="${ANTHROPIC_API_KEY:-}"
-unset ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_AUTH_TOKEN
+FK_JUDGE_URL="${JUDGE_URL:-}"
+FK_JUDGE_SECRET="${JUDGE_SECRET:-}"
+unset JUDGE_URL JUDGE_SECRET ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_AUTH_TOKEN
 
 TESTS=/tests
 LOGS=/logs/verifier
+UX=/var/lib/fk-ux
 WORKSPACE=/app
 FIX=/run/fk-verifier
-mkdir -p "$LOGS/ux"
+mkdir -p "$LOGS/ux" "$UX"
 install -d -m 700 -o root -g root "$FIX"
 : >"$LOGS/test.log"
-# Fail-closed (delivery QC rule 15): a zero reward exists from the start; Reward Kit replaces it only when
-# scoring completes. An evaluation failure leaves it and records why in evaluation-invalid.json.
 printf '{"reward": 0.0, "functional": 0.0, "judge": 0.0}\n' >"$LOGS/reward.json"
 printf '0.0\n' >/logs/verifier/reward.txt
 rm -f "$LOGS/evaluation-invalid.json"
-T0=$(date +%s)   # the workflow budget below subtracts the time spent on start-up
+T0=$(date +%s)
 exec > >(tee -a "$LOGS/test.log") 2>&1
 
-# shellcheck disable=SC1091
-. "$TESTS/task.env"   # SLUG, and optionally FK_SEED
+. "$TESTS/task.env"
 export SLUG
 export SERVICES_DIR="$TESTS/services" SERVICES_FILE="/etc/$SLUG/services.env" SVC_STATE=/var/lib/svc SVC_RUN=/run/svc
 export APP_PORT=20080 DB_PORT=20032 SMTP_PORT=20025 MAILSINK_HTTP_PORT=20026 PAYMENTS_PORT=20042
 export ADMIN_SOCKET_DIR=/run/svc/admin EXTRA_ENV_OVERRIDE="$TESTS/verifier-overrides.env"
-export KH_PROXY_DEADLINE=600
-PROXY_PORT=19555
 
 invalid() {
 	echo "verifier: evaluation failure: $*" >&2
 	printf '{"invalid": true, "reason": "%s"}\n' "$(echo "$*" | tr -d '"\\')" >"$LOGS/evaluation-invalid.json"
+	rm -f "$LOGS/reward.json" /logs/verifier/reward.txt
 	pkill -u app 2>/dev/null; sleep 1; pkill -9 -u app 2>/dev/null
 	exit 3
 }
@@ -48,7 +36,6 @@ invalid() {
 echo "verifier: starting services"
 "$SERVICES_DIR/up.sh" || invalid "the services did not start"
 set -a
-# shellcheck disable=SC1090
 . "$SERVICES_FILE"
 set +a
 export MAILSINK_HTTP_URL="http://127.0.0.1:$MAILSINK_HTTP_PORT"
@@ -58,7 +45,7 @@ if [ -f "$TESTS/snapshot.py" ]; then
 	python3 "$TESTS/snapshot.py" "$DATABASE_URL" "$FIX/baseline.json" || invalid "the baseline snapshot failed"
 fi
 
-app_env() { # the submission sees only the service variables
+app_env() {
 	local v out="PATH=/usr/local/bin:/usr/bin:/bin HOME=/home/app LANG=C.UTF-8"
 	for v in $APP_VARS; do out="$out $v=${!v}"; done
 	echo "$out"
@@ -102,52 +89,35 @@ fi
 
 echo "verifier: running workflows"
 FK_BASELINE="$FIX/baseline.json" FK_RESTART_APP="$FIX/restart.sh" FK_DB_STOP="$FIX/db-stop.sh" FK_DB_START="$FIX/db-start.sh" \
-	FK_WORKSPACE="$WORKSPACE" FK_UX_DIR="$LOGS/ux" FK_APP_LOG="$LOGS/app.log" PLAYWRIGHT_BROWSERS_PATH=/opt/playwright \
+	FK_WORKSPACE="$WORKSPACE" FK_UX_DIR="$UX" FK_APP_LOG="$LOGS/app.log" PLAYWRIGHT_BROWSERS_PATH="/opt/playwright" \
 	FK_BUDGET_SECONDS="${FK_BUDGET_SECONDS:-$(( ${FK_VERIFIER_TIMEOUT:-10800} - 2700 - ($(date +%s) - T0) ))}" \
 	python3 "$TESTS/workflows.py" --out "$LOGS/results.json" >"$LOGS/workflows.log" 2>&1
 wf_exit=$?
-grep -E '^\[wf\]' "$LOGS/workflows.log"   # no errexit: a log without [wf] lines is not a failure
+grep -E '^\[wf\]' "$LOGS/workflows.log"
 [ "$wf_exit" = 0 ] || invalid "the workflow runner failed (exit $wf_exit); see workflows.log"
 pkill -u app 2>/dev/null; sleep 1; pkill -9 -u app 2>/dev/null
 cp -f "$SVC_RUN"/log/*.log "$LOGS/" 2>/dev/null
 
 echo "verifier: scoring"
-[ -n "$FK_MODEL_KEY" ] || invalid "no model-API key reached the verifier; the judge cannot run"
-install -d -m 700 -o svc -g svc /run/svc/llm
-FK_PROXY_TOKEN=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
-printf '%s\n%s\n' "$FK_MODEL_KEY" "$FK_PROXY_TOKEN" | python3 $TESTS/services/asuser.py svc env -i PATH="$PATH" \
-	KH_PROXY_DEADLINE="$KH_PROXY_DEADLINE" KH_PROXY_PORT="$PROXY_PORT" KH_PROXY_SOCKET=/run/svc/llm/proxy.sock \
-	KH_PROXY_LOG=/run/svc/llm/proxy.log KH_PROXY_UPSTREAM="${KH_PROXY_UPSTREAM:-}" \
-	python3 "$TESTS/proxy/llm_proxy.py" >"$LOGS/proxy.log" 2>&1 &
-unset FK_MODEL_KEY
-for _ in $(seq 1 40); do curl -sf "http://127.0.0.1:$PROXY_PORT/healthz" >/dev/null && break; sleep 0.25; done
-curl -sf "http://127.0.0.1:$PROXY_PORT/healthz" >/dev/null || invalid "the credential proxy did not start"
-ANTHROPIC_API_BASE="http://127.0.0.1:$PROXY_PORT" ANTHROPIC_API_KEY="$FK_PROXY_TOKEN" LITELLM_LOCAL_MODEL_COST_MAP=True \
-	python3 "$TESTS/proxy/supervise.py" --health "http://127.0.0.1:$PROXY_PORT/healthz" --poll 2 --stall 20 --margin 15 \
-	--report "$LOGS/supervise.json" -- rewardkit "$TESTS" --workspace "$WORKSPACE"
+[ -n "$FK_JUDGE_URL" ] && [ -n "$FK_JUDGE_SECRET" ] ||
+	invalid "no judge bridge reached the verifier (JUDGE_URL and JUDGE_SECRET); the judge cannot run"
+OPENAI_BASE_URL="${FK_JUDGE_URL%/}/v1" OPENAI_API_BASE="${FK_JUDGE_URL%/}/v1" OPENAI_API_KEY="$FK_JUDGE_SECRET" \
+	LITELLM_LOCAL_MODEL_COST_MAP=True rewardkit "$TESTS" --workspace "$WORKSPACE"
 score_exit=$?
-unset FK_PROXY_TOKEN
-cp -f /run/svc/llm/proxy.log "$LOGS/proxy-requests.log" 2>/dev/null
+unset FK_JUDGE_URL FK_JUDGE_SECRET
+cp -a "$UX/." "$LOGS/ux/" 2>/dev/null
 echo "verifier: done (scoring exit $score_exit)"
-# fail-closed: a scoring failure replaces whatever Reward Kit wrote with the zero reward
-[ "$score_exit" = 0 ] || { printf '{"reward": 0.0, "functional": 0.0, "judge": 0.0}\n' >"$LOGS/reward.json"; printf '0.0\n' >/logs/verifier/reward.txt; invalid "scoring failed (exit $score_exit); see supervise.json"; }
-# reward.txt carries the reward.json figure; an unreadable reward.json fails closed like a scoring failure
+[ "$score_exit" = 0 ] || { invalid "scoring failed (exit $score_exit); see test.log"; }
+python3 "$TESTS/scoring.py" "$LOGS/reward.json" ||
+	{ invalid "the reward cap could not be applied"; }
 if python3 -c 'import json, sys; print(float(json.load(open(sys.argv[1], encoding="utf-8"))["reward"]))' \
 	"$LOGS/reward.json" >/logs/verifier/reward.txt.tmp; then
 	mv -f /logs/verifier/reward.txt.tmp /logs/verifier/reward.txt
 else
 	rm -f /logs/verifier/reward.txt.tmp
-	printf '{"reward": 0.0, "functional": 0.0, "judge": 0.0}\n' >"$LOGS/reward.json"
-	printf '0.0\n' >/logs/verifier/reward.txt
 	invalid "reward.json carries no readable reward"
 fi
 
-# Declared cheat checks (trinity.cheat-checks/v1). Resolve each id in tests/cheat-checks.json
-# from tests/checks.py and join its outcome into the CTRF report the gold-subset ladder reads.
-# This records evidence only. It must never change the reward, the scoring, or the exit status,
-# so every failure inside it is swallowed (each check runs in its own try, the script has no errexit,
-# and the unconditional exit 0 below ignores this step's status) and the fail-closed paths above stay
-# the only way this script ends nonzero.
 python3 - "$TESTS" "$LOGS" "$WORKSPACE" <<'CTRF'
 import importlib.util
 import json

@@ -139,7 +139,7 @@ class Response:
 
 
 class Client:
-    def __init__(self, base: str, timeout: float = 150.0):  # above every spec time limit (e.g. 120 s runs)
+    def __init__(self, base: str, timeout: float = 150.0):
         self.base = base.rstrip("/")
         u = urllib.parse.urlsplit(self.base)
         self.host, self.port = u.hostname, u.port or 80

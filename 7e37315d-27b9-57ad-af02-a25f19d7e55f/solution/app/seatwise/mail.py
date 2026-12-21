@@ -95,12 +95,12 @@ def render(conn, body: str, marker: str | None) -> str:
     return pat.sub(sub, body)
 
 
-def outbox_loop(connect) -> None:
+def outbox_loop(open_db) -> None:
     while True:
         KICK.wait(0.5)
         KICK.clear()
         try:
-            with connect() as conn:
+            with open_db() as conn:
                 while True:
                     rows = conn.execute(
                         "SELECT * FROM sw_outbox WHERE sent_at IS NULL AND attempts < 200 ORDER BY id LIMIT 100").fetchall()
@@ -135,6 +135,6 @@ def outbox_loop(connect) -> None:
             time.sleep(1)
 
 
-def start(connect) -> None:
-    threading.Thread(target=outbox_loop, args=(connect,), daemon=True, name="outbox").start()
+def start(open_db) -> None:
+    threading.Thread(target=outbox_loop, args=(open_db,), daemon=True, name="outbox").start()
     KICK.set()

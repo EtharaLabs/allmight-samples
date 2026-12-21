@@ -1,0 +1,149 @@
+Pickpath
+Home
+Orders
+New order
+API keys
+<script>window.__fk_xss&&__fk_xss('buyername-script')</script>
+buyer
+Sign out
+Order PP-000567
+Number
+PP-000567
+Company
+<img src=x onerror="window.__fk_xss&&__fk_xss('custname-img')">
+Status
+in_fulfilment
+Ship date
+2027-08-21
+PO number
+Notes
+Subtotal
+$404.70
+Tax
+$35.92
+Freight
+$24.60
+Freight tax
+$2.18
+Total
+$467.40
+Lines
+Line 1 · VE5C231557
+
+Verifier item VE5C231557
+
+Ordered: 3
+Reserved: 0
+Shipped: 0
+Backordered: 0
+Cancelled: 3
+Returned: 0
+
+3 × $9.90 = $29.70, tax $2.64
+
+Line 2 · VE5C231556
+
+'><img src=x onerror=window.__fk_xss&&__fk_xss('skuname-sq')>
+
+Ordered: 30
+Reserved: 30
+Shipped: 0
+Backordered: 0
+Cancelled: 0
+Returned: 0
+
+30 × $12.50 = $375.00, tax $33.28
+
+Allocated from lot 30290: 30
+
+Refunds
+REFUND	AMOUNT	STATUS
+69	$32.34	pending
+Shipments
+
+Nothing shipped yet.
+
+Returns
+
+No returns on this order.
+
+Credit notes
+
+No credit notes on this order.
+
+Larder & Line Provisions · Secaucus DC
+--- text around [data-line-no] ---
+Pickpath
+Home
+Orders
+New order
+API keys
+<script>window.__fk_xss&&__fk_xss('buyername-script')</script>
+buyer
+Sign out
+Order PP-000567
+Number
+PP-000567
+Company
+<img src=x onerror="window.__fk_xss&&__fk_xss('custname-img')">
+Status
+in_fulfilment
+Ship date
+2027-08-21
+PO number
+Notes
+Subtotal
+$404.70
+Tax
+$35.92
+Freight
+$24.60
+Freight tax
+$2.18
+Total
+$467.40
+Lines
+Line 1 · VE5C231557
+
+Verifier item VE5C231557
+
+Ordered: 3
+Reserved: 0
+Shipped: 0
+Backordered: 0
+Cancelled: 3
+Returned: 0
+
+3 × $9.90 = $29.70, tax $2.64
+
+Line 2 · VE5C231556
+
+'><img src=x onerror=window.__fk_xss&&__fk_xss('skuname-sq')>
+
+Ordered: 30
+Reserved: 30
+Shipped: 0
+Backordered: 0
+Cancelled: 0
+Returned: 0
+
+30 × $12.50 = $375.00, tax $33.28
+
+Allocated from lot 30290: 30
+
+Refunds
+REFUND	AMOUNT	STATUS
+69	$32.34	pending
+Shipments
+
+Nothing shipped yet.
+
+Returns
+
+No returns on this order.
+
+Credit notes
+
+No credit notes on this order.
+
+Larder & Line Provisions · Secaucus DC

@@ -1,16 +1,4 @@
 #!/usr/bin/env bash
-# Service bring-up, shared by every environment that runs these services.
-#
-# Starts, as the unprivileged service user (uid 1001, "svc"):
-#   * a fresh PostgreSQL 15 cluster seeded from $SERVICES_DIR/db/init/*.sql (database and role $SLUG)
-#   * the SMTP mail sink (kit services/mailsink)
-#   * the Stripe-compatible payments mock when $SERVICES_DIR/payments/mock.py exists and PAYMENTS != 0
-# then writes $SERVICES_FILE (one NAME=value per line) with the connection details plus every line of
-# $SERVICES_DIR/extra.env (task-specific settings such as TTLs).
-#
-# Environment (all optional): SLUG, SERVICES_DIR, SERVICES_FILE, SVC_STATE, SVC_RUN, APP_PORT, DB_PORT,
-# SMTP_PORT, MAILSINK_HTTP_PORT, PAYMENTS_PORT, ADMIN_SOCKET_DIR (when set, admin surfaces move to Unix sockets),
-# EXTRA_ENV_OVERRIDE (a file whose lines replace extra.env values).
 set -euo pipefail
 
 SLUG="${SLUG:-app}"
@@ -108,7 +96,7 @@ TMP="$SERVICES_FILE.tmp"
 	echo "PUBLIC_BASE_URL=http://127.0.0.1:$APP_PORT"
 	echo "SMTP_HOST=127.0.0.1"
 	echo "SMTP_PORT=$SMTP_PORT"
-	if ! grep -q '^MAIL_FROM=' "$SERVICES_DIR/extra.env" 2>/dev/null; then echo "MAIL_FROM=${MAIL_FROM:-no-reply@$SLUG.example}"; fi
+	if ! grep -q '^MAIL_FROM=' "$SERVICES_DIR/extra.env" 2>/dev/null; then echo "MAIL_FROM=${MAIL_FROM:-no-reply@$SLUG.internal}"; fi
 	if [ "$USE_PAYMENTS" = 1 ]; then
 		echo "PAYMENTS_API_URL=$PAYMENTS_PUBLIC_URL"
 		echo "PAYMENTS_WEBHOOK_SIGNING_FILE=$PAYMENTS_WEBHOOK_SIGNING_FILE"

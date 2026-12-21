@@ -15,8 +15,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-GRID = 900  # 15 minutes
-LEGACY_OCCUPYING = {"booked", "completed", "no_show"}
+GRID = 900
+REF_LEGACY_OCCUPYING = {"booked", "completed", "no_show"}
 DAY_NAMES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 
 _ZONES: dict[str, ZoneInfo] = {}
@@ -51,25 +51,24 @@ def iso(epoch: int, tz: str) -> str:
     return local_of(epoch, tz).isoformat()
 
 
-def parse_instant(s: str) -> int:
+def ref_parse_instant(s: str) -> int:
     dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
     if dt.tzinfo is None:
         raise ValueError("instant without offset")
     return int(dt.timestamp())
 
 
-# ---------------------------------------------------------------------------------------------- data
 @dataclass
 class Version:
     effective_from: date
     vid: int
-    windows: list  # [(weekday 1..7, start_min, end_min)]
+    windows: list
 
 
 @dataclass
 class Exception_:
     on_date: date
-    kind: str  # off | extra
+    kind: str
     start: int | None
     end: int | None
 
@@ -91,13 +90,13 @@ class ApptType:
     tid: int
     code: str
     name: str
-    duration: int  # minutes
+    duration: int
     buffer: int
     room_type: str
     active: bool = True
-    fees: list = field(default_factory=list)  # [(effective_from, fee_cents, bp)]
+    fees: list = field(default_factory=list)
 
-    def fee_on(self, day: date):
+    def ref_fee_on(self, day: date):
         best = None
         for eff, fee, bp in sorted(self.fees):
             if eff <= day:
@@ -123,7 +122,7 @@ class Appt:
     start: int
     status: str
     legacy: bool = False
-    expires: float | None = None  # epoch seconds for held/offered
+    expires: float | None = None
     patient_id: int | None = None
     deposit: int = 0
     refund: int = 0
@@ -133,15 +132,15 @@ class Appt:
 
 @dataclass
 class World:
-    clinics: dict = field(default_factory=dict)  # id -> tz
-    rooms: dict = field(default_factory=dict)  # id -> Room
-    types: dict = field(default_factory=dict)  # code -> ApptType
-    clinicians: dict = field(default_factory=dict)  # id -> Clinician
-    appts: dict = field(default_factory=dict)  # id -> Appt
-    by_clin: dict = field(default_factory=dict)  # clinician id -> [aid]
-    by_room: dict = field(default_factory=dict)  # room id -> [aid]
+    clinics: dict = field(default_factory=dict)
+    rooms: dict = field(default_factory=dict)
+    types: dict = field(default_factory=dict)
+    clinicians: dict = field(default_factory=dict)
+    appts: dict = field(default_factory=dict)
+    by_clin: dict = field(default_factory=dict)
+    by_room: dict = field(default_factory=dict)
     type_by_id: dict = field(default_factory=dict)
-    closures: set = field(default_factory=set)  # (clinic id, local date)
+    closures: set = field(default_factory=set)
 
     def add_type(self, t: ApptType) -> None:
         self.types[t.code] = t
@@ -162,7 +161,7 @@ class World:
 
     def occupying(self, a: Appt, now: float) -> bool:
         if a.legacy:
-            return a.status in LEGACY_OCCUPYING
+            return a.status in REF_LEGACY_OCCUPYING
         if a.status == "confirmed":
             return True
         if a.status in ("held", "offered"):
@@ -174,7 +173,6 @@ class World:
         return a.start, a.start + (t.duration + t.buffer) * 60
 
 
-# ------------------------------------------------------------------------------------- working time
 def _merge(iv):
     out = []
     for a, b in sorted(iv):
@@ -251,7 +249,6 @@ def working_time(c: Clinician, day: date, tz: str) -> list[tuple[int, int]]:
     return _subtract(_merge(add), off)
 
 
-# ------------------------------------------------------------------------------------------ slots
 def _overlap(a, b, c, d) -> bool:
     return a < d and c < b
 
@@ -267,7 +264,7 @@ def slots(w: World, cid: int, code: str, day: date, now: float, notice_min: int,
         return []
     if (c.clinic_id, day) in w.closures:
         return []
-    if t.fee_on(day) is None:
+    if t.ref_fee_on(day) is None:
         return []
     rooms = sorted(r.rid for r in w.rooms.values() if r.clinic_id == c.clinic_id and r.room_type == t.room_type and r.active)
     if not rooms:
@@ -303,7 +300,6 @@ def pick_room(w: World, cid: int, code: str, start: int, now: float, ignore: int
     return None
 
 
-# ------------------------------------------------------------------------------------------ money
 def half_up_div(num: int, den: int) -> int:
     q, r = divmod(num, den)
     return q + (1 if 2 * r >= den else 0)

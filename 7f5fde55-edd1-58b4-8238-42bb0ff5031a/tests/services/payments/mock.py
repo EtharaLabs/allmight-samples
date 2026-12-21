@@ -26,7 +26,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from adminsock import AdminAwareHandler, record, start_admin_listener  # noqa: E402
+from adminsock import AdminAwareHandler, record, start_admin_listener
 
 PORT = int(os.environ.get("PAYMENTS_PORT", "4242"))
 PUBLIC_URL = os.environ.get("PAYMENTS_PUBLIC_URL", f"http://localhost:{PORT}").rstrip(
@@ -35,12 +35,8 @@ PUBLIC_URL = os.environ.get("PAYMENTS_PUBLIC_URL", f"http://localhost:{PORT}").r
 SIGNING_FILE = os.environ.get(
     "PAYMENTS_WEBHOOK_SIGNING_FILE", "/run/svc/payments/webhook-signing-key"
 )
-# The /_mock/ administrative surface is served only on the listener adminsock selects
-# (PAYMENTS_ADMIN_SOCKET or PAYMENTS_ADMIN_PORT) and refused on the public port; the application
-# never needs it.
 ADMIN_LOG = os.environ.get("PAYMENTS_ADMIN_LOG", "").strip() or None
 DELIVERY_ATTEMPTS = (0.0, 1.0, 3.0)
-# How long an armed "timeout" or "lost_response" fault holds its reply before answering 503.
 FAULT_DELAY = float(os.environ.get("PAYMENTS_FAULT_DELAY", "15"))
 TEST_CARDS = {
     "4242424242424242": ("succeeds", None),
@@ -61,18 +57,12 @@ STATE: dict[str, dict] = {
 }
 DELIVERIES: list[dict] = []
 ORDER: list[str] = []
-# Webhook hold: while active, every event whose type matches is queued instead of delivered.
 HOLD: dict = {"active": False, "types": None}
 HELD: list[dict] = []
-# One-shot faults armed through the administrative surface, keyed by operation.
 FAULTS: dict[str, str] = {}
 FAULT_MODES = {"checkout_create": ("error", "timeout"), "refund_create": ("error", "timeout", "lost_response", "slow")}
-# Per-operation reply delay of the armed fault, in seconds (default FAULT_DELAY); "slow" performs the
-# operation and answers 200 after the delay.
 FAULT_DELAYS: dict[str, float] = {}
-# Idempotency-Key replay store: key -> {"path", "fingerprint", "status", "payload"}.
 IDEMPOTENCY: dict[str, dict] = {}
-# Every POST to /v1/: path, Idempotency-Key header, status, time.
 REQUESTS: list[dict] = []
 
 
@@ -92,7 +82,7 @@ def _load_signing_key() -> str:
     return key
 
 
-SIGNING_KEY = ""  # set by main(); importing this module has no side effect
+SIGNING_KEY = ""
 
 
 def _new_id(prefix: str) -> str:
@@ -438,7 +428,7 @@ class Handler(AdminAwareHandler):
             )
         return obj
 
-    def do_GET(self) -> None:  # noqa: N802 - http.server naming
+    def do_GET(self) -> None:
         path = urllib.parse.urlsplit(self.path).path.rstrip("/") or "/"
         parts = path.strip("/").split("/")
         with LOCK:
@@ -516,7 +506,7 @@ class Handler(AdminAwareHandler):
                 404, _error("unknown_endpoint", f"Unrecognized request URL ({path}).")
             )
 
-    def do_DELETE(self) -> None:  # noqa: N802
+    def do_DELETE(self) -> None:
         path = urllib.parse.urlsplit(self.path).path.rstrip("/")
         parts = path.strip("/").split("/")
         with LOCK:
@@ -541,7 +531,7 @@ class Handler(AdminAwareHandler):
                 404, _error("unknown_endpoint", f"Unrecognized request URL ({path}).")
             )
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         path = urllib.parse.urlsplit(self.path).path.rstrip("/")
         parts = path.strip("/").split("/")
         params = _parse_body(self)
@@ -803,7 +793,7 @@ class Handler(AdminAwareHandler):
 
 
 def main() -> None:
-    global SIGNING_KEY  # noqa: PLW0603 - the one process-wide key
+    global SIGNING_KEY
     SIGNING_KEY = _load_signing_key()
     admin = start_admin_listener(Handler, service="payments", prefix="PAYMENTS")
     server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)

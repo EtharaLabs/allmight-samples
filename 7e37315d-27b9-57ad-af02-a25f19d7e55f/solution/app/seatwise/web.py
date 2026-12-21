@@ -118,10 +118,9 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "Seatwise"
     protocol_version = "HTTP/1.1"
 
-    def log_message(self, fmt, *args):  # quiet
+    def log_message(self, fmt, *args):
         pass
 
-    # ---- plumbing ------------------------------------------------------------------------------
     def _send(self, r: Resp) -> None:
         body = r.body.encode() if isinstance(r.body, str) else r.body
         self.send_response(r.status)
@@ -196,7 +195,7 @@ class Handler(BaseHTTPRequestHandler):
             if self._has_nul():
                 raise Resp(400, self.page("Bad request", "<div class=card><p>The request contained characters that are "
                                           "not allowed.</p></div>"))
-            with db.connect() as conn:
+            with db.open_db() as conn:
                 self.conn = conn
                 self._load_session()
                 for pattern, name in ROUTES:
@@ -238,7 +237,6 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             pass
 
-    # ---- request helpers -------------------------------------------------------------------------
     def f(self, name: str) -> str:
         v = self.form.get(name)
         return v[-1] if v else ""
@@ -289,7 +287,7 @@ class Handler(BaseHTTPRequestHandler):
             raise Resp(403, self.page("Request refused", "<div class=card><p>This form is out of date or did not come from "
                                       "Seatwise, so nothing was changed. Go back, reload the page and try again.</p></div>"))
 
-    def forbidden(self, msg: str = "You are not allowed to do that.") -> Resp:
+    def deny_access(self, msg: str = "You are not allowed to do that.") -> Resp:
         return Resp(403, self.page("Not allowed", f"<div class=card><p>{E(msg)}</p><p><a href=/>Back to events</a></p></div>"))
 
     def not_found(self, what: str = "") -> Resp:
@@ -309,9 +307,9 @@ class Handler(BaseHTTPRequestHandler):
         m = self.conn.execute("SELECT role FROM memberships WHERE organization_id = %s AND user_id = %s",
                               (oid, user["id"])).fetchone()
         if not m:
-            raise self.forbidden("You are not a member of this organization.")
+            raise self.deny_access("You are not a member of this organization.")
         if roles and m["role"] not in roles:
-            raise self.forbidden("Your role in this organization does not allow this.")
+            raise self.deny_access("Your role in this organization does not allow this.")
         return org, m["role"]
 
     def org_event(self, org, event_id: str):
@@ -346,7 +344,6 @@ class Handler(BaseHTTPRequestHandler):
         self.conn.rollback()
         return Resp(err.status, self.page(title, body_fn(), err.message, "err"))
 
-    # ---- health, webhook, scan API -------------------------------------------------------------
     def healthz(self) -> Resp:
         """A fresh connection each time, with a hard deadline so a stalled database cannot hold the answer."""
         result = {"ok": False}
@@ -376,7 +373,7 @@ class Handler(BaseHTTPRequestHandler):
             assert isinstance(event, dict)
         except Exception:
             return jresp(400, {"error": "invalid payload"})
-        with db.connect() as conn:
+        with db.open_db() as conn:
             domain.handle_webhook(conn, event, now())
             conn.commit()
         mail.KICK.set()
@@ -408,7 +405,7 @@ class Handler(BaseHTTPRequestHandler):
             return jresp(405, {"error": "use POST"})
         raw = self._read_body()
         arrived = now().replace(microsecond=0)
-        with db.connect() as conn:
+        with db.open_db() as conn:
             dev = self._device(conn)
             if dev is None:
                 return jresp(401, {"error": "unknown or revoked device key"})
@@ -457,7 +454,7 @@ class Handler(BaseHTTPRequestHandler):
         return out
 
 
-from . import pages  # noqa: E402  (handlers for every page live in pages.py)
+from . import pages
 
 ROUTES = [(re.compile(p), n) for p, n in pages.ROUTES]
 for _name in dir(pages.Pages):
@@ -470,13 +467,13 @@ class Server(ThreadingHTTPServer):
     allow_reuse_address = True
     request_queue_size = 256
 
-    def handle_error(self, request, client_address):  # no tracebacks with request data in the log
+    def handle_error(self, request, client_address):
         log_exc("http")
 
 
 def main() -> None:
     db.apply_schema()
-    mail.start(db.connect)
+    mail.start(db.open_db)
     worker.start()
     port = env_int("PORT", 8080)
     srv = Server(("0.0.0.0", port), Handler)

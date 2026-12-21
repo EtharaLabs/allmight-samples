@@ -4,7 +4,7 @@
 
 <p align="center"><b>The allmight samples lane: 5 of 5 Harbor task bundles.</b></p>
 
-<p align="center"><a href="#task-overview"><img src="https://img.shields.io/badge/bundles-5_of_5-845EF7" alt="bundles: 5 of 5"></a> <a href="#task-overview"><img src="https://img.shields.io/badge/sealed-5-845EF7" alt="sealed: 5"></a> <a href="#task-overview"><img src="https://img.shields.io/badge/measured-5_of_5%2C_5_unattested-845EF7" alt="measured: 5 of 5, 5 unattested"></a> <a href="#task-overview"><img src="https://img.shields.io/badge/grandfathered--advisory-5-845EF7" alt="grandfathered-advisory: 5"></a></p>
+<p align="center"><a href="#task-overview"><img src="https://img.shields.io/badge/bundles-5_of_5-845EF7" alt="bundles: 5 of 5"></a> <a href="#task-overview"><img src="https://img.shields.io/badge/sealed-5-845EF7" alt="sealed: 5"></a> <a href="#task-overview"><img src="https://img.shields.io/badge/measured-5_of_5%2C_5_unattested-845EF7" alt="measured: 5 of 5, 5 unattested"></a> <a href="#task-overview"><img src="https://img.shields.io/badge/grandfathered--advisory-1-845EF7" alt="grandfathered-advisory: 1"></a></p>
 
 <p align="center"><sub><a href="#research-paper">Research paper</a> | <a href="#research-problem-statement">Research problem statement</a> | <a href="#research-experimentation-design">Research experimentation design</a> | <a href="#task-overview">Task overview</a> | <a href="#harbor-format-walkthrough">Harbor format walkthrough</a> | <a href="#contact">Contact</a></sub></p>
 
@@ -40,18 +40,18 @@ A model marked unattested counts trials the bundle held when it was sealed, and 
 
 | Bundle | Model | Trials | Successes | pass@1 | pass@5 |
 | --- | --- | --- | --- | --- | --- |
-| c367a300-5590-5c16-9f93-8d984f08c0d0 | gpt-6.1-sol (unattested) | 1 | 0 | 0.00 | - |
 | a7ebbe8d-9704-5963-9d6e-5db98c20ddae | gpt-6.1-sol (unattested) | 1 | 0 | 0.00 | - |
-| a2e3c546-4f55-5fe9-8914-6e2cf2dcb050 | gpt-6.1-sol (unattested) | 1 | 1 | 1.00 | - |
-| 7f5fde55-edd1-58b4-8238-42bb0ff5031a | gpt-6.1-sol (unattested) | 1 | 0 | 0.00 | - |
-| 7e37315d-27b9-57ad-af02-a25f19d7e55f | gpt-6.1-sol (unattested) | 1 | 0 | 0.00 | - |
+| c367a300-5590-5c16-9f93-8d984f08c0d0 | claude-opus-5 (unattested) | 1 | 0 | 0.00 | - |
+| 7e37315d-27b9-57ad-af02-a25f19d7e55f | claude-opus-5 (unattested) | 1 | 0 | 0.00 | - |
+| 7f5fde55-edd1-58b4-8238-42bb0ff5031a | claude-opus-5 (unattested) | 1 | 0 | 0.00 | - |
+| a2e3c546-4f55-5fe9-8914-6e2cf2dcb050 | claude-opus-5 (unattested) | 1 | 0 | 0.00 | - |
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"primaryColor":"#131a33","primaryTextColor":"#e8ecff","primaryBorderColor":"#845EF7","lineColor":"#22d3ee","fontFamily":"monospace"}}}%%
 xychart-beta
-    x-axis ["gpt-6.1-sol (unattested)"]
+    x-axis ["claude-opus-5 (unattested)", "gpt-6.1-sol (unattested)"]
     y-axis "pass@1" 0 --> 1
-    bar [0.20]
+    bar [0.00, 0.00]
 ```
 
 ```mermaid
@@ -66,11 +66,11 @@ The verdict is the audit outcome recorded at the sealed digest, and `none` means
 
 | uuid | Verdict | Sealed digest | Stream |
 | --- | --- | --- | --- |
-| c367a300-5590-5c16-9f93-8d984f08c0d0 | none | `bdab40d0017a327d451b2c2a3c1e61a3a5129d4107f1ba5a426a25712aff3c36` | forge-shivansh-rai-ethara-ai-20261129t164314z-538793 |
 | a7ebbe8d-9704-5963-9d6e-5db98c20ddae | none | `b34efb444a24f8774717f15f37f82f3da6237c7adb2cb69eef4b989cbc93b4c1` | forge-shivansh-rai-ethara-ai-20261129t164314z-538793 |
-| a2e3c546-4f55-5fe9-8914-6e2cf2dcb050 | none | `95687ef1c517b57e13a96d080b5bc173e69b70e7f3114fdd662a74cea04f2e37` | forge-shivansh-rai-ethara-ai-20261129t164314z-538793 |
-| 7f5fde55-edd1-58b4-8238-42bb0ff5031a | none | `5adb5dd6258288ffc759412670ae6c10f376720cb14d30f33e3b4b14c3d467ad` | forge-shivansh-rai-ethara-ai-20261129t164314z-538793 |
-| 7e37315d-27b9-57ad-af02-a25f19d7e55f | none | `9aadfe70074ad49656edc848c43c58fe4270c3935e5ba48843a81c6b1251f128` | forge-shivansh-rai-ethara-ai-20261129t164314z-538793 |
+| c367a300-5590-5c16-9f93-8d984f08c0d0 | none | `a68b8ddac19fbaaf42a0cbbe88fb14965284aa0d17d9cdca3d1391983bbc509e` | forge-shivansh-rai-ethara-ai-20261218t054654z-14979b |
+| 7e37315d-27b9-57ad-af02-a25f19d7e55f | none | `5530fc22de12f922f4fbff76aa22e06ccb3d4325fb35e76be0909492b975b8dd` | forge-shivansh-rai-ethara-ai-20261218t054654z-14979b |
+| 7f5fde55-edd1-58b4-8238-42bb0ff5031a | none | `d6377052df4a514f81d150bdeb21faf7795888e2fe893e91223094e66985a4d7` | forge-shivansh-rai-ethara-ai-20261218t054654z-14979b |
+| a2e3c546-4f55-5fe9-8914-6e2cf2dcb050 | none | `d7f44d79ea4fe13d20d50b27cb0027b381f3120e02024b47eb999401bd581f26` | forge-shivansh-rai-ethara-ai-20261218t054654z-14979b |
 
 | Keyword | Bundles |
 | --- | --- |
@@ -116,11 +116,11 @@ The verdict is the audit outcome recorded at the sealed digest, and `none` means
 
 | Bundle | Task | Keywords | Registration | Sealed at |
 | --- | --- | --- | --- | --- |
-| [`c367a300-5590-5c16-9f93-8d984f08c0d0`](c367a300-5590-5c16-9f93-8d984f08c0d0/) | `ethara/7f1ed91c-e8cd-477b-a44c-b2fe4b09b4bd` | authorization, capital-gains, concurrency, corporate-actions, csrf, csv-import, email, fx, idempotency, postgresql, retirement-accounts, role-based-access, tax-lots, tax-reporting, wash-sale, web-application, zero-to-one | sample | 2026-11-29T16:43:22Z |
 | [`a7ebbe8d-9704-5963-9d6e-5db98c20ddae`](a7ebbe8d-9704-5963-9d6e-5db98c20ddae/) | `ethara/dd267972-4223-4439-afe5-095fe11a34f2` | authorization, concurrency, csrf, dst, email, idempotency, llm-judge, overtime, payroll, postgresql, rewardkit, time-zones, web-application, zero-to-one | sample | 2026-11-29T16:43:30Z |
-| [`a2e3c546-4f55-5fe9-8914-6e2cf2dcb050`](a2e3c546-4f55-5fe9-8914-6e2cf2dcb050/) | `ethara/c5e57df8-355f-4931-8167-b8c9ace8a425` | authorization, concurrency, csrf, dst, email, fefo, held-karp, idempotency, llm-judge, payments, pick-path, postgresql, refunds, rewardkit, stripe, time-zones, warehouse, web-application, webhooks, zero-to-one | sample | 2026-11-29T16:43:38Z |
-| [`7f5fde55-edd1-58b4-8238-42bb0ff5031a`](7f5fde55-edd1-58b4-8238-42bb0ff5031a/) | `ethara/8afcb304-47f7-47d5-9a47-ac3ccadd0ca9` | authorization, availability, booking, concurrency, csrf, dst, email, payments, physiotherapy, postgresql, refunds, scheduling, time-zones, waitlist, web-application, webhooks, zero-to-one | sample | 2026-11-29T16:43:47Z |
-| [`7e37315d-27b9-57ad-af02-a25f19d7e55f`](7e37315d-27b9-57ad-af02-a25f19d7e55f/) | `ethara/7cce0d38-d0ac-45f8-b277-db41d60db768` | authorization, concurrency, csrf, dst, email, idempotency, llm-judge, multi-tenant, payments, postgresql, rewardkit, stripe-compatible, ticketing, time-zones, web-application, webhooks, zero-to-one | sample | 2026-11-29T16:43:55Z |
+| [`c367a300-5590-5c16-9f93-8d984f08c0d0`](c367a300-5590-5c16-9f93-8d984f08c0d0/) | `ethara/7f1ed91c-e8cd-477b-a44c-b2fe4b09b4bd` | authorization, capital-gains, concurrency, corporate-actions, csrf, csv-import, email, fx, idempotency, postgresql, retirement-accounts, role-based-access, tax-lots, tax-reporting, wash-sale, web-application, zero-to-one | sample | 2026-12-21T09:55:22Z |
+| [`7e37315d-27b9-57ad-af02-a25f19d7e55f`](7e37315d-27b9-57ad-af02-a25f19d7e55f/) | `ethara/7cce0d38-d0ac-45f8-b277-db41d60db768` | authorization, concurrency, csrf, dst, email, idempotency, llm-judge, multi-tenant, payments, postgresql, rewardkit, stripe-compatible, ticketing, time-zones, web-application, webhooks, zero-to-one | sample | 2026-12-21T09:56:34Z |
+| [`7f5fde55-edd1-58b4-8238-42bb0ff5031a`](7f5fde55-edd1-58b4-8238-42bb0ff5031a/) | `ethara/8afcb304-47f7-47d5-9a47-ac3ccadd0ca9` | authorization, availability, booking, concurrency, csrf, dst, email, payments, physiotherapy, postgresql, refunds, scheduling, time-zones, waitlist, web-application, webhooks, zero-to-one | sample | 2026-12-21T09:57:15Z |
+| [`a2e3c546-4f55-5fe9-8914-6e2cf2dcb050`](a2e3c546-4f55-5fe9-8914-6e2cf2dcb050/) | `ethara/c5e57df8-355f-4931-8167-b8c9ace8a425` | authorization, concurrency, csrf, dst, email, fefo, held-karp, idempotency, llm-judge, payments, pick-path, postgresql, refunds, rewardkit, stripe, time-zones, warehouse, web-application, webhooks, zero-to-one | sample | 2026-12-21T09:57:38Z |
 
 ## Harbor format walkthrough
 

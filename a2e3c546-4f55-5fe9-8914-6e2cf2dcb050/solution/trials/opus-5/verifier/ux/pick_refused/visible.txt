@@ -1,0 +1,32 @@
+Pickpath
+Home
+Orders
+Waves
+New SKU
+Receive stock
+On-hand CSV
+Grace Okafor
+supervisor
+Sign out
+Wave 60
+Zone
+A
+Ship date
+2027-08-22
+Stops
+1
+Total distance
+64
+Pick path
+Stop 1 · bin A03-20-4
+
+VE5C231556 · lot <svg/onload=__fk_xss('lotcode')> · 2 units · order PP-000569 line 1 · open
+
+'><img src=x onerror=window.__fk_xss&&__fk_xss('skuname-sq')>
+
+That is not this task's bin. Go to bin A03-20-4 and confirm the pick there.
+Bin code
+Lot code
+Units picked (0 to 2)
+Confirm this pick
+Larder & Line Provisions · Secaucus DC

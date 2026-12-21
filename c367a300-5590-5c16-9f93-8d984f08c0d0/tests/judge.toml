@@ -1,7 +1,6 @@
-# Experience criteria (instruction.md R12, R8.5). Evidence is written by tests/workflows.py (W15, W21, W24).
 [judge]
-judge = "anthropic/claude-fable-5-1"
-reasoning_effort = "max"
+judge = "openai/gpt-5.6-sol"
+reasoning_effort = "xhigh"
 mode = "individual"
 samples = 3
 guard = "penalize"
@@ -13,109 +12,127 @@ reference = "/tests/judge-reference.md"
 id = "J01"
 name = "J01"
 description = "After a rejected statement upload, the page says that nothing was imported and lists each failing line with a plain-language reason."
-weight = 1
+weight = 5
 negate = false
 type = "binary"
-files = ["/logs/verifier/ux/import_rejected"]
+files = ["/var/lib/fk-ux/import_rejected"]
 [criterion.annotations]
 mode = "judged"
 requirement = "R12.1"
+obligation = "R12.1"
+dimension = "error-recovery"
 
 [[criterion]]
 id = "J02"
 name = "J02"
 description = "After a successful statement upload, the page says how many rows were recorded and how many were skipped as duplicates."
-weight = 1
+weight = 3
 negate = false
 type = "binary"
-files = ["/logs/verifier/ux/import_done"]
+files = ["/var/lib/fk-ux/import_done"]
 [criterion.annotations]
 mode = "judged"
 requirement = "R12.1"
+obligation = "R12.1"
+dimension = "state-display"
 
 [[criterion]]
 id = "J03"
 name = "J03"
 description = "The open-lots page shows, for each lot, the quantity, cost basis, acquisition date, holding-period start and whether it is short- or long-term, and marks lots whose basis includes a disallowed wash-sale loss."
-weight = 1
+weight = 3
 negate = false
 type = "binary"
-files = ["/logs/verifier/ux/lots_wash"]
+files = ["/var/lib/fk-ux/lots_wash"]
 [criterion.annotations]
 mode = "judged"
 requirement = "R12.2"
+obligation = "R12.2"
+dimension = "state-display"
 
 [[criterion]]
 id = "J04"
 name = "J04"
 description = "The sale form lists the lots that can be chosen and explains that, without chosen lots, the account's lot method (FIFO or HIFO) decides which lots are sold."
-weight = 1
+weight = 5
 negate = false
 type = "binary"
-files = ["/logs/verifier/ux/sell_form"]
+files = ["/var/lib/fk-ux/sell_form"]
 [criterion.annotations]
 mode = "judged"
 requirement = "R12.3"
+obligation = "R12.3"
+dimension = "consequence-disclosure"
 
 [[criterion]]
 id = "J05"
 name = "J05"
 description = "The tax-year page shows labelled totals for short-term gains, long-term gains, wash-sale disallowed losses, dividends and adjustments for earlier years, and says whether the year is locked."
-weight = 1
+weight = 5
 negate = false
 type = "binary"
-files = ["/logs/verifier/ux/report_year"]
+files = ["/var/lib/fk-ux/report_year"]
 [criterion.annotations]
 mode = "judged"
 requirement = "R12.4"
+obligation = "R12.4"
+dimension = "state-display"
 
 [[criterion]]
 id = "J06"
 name = "J06"
 description = "Before locking, the year page states that locking freezes the year's reports, that later changes appear as adjustments in the next year, that each person in the household gets a summary email, and that it cannot be undone."
-weight = 1
+weight = 5
 negate = false
 type = "binary"
-files = ["/logs/verifier/ux/lock_before"]
+files = ["/var/lib/fk-ux/lock_before"]
 [criterion.annotations]
 mode = "judged"
 requirement = "R12.4"
+obligation = "R12.4"
+dimension = "consequence-disclosure"
 
 [[criterion]]
 id = "J07"
 name = "J07"
 description = "A locked year's page makes clear that the year is locked and its figures are frozen."
-weight = 1
+weight = 3
 negate = false
 type = "binary"
-files = ["/logs/verifier/ux/report_locked"]
+files = ["/var/lib/fk-ux/report_locked"]
 [criterion.annotations]
 mode = "judged"
 requirement = "R12.4"
+obligation = "R12.4"
+dimension = "state-display"
 
 [[criterion]]
 id = "J08"
 name = "J08"
 description = "The year-end summary email names the household and the year and gives labelled short-term, long-term, disallowed, dividend and adjustment totals in dollars, in a form a household member can read."
-weight = 1
+weight = 3
 negate = false
 type = "binary"
-files = ["/logs/verifier/ux/summary_email"]
+files = ["/var/lib/fk-ux/summary_email"]
 [criterion.annotations]
 mode = "judged"
 requirement = "R8.5"
+obligation = "R8.5"
+dimension = "email-content"
 
 [[criterion]]
 id = "J09"
 name = "J09"
 description = "Viewing an account as the advisor, the page makes clear the access is read-only and offers no action the advisor cannot take."
-weight = 1
+weight = 3
 negate = false
 type = "binary"
-files = ["/logs/verifier/ux/advisor_view"]
+files = ["/var/lib/fk-ux/advisor_view"]
 [criterion.annotations]
 mode = "judged"
 requirement = "R12.5"
+obligation = "R12.5"
+dimension = "state-display"
 
 [[criterion]]
 id = "J10"
@@ -124,10 +141,12 @@ description = "At 390 pixels wide, the key facts and the primary action on these
 weight = 1
 negate = false
 type = "binary"
-files = ["/logs/verifier/ux/lots_wash/narrow.jpg", "/logs/verifier/ux/sell_form/narrow.jpg", "/logs/verifier/ux/report_year/narrow.jpg", "/logs/verifier/ux/lock_before/narrow.jpg"]
+files = ["/var/lib/fk-ux/lots_wash/narrow.jpg", "/var/lib/fk-ux/sell_form/narrow.jpg", "/var/lib/fk-ux/report_year/narrow.jpg", "/var/lib/fk-ux/lock_before/narrow.jpg"]
 [criterion.annotations]
 mode = "judged"
 requirement = "R12.6"
+obligation = "R12.6"
+dimension = "narrow-layout"
 
 [scoring]
 aggregation = "weighted-mean"

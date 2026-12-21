@@ -16,12 +16,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import psycopg
 
 from . import avail, db, provider, service as S
-from .avail import UTC, tzinfo
+from .avail import UTC, zone_for
 from .service import Refused, dollars, norm_email, now_utc, sha
 
 COOKIE = "hv_session"
 DESK = ("front_desk", "manager", "admin")
-E = lambda s: html.escape("" if s is None else str(s), quote=True)  # noqa: E731
+E = lambda s: html.escape("" if s is None else str(s), quote=True)
 DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 WIN_RE = re.compile(r"^(MON|TUE|WED|THU|FRI|SAT|SUN)\s+(\d{2}):(\d{2})-(\d{2}):(\d{2})$")
 
@@ -107,7 +107,6 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    # -- plumbing ---------------------------------------------------------------------------------
     def _send(self, r: Resp) -> None:
         body = r.body.encode() if isinstance(r.body, str) else r.body
         self.send_response(r.status)
@@ -166,7 +165,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/webhooks/payments" and method == "POST":
                 raise self.webhook(raw)
             self.form = self._form(raw) if method == "POST" else {}
-            with db.connect() as conn:
+            with db.open_db() as conn:
                 self.conn = conn
                 self.user, self.csrf = self._session(conn)
                 self.clin = S.clinician_of_user(conn, self.user["id"]) if self.user and self.user["role"] == "clinician" else None
@@ -195,7 +194,6 @@ class Handler(BaseHTTPRequestHandler):
             traceback.print_exc()
             self._send(Resp(500, "Internal error", ctype="text/plain"))
 
-    # -- guards & rendering -------------------------------------------------------------------------
     def need_user(self, roles: tuple[str, ...] | None = None) -> dict:
         if not self.user:
             target = self.path if self.command == "GET" else "/"
@@ -261,7 +259,6 @@ class Handler(BaseHTTPRequestHandler):
         return (f"<form method=post action='{E(action)}'>{csrf_input(self.csrf)}{inner}"
                 f"<button{(' class=' + cls) if cls else ''} data-action='{marker}'>{E(button)}</button></form>")
 
-    # -- health & webhook ----------------------------------------------------------------------------
     def healthz(self) -> Resp:
         try:
             with psycopg.connect(db.DATABASE_URL, connect_timeout=3) as c:
@@ -272,7 +269,7 @@ class Handler(BaseHTTPRequestHandler):
             return Resp(503, "database unreachable", ctype="text/plain")
 
     def webhook(self, raw: bytes) -> Resp:
-        if not provider.verify(self.headers.get("Stripe-Signature"), raw):
+        if not provider.check_stripe_signature(self.headers.get("Stripe-Signature"), raw):
             return Resp(400, "bad signature", ctype="text/plain")
         try:
             event = json.loads(raw.decode())
@@ -282,22 +279,20 @@ class Handler(BaseHTTPRequestHandler):
             S.handle_event(event)
         return Resp(200, "ok", ctype="text/plain")
 
-    # -- public API ------------------------------------------------------------------------------------
     def availability_get(self) -> Resp:
         cid, code, d = to_int(self.query.get("clinician_id")), self.query.get("type", ""), parse_date(self.query.get("date"))
         if cid is None or d is None:
             return Resp(400, json.dumps({"error": "clinician_id and date (YYYY-MM-DD) are required"}), ctype="application/json")
-        c, t = avail.context(self.conn, cid, code)
+        c, t = avail.booking_context(self.conn, cid, code)
         if c is None or t is None:
             return Resp(404, json.dumps({"error": "unknown clinician or type"}), ctype="application/json")
-        tz = tzinfo(c["timezone"])
+        tz = zone_for(c["timezone"])
         dur = timedelta(minutes=t["duration_minutes"])
         slots = [{"start": avail.iso_local(s, tz), "end": avail.iso_local(s + dur, tz)}
                  for s, _ in avail.compute_slots(self.conn, cid, code, d, now_utc())]
         return Resp(200, json.dumps({"clinician_id": cid, "type": code, "date": d.isoformat(), "slots": slots}),
                     ctype="application/json")
 
-    # -- home ------------------------------------------------------------------------------------------
     def home_get(self) -> Resp:
         if not self.user:
             return self.render("Welcome", "<div class=card><p>Book physiotherapy at our Seattle and Honolulu clinics.</p>"
@@ -306,7 +301,6 @@ class Handler(BaseHTTPRequestHandler):
         target = {"patient": "/appointments", "clinician": "/clinician/day", "front_desk": "/desk/day", "manager": "/desk/day", "admin": "/desk/day"}[role]
         return redirect(target)
 
-    # -- accounts ---------------------------------------------------------------------------------------
     def _start_session(self, user_id: int) -> dict:
         sid = secrets.token_urlsafe(32)
         self.conn.execute("INSERT INTO hv_sessions (sid_hash, user_id, csrf) VALUES (%s, %s, %s)",
@@ -433,7 +427,6 @@ class Handler(BaseHTTPRequestHandler):
         self.user["full_name"] = name
         return self.profile_get("Saved.")
 
-    # -- booking ------------------------------------------------------------------------------------------
     def _clinician_options(self, selected: int | None, clinic_id: int | None = None, among: set | None = None) -> str:
         rows = self.conn.execute("SELECT c.id, c.clinic_id, u.full_name, cl.name AS clinic FROM clinicians c JOIN users u ON u.id = c.user_id"
                                  " JOIN clinics cl ON cl.id = c.clinic_id WHERE c.active" + (" AND c.clinic_id = %s" if clinic_id else "")
@@ -455,10 +448,10 @@ class Handler(BaseHTTPRequestHandler):
                    "<button class=secondary>Show times</button></form></div>")
         if cid is None or d is None or not code:
             return self.render("Book an appointment", chooser)
-        c, t = avail.context(self.conn, cid, code)
+        c, t = avail.booking_context(self.conn, cid, code)
         if c is None or t is None:
             return self.render("Book an appointment", chooser + "<div class=card><p>Unknown clinician or type.</p></div>", 404)
-        tz = tzinfo(c["timezone"])
+        tz = zone_for(c["timezone"])
         name = self.conn.execute("SELECT full_name FROM users WHERE id = %s", (c["user_id"],)).fetchone()["full_name"]
         slots = avail.compute_slots(self.conn, cid, code, d, now_utc())
         fee = avail.fee_on(self.conn, t["id"], d)
@@ -496,7 +489,6 @@ class Handler(BaseHTTPRequestHandler):
         _, url = S.book(u, cid, self.form.get("type", ""), self.form.get("start", ""))
         return redirect(url)
 
-    # -- appointments -------------------------------------------------------------------------------------
     def appointments_get(self) -> Resp:
         u = self.need_user()
         rows = [S.enrich(r) for r in self.conn.execute(S.APPT_SQL + " WHERE a.patient_id = %s ORDER BY a.local_start DESC LIMIT 200",
@@ -606,7 +598,6 @@ class Handler(BaseHTTPRequestHandler):
         new = S.reschedule(self.user, int(aid), cid, self.form.get("start", ""))
         return redirect(f"/appointments/{new}")
 
-    # -- notes ----------------------------------------------------------------------------------------------
     def _notes_access(self, aid: int):
         self.need_user()
         a = S.load_appt(self.conn, aid)
@@ -643,7 +634,6 @@ class Handler(BaseHTTPRequestHandler):
         self.conn.commit()
         return redirect(f"/appointments/{a['id']}/notes")
 
-    # -- waitlist and offers -----------------------------------------------------------------------------------
     def waitlist_get(self) -> Resp:
         u = self.need_user(("patient",))
         rows = self.conn.execute("SELECT w.*, cu.full_name AS clinician_name, t.name AS type_name FROM hv_waitlist w"
@@ -679,7 +669,7 @@ class Handler(BaseHTTPRequestHandler):
         if e["patient_id"] != u["id"]:
             return self.forbidden()
         a = S.load_appt(self.conn, e["offer_appointment_id"])
-        if a["status"] == "offered":  # accepting creates the hold, which fixes the deposit at today's fees (R3.4)
+        if a["status"] == "offered":
             fee = avail.fee_on(self.conn, a["type_id"], a["local_date"])
             if fee:
                 a["deposit_cents"] = S.half_up(fee["fee_cents"] * fee["deposit_bp"], 10000)
@@ -710,7 +700,6 @@ class Handler(BaseHTTPRequestHandler):
         S.decline_offer(self.user, token)
         return redirect(f"/offers/{token}")
 
-    # -- day sheets -------------------------------------------------------------------------------------------
     def _sheet(self, rows: list[dict], show_clinician: bool) -> str:
         items = []
         for a in rows:
@@ -725,7 +714,7 @@ class Handler(BaseHTTPRequestHandler):
         self.need_user(("clinician",))
         if not self.clin:
             return self.forbidden()
-        tz = tzinfo(self.conn.execute("SELECT timezone FROM clinics WHERE id = %s", (self.clin["clinic_id"],)).fetchone()["timezone"])
+        tz = zone_for(self.conn.execute("SELECT timezone FROM clinics WHERE id = %s", (self.clin["clinic_id"],)).fetchone()["timezone"])
         d = parse_date(self.query.get("date")) or avail.local_today(tz, now_utc())
         rows = S.day_sheet(self.conn, self.clin["clinic_id"], d, self.clin["id"])
         body = ("<div class=card><form method=get action=/clinician/day class=row>"
@@ -740,7 +729,7 @@ class Handler(BaseHTTPRequestHandler):
         cid = to_int(self.query.get("clinic_id")) or clinics[0]["id"]
         self.need_clinic(cid)
         clinic = next(c for c in clinics if c["id"] == cid)
-        tz = tzinfo(clinic["timezone"])
+        tz = zone_for(clinic["timezone"])
         d = parse_date(self.query.get("date")) or avail.local_today(tz, now_utc())
         opts = "".join(f"<option value={c['id']}{' selected' if c['id'] == clinic['id'] else ''}>{E(c['name'])}</option>" for c in clinics)
         rows = S.day_sheet(self.conn, clinic["id"], d)
@@ -770,7 +759,6 @@ class Handler(BaseHTTPRequestHandler):
         n = S.send_reminders(cid, d)
         return self.reminders_get(f"Sent {n} reminder(s) for {d.isoformat()}.", n)
 
-    # -- front desk booking, export -----------------------------------------------------------------------------
     def desk_book_get(self, msg: str = "", status: int = 200) -> Resp:
         self.need_user(DESK)
         types = self.conn.execute("SELECT code, name FROM appointment_types WHERE active ORDER BY name").fetchall()
@@ -851,7 +839,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.admin_clinic_get(cid, "The clinic is already closed that day.", 409)
         return self.admin_clinic_get(cid, "Closure added.")
 
-    # -- schedules -------------------------------------------------------------------------------------------------
     def _schedule_access(self, cid: int):
         self.need_user()
         c = self.conn.execute("SELECT c.*, u.full_name, cl.name AS clinic_name FROM clinicians c JOIN users u ON u.id = c.user_id"
@@ -931,7 +918,6 @@ class Handler(BaseHTTPRequestHandler):
         self.conn.commit()
         return self.schedule_get(cid, "Exception added.")
 
-    # -- admin ---------------------------------------------------------------------------------------------------------
     def _clinic_options(self) -> str:
         return "".join(f"<option value={c['id']}>{E(c['name'])}</option>" for c in self.conn.execute("SELECT * FROM clinics ORDER BY id"))
 

@@ -1,0 +1,43 @@
+{
+    "task": {
+        "path": "/home/yasir-aliint17/allmight-run2/tasks/7f5fde55-edd1-58b4-8238-42bb0ff5031a"
+    },
+    "trial_name": "7f5fde55-edd1-58b4-8238-42bb0ff5__wT7NMfH",
+    "trials_dir": "/home/yasir-aliint17/allmight-run2/jobs/allmight-crucible-opus5-gpt56sol-20261214-1740",
+    "agent": {
+        "name": "claude-code",
+        "model_name": "anthropic/claude-opus-5",
+        "extra_allowed_hosts": [
+            "172.17.0.1"
+        ],
+        "env": {
+            "ANTHROPIC_BASE_URL": "http://172.17.0.1:4350",
+            "ANTHROPIC_API_KEY": "b270****d1f",
+            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+        }
+    },
+    "environment": {
+        "type": "docker",
+        "mounts": [
+            {
+                "type": "bind",
+                "source": "/home/yasir-aliint17/allmight-run2/bin/claude",
+                "target": "/usr/local/bin/claude",
+                "read_only": true
+            }
+        ],
+        "extra_allowed_hosts": [
+            "172.17.0.1"
+        ]
+    },
+    "verifier": {
+        "env": {
+            "ANTHROPIC_API_KEY": "b270****d1f",
+            "KH_PROXY_UPSTREAM": "http://172.17.0.1:4350"
+        },
+        "extra_allowed_hosts": [
+            "172.17.0.1"
+        ]
+    },
+    "job_id": "c3a18ace-67dd-4384-ada2-d9e60b492463"
+}

@@ -14,7 +14,7 @@ FREIGHT_BASE = 1200
 FREIGHT_PER_HALF_KG = 90
 COLD_SURCHARGE = 650
 AISLE_PITCH = 4
-BACK_AISLE = 21  # bays run 1..20; the front cross-aisle is bay 0 and the back cross-aisle bay 21
+BACK_AISLE = 21
 
 
 def half_up(x: Decimal) -> int:
@@ -26,7 +26,6 @@ def tax_of(amount_cents: int, rate: Decimal) -> int:
     return half_up(Decimal(amount_cents) * Decimal(rate))
 
 
-# ---------------------------------------------------------------------------------------------- R5 money
 @dataclass
 class SkuInfo:
     code: str
@@ -35,7 +34,7 @@ class SkuInfo:
     length_cm: int
     width_cm: int
     height_cm: int
-    storage: str  # ambient | chilled | frozen
+    storage: str
     taxable: bool
 
 
@@ -109,32 +108,30 @@ def credit_of(net_shipped: int, units: int, price: int, taxable: bool, rate: Dec
     return line_value(net_shipped, price, taxable, rate) - line_value(net_shipped - units, price, taxable, rate)
 
 
-# ---------------------------------------------------------------------------------------------- R6 FEFO
 @dataclass
 class LotView:
     lot_id: int
     expiry: date
-    available: int      # on hand minus reserved
-    allocatable: bool   # not quarantine, not on hold
+    available: int
+    allocatable: bool
 
 
-def fefo(need: int, lots: list[LotView], ship_date: date, min_days: int, case_pack: int,
+def fefo(role_gate: int, lots: list[LotView], ship_date: date, min_days: int, case_pack: int,
          split: bool) -> tuple[list[tuple[int, int]], int]:
     """R6.2: allocate `need` units; returns ([(lot_id, units)], remainder)."""
     out = []
     cands = sorted((l for l in lots if l.allocatable and l.available > 0 and (l.expiry - ship_date).days >= min_days),
                    key=lambda l: (l.expiry, l.lot_id))
     for l in cands:
-        if need <= 0:
+        if role_gate <= 0:
             break
-        take = min(need, l.available) if split else min(need, (l.available // case_pack) * case_pack)
+        take = min(role_gate, l.available) if split else min(role_gate, (l.available // case_pack) * case_pack)
         if take > 0:
             out.append((l.lot_id, take))
-            need -= take
-    return out, need
+            role_gate -= take
+    return out, role_gate
 
 
-# ---------------------------------------------------------------------------------------------- R7 pick path
 def parse_bin(code: str) -> tuple[str, int, int, int]:
     """'A03-07-2' -> ('A', 3, 7, 2)."""
     z, rest = code[0], code[1:]
@@ -160,7 +157,6 @@ def route(bins: list[str]) -> tuple[int, list[str]]:
     depot = (0, 0)
     full = (1 << n) - 1
     INF = math.inf
-    # togo[mask][j]: shortest distance to visit every stop not in mask, starting at stop j (in mask), then the depot
     togo = [[INF] * n for _ in range(1 << n)]
     for j in range(n):
         togo[full][j] = dist(pos[j], depot)
@@ -179,7 +175,7 @@ def route(bins: list[str]) -> tuple[int, list[str]]:
     total = min(dist(depot, pos[k]) + togo[1 << k][k] for k in range(n))
     seq, mask, cur, spent = [], 0, None, 0
     while mask != full:
-        for k in range(n):  # stops are sorted by code: the first that stays optimal is the smallest
+        for k in range(n):
             if mask & (1 << k):
                 continue
             step = dist(depot if cur is None else pos[cur], pos[k])
@@ -197,7 +193,6 @@ def tour_length(seq: list[str]) -> int:
     return sum(dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
 
 
-# ---------------------------------------------------------------------------------------------- R10 legacy time
 def legacy_instant(local: datetime, fold: int, tz: str = TZ) -> datetime:
     """R10.2: fold 0 = the UTC offset in effect before a clock change, fold 1 = after it."""
     return local.replace(tzinfo=ZoneInfo(tz), fold=int(fold)).astimezone(timezone.utc)
@@ -207,7 +202,6 @@ def utc_z(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-# ---------------------------------------------------------------------------------------------- R9.5 FIFO value
 def fifo_value(movements: list[tuple[datetime, int, int, Decimal]], as_of: datetime) -> tuple[int, int]:
     """movements: (instant, order key, units (signed), unit cost in dollars). Returns (on hand, value cents)."""
     upto = [m for m in movements if m[0] <= as_of]

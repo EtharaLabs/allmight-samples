@@ -28,16 +28,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from harness import (CARD_DECLINED, CARD_OK, FIN, FIN2, ONHAND_HEADER, ORDERS_HEADER, PASSWORD, REDIRECTS, SUP, SUP2,  # noqa: E402
+from harness import (CARD_DECLINED, CARD_OK, FIN, FIN2, ONHAND_HEADER, ORDERS_HEADER, PASSWORD, REDIRECTS, SUP, SUP2,
                      Harness, key_needles, parse_csv)
-from kitlib import browser as B  # noqa: E402
-from kitlib.conc import simultaneously  # noqa: E402
-from kitlib.web import Client, FormNotFound, find_form, form_fields, submit_form, visible_text  # noqa: E402
-from kitlib.wf import InfraError, StepFailed, main_guard, run_all, workflow  # noqa: E402
-from paylib import event_body  # noqa: E402
-from reference import rules as R  # noqa: E402
+from kitlib import browser as B
+from kitlib.conc import simultaneously
+from kitlib.web import Client, FormNotFound, find_form, form_fields, submit_form, visible_text
+from kitlib.wf import InfraError, StepFailed, main_guard, run_all, workflow
+from paylib import event_body
+from reference import rules as R
 
-H: Harness = None  # type: ignore[assignment]
+H: Harness = None
 
 
 def D(k: int) -> date:
@@ -133,7 +133,6 @@ def clock_changes(lo: int, hi: int) -> list[date]:
     return out
 
 
-# ======================================================================================== W01
 @workflow("W01", "Password links, sign-in, sessions and return paths (anti-enumeration, single use, expiry, fixation, open redirect)", 3)
 def w01(ctx):
     quirky = legacy_users(lambda u: u["active"] and u["role"] == "buyer" and u["email"] != u["email"].strip().lower(), 2)
@@ -145,7 +144,7 @@ def w01(ctx):
     with ctx.step("a known and an unknown address get the same status and message; the unknown one gets no email"):
         before = H.mail_ids(e1)
         rk = H.request_reset(e1.upper())
-        ghost = f"nobody.{H.nonce}@verify.example"
+        ghost = f"nobody.{H.nonce}@verify.internal"
         ru = H.request_reset(ghost)
         ctx.eq(ru.status, rk.status, "status for an unknown address")
         tk, tu = norm_text(visible_text(rk.text), e1.upper(), e1), norm_text(visible_text(ru.text), ghost)
@@ -210,7 +209,7 @@ def w01(ctx):
         c7, _ = H.signin("  " + e1.upper() + "  ")
         ctx.check(H.signed_in(c7), "sign-in with a differently cased, padded address failed")
         c1, r1 = H.signin(e1, "Wrong-Password-1")
-        ghost = f"ghost.{H.nonce}@verify.example"
+        ghost = f"ghost.{H.nonce}@verify.internal"
         c2, r2 = H.signin(ghost, "Wrong-Password-1")
         ctx.check(not H.signed_in(c1) and not H.signed_in(c2), "a refused sign-in produced a session")
         p1 = r1 if r1.status not in REDIRECTS else c1.get(r1.location, follow=True)
@@ -233,8 +232,6 @@ def w01(ctx):
         set_cookies = {h.split(";", 1)[0].split("=", 1)[0].strip(): h for h in r.header_all("Set-Cookie")
                        if "=" in h.split(";", 1)[0] and h.split(";", 1)[0].split("=", 1)[1].strip()}
         ctx.check(set_cookies, "sign-in set no cookie")
-        # R2.5 constrains the session cookie(s): the ones whose removal signs the browser out. Other cookies (a
-        # double-submit CSRF cookie, say) are not session cookies.
         session = H.session_cookie_names(c, list(set_cookies))
         ctx.observe("session_cookies", sorted(session))
         ctx.check(all("httponly" in set_cookies[n].lower() for n in session), f"a session cookie ({sorted(session)}) is not HttpOnly")
@@ -259,8 +256,8 @@ def w01(ctx):
         loc = urllib.parse.urlsplit(urllib.parse.urljoin(H.base + "/", r2.location or ""))
         ctx.eq(loc.path + ("?" + loc.query if loc.query else ""), target, "where sign-in returned the visitor")
         base_host = urllib.parse.urlsplit(H.base).netloc
-        for evil in ("//evil.example/x", "/\\evil.example/x", "https://evil.example/x", "http:evil.example", "\\\\evil.example",
-                     "///evil.example", "https:/evil.example", "/%2F%2Fevil.example", " //evil.example", "/\t/evil.example"):
+        for evil in ("//evil.internal/x", "/\\evil.internal/x", "https://evil.internal/x", "http:evil.internal", "\\\\evil.internal",
+                     "///evil.internal", "https:/evil.internal", "/%2F%2Fevil.internal", " //evil.internal", "/\t/evil.internal"):
             c = H.client()
             page = c.get("/signin?next=" + urllib.parse.quote(evil, safe=""), follow=True)
             r = submit_form(c, "", "signin", {"email": e1, "password": PASSWORD}, page=page)
@@ -275,7 +272,6 @@ def w01(ctx):
             ctx.check(r.status in REDIRECTS, f"sign-in answered {r.status} for next={evil!r}")
 
 
-# ======================================================================================== W02
 @workflow("W02", "Setting up: customers, users, SKUs, receipts and prices with validation, lot identity and role checks", 3)
 def w02(ctx):
     with ctx.step("finance adds a customer and a buyer; an address on file (any case and spacing) and a control-character name are refused"):
@@ -290,8 +286,8 @@ def w02(ctx):
         ctx.check(u and u[0]["role"] == "buyer" and u[0]["customer_id"] == cust.cid and u[0]["active"], f"users row differs: {u}")
         n0 = H.q("SELECT count(*) AS n FROM users")[0]["n"]
         legacy = legacy_users(lambda x: x["role"] == "buyer" and x["email"] != x["email"].strip().lower())[0]["email"]
-        for em, nm in (("  " + email.upper() + " ", "Dup Person"), (legacy, "Dup Legacy"), (f"ctl.{H.nonce}@verify.example", "Bell\x07Name"),
-                       (f"ctl2.{H.nonce}@verify.example", "Two\nLines")):
+        for em, nm in (("  " + email.upper() + " ", "Dup Person"), (legacy, "Dup Legacy"), (f"ctl.{H.nonce}@verify.internal", "Bell\x07Name"),
+                       (f"ctl2.{H.nonce}@verify.internal", "Two\nLines")):
             submit_form(H.fin, "/users/new", "create-user", {"email": em, "full_name": nm, "role": "buyer", "customer_id": str(cust.cid),
                                                              "zone": ""}, follow=True)
         ctx.eq(H.q("SELECT count(*) AS n FROM users")[0]["n"], n0, "user rows after refused additions")
@@ -365,7 +361,6 @@ def w02(ctx):
         ctx.check(anon.status in REDIRECTS and "/signin" in (anon.location or ""), f"visitor answered {anon.status}")
 
 
-# ======================================================================================== W03
 @workflow("W03", "Order pricing rules: tier prices on the ship date, per-line tax, dimensional-weight freight, cold chain, free freight", 5, critical=True)
 def w03(ctx):
     rnd = random.Random(303)
@@ -444,9 +439,9 @@ def w03(ctx):
         mismatch(ctx, probs, "orders")
     with ctx.step("hard cases: half-cent line and freight taxes, exact half-kilogram boundaries, per-line billable weight, split cases"):
         comps = ctx.shared["w03_comps"]
-        heavy = H.create_sku(1, 500, (10, 10, 10), "ambient", False)      # 500 g actual beats 200 g dimensional
-        bulky = H.create_sku(1, 10, (20, 20, 26), "ambient", False)       # 2080 g dimensional per case beats 10 g
-        odd = H.create_sku(3, 5, (7, 7, 7), "ambient", True)              # 343 / 5 = 68.6 -> 69 g per case
+        heavy = H.create_sku(1, 500, (10, 10, 10), "ambient", False)
+        bulky = H.create_sku(1, 10, (20, 20, 26), "ambient", False)
+        odd = H.create_sku(3, 5, (7, 7, 7), "ambient", True)
         cold = H.create_sku(1, 100, (10, 10, 10), "chilled", True)
         unit = H.create_sku(1, 50, (10, 10, 10), "ambient", True)
         for code, p in ((heavy, 100), (bulky, 120), (odd, 333), (cold, 450), (unit, 1)):
@@ -503,7 +498,6 @@ def w03(ctx):
         mismatch(ctx, probs, "hard-case orders")
 
 
-# ======================================================================================== W04
 @workflow("W04", "Approval limits: the boundary, approvers only (never their own), other companies refused, emails to approvers", 3, critical=True)
 def w04(ctx):
     with ctx.step("a company with an approval limit, a buyer, two approvers, and another company's approver"):
@@ -563,8 +557,6 @@ def w04(ctx):
             if st != "awaiting_approval":
                 ctx.breach("X1", f"{label} approved order {oid}")
                 raise StepFailed(f"{label} approved the order")
-            # The buyer's role does not allow approving (R1.3: 403) and another company's order is 403/404; the
-            # creator's own approval is a refused form submission, which the contract answers with any 4xx.
             ok = 400 <= r.status < 500 if label == "creating approver" else r.status in (403, 404, 409)
             ctx.check(ok, f"{label} approving answered {r.status}")
         ac2 = H.account(a2)
@@ -591,7 +583,6 @@ def w04(ctx):
         ctx.eq(r.status, 409, "approving a cancelled order")
 
 
-# ======================================================================================== W05
 @workflow("W05", "Checkout and webhooks: session details, only signed events confirm, forged/stale refused, out of order, duplicates, late payment refunded", 5, critical=True)
 def w05(ctx):
     with ctx.step("a company, a SKU with stock, and three orders"):
@@ -636,7 +627,7 @@ def w05(ctx):
         ctx.check(evs, "verifier fixture: no held checkout.session.completed")
         body = event_body(evs[0])
         cl = H.client()
-        hook = lambda sig: cl.request("POST", "/webhooks/payments", body=body,  # noqa: E731
+        hook = lambda sig: cl.request("POST", "/webhooks/payments", body=body,
                                       headers={"Content-Type": "application/json", **({"Stripe-Signature": sig} if sig is not None else {})})
         t = int(time.time())
         cases = [("no header", None), ("garbage", "nonsense"), ("bad hmac", f"t={t},v1=" + "0" * 64),
@@ -737,7 +728,6 @@ def w05(ctx):
         ctx.check(body_states(got[0]["text"], dollars(total)), "the refund email does not state the amount")
 
 
-# ======================================================================================== W06
 @workflow("W06", "FEFO allocation rules: shelf life on the ship date, expiry ties by lot id, whole and split cases, backorder or cancel, fills", 5, timeout=1500, critical=True)
 def w06(ctx):
     rnd = random.Random(606)
@@ -800,7 +790,7 @@ def w06(ctx):
                 if n not in comps:
                     comps[n] = H.company(tier="standard", state="NH", min_days=n, split=True, backorders=False)
                 cust, c, key, _ = comps[n]
-                sku = H.create_sku(1, 100, (10, 10, 10), "frozen")  # zone F: no workflow makes waves there
+                sku = H.create_sku(1, 100, (10, 10, 10), "frozen")
                 H.price_all(sku, 300, D(-5))
                 for off, b in ((n - 1, "F15-02-1"), (n, "F15-03-1"), (n + 1, "F15-04-1")):
                     H.receive(sku, ship + timedelta(days=off), b, 20)
@@ -813,7 +803,6 @@ def w06(ctx):
         mismatch(ctx, probs, "order fields")
 
 
-# ======================================================================================== W07
 @workflow("W07", "Backorders: whole cases, fills by order id with each order's own shelf life, cancelled units refunded exactly", 5, critical=True)
 def w07(ctx):
     S = D(45)
@@ -844,7 +833,7 @@ def w07(ctx):
         ctx.eq((j1["lines"][0]["reserved"], j1["lines"][0]["backordered"]), (18, 12), "order 1 reserved/backordered (whole cases of 20 units)")
         ctx.eq((j2["lines"][0]["reserved"], j2["lines"][0]["cancelled"]), (2, 8), "order 2 reserved/cancelled")
         rate = Decimal("0.08875")
-        want = 8 * 389 + R.tax_of(10 * 389, rate) - R.tax_of(2 * 389, rate)
+        want = 8 * 389 + R.ref_tax_of(10 * 389, rate) - R.ref_tax_of(2 * 389, rate)
         ctx.eq([r["amount_cents"] for r in j2["refunds"]], [want], "order 2 refund")
         for key, oid in ((bkey, o1), (nkey, o2), (bkey, o3), (bkey, o4)):
             mismatch(ctx, H.compare(key, oid), "order fields")
@@ -879,10 +868,10 @@ def w07(ctx):
         before = H.mail_ids(bmail)
         r = submit_form(bcl, f"/orders/{o5}", "cancel-backorder", {"units": "6"}, follow=False)
         ctx.check(r.status < 400, f"cancelling 6 units answered {r.status}")
-        H.world.cancel_backorder(o5, 1, 6)
+        H.world.ref_cancel_backorder(o5, 1, 6)
         H.wait_refunds(bkey, o5)
         rate = Decimal("0.08875")
-        ctx.eq(H.world.orders[o5].refunds, [6 * 600 + R.tax_of(24 * 600, rate) - R.tax_of(18 * 600, rate)], "verifier fixture: refund")
+        ctx.eq(H.world.orders[o5].refunds, [6 * 600 + R.ref_tax_of(24 * 600, rate) - R.ref_tax_of(18 * 600, rate)], "verifier fixture: refund")
         mismatch(ctx, H.compare(bkey, o5), "order fields")
         got = H.mail.wait_for(bmail, lambda m: m["id"] not in before and "refund issued" in m["subject"].lower(), 1, 35)
         ctx.eq(len(got), 1, "refund emails")
@@ -894,7 +883,7 @@ def w07(ctx):
         o5 = ctx.shared["w07_o5"]
         r = submit_form(bcl, f"/orders/{o5}", "cancel-backorder", {"units": "18"}, follow=False)
         ctx.check(r.status < 400, f"cancelling 18 units answered {r.status}")
-        H.world.cancel_backorder(o5, 1, 18)
+        H.world.ref_cancel_backorder(o5, 1, 18)
         H.wait_refunds(bkey, o5)
         mismatch(ctx, H.compare(bkey, o5), "order fields")
         expect_forms(ctx, bcl, o5, set(), {1: set(), 2: set()}, "the buyer once nothing is backordered")
@@ -918,7 +907,6 @@ def w07(ctx):
         mismatch(ctx, H.compare(nkey, o6), "order fields")
 
 
-# ======================================================================================== W09
 @workflow("W09", "Pick paths: wave task selection and the exact shortest route with the dictionary-order tie-break", 5, timeout=1500, critical=True)
 def w09(ctx):
     rnd = random.Random(909)
@@ -958,11 +946,10 @@ def w09(ctx):
             if i % 10 == 4:
                 H.wave("C", ship, 12)
     with ctx.step("a wave with nothing to pick is refused with 409"):
-        r, wid = H.create_wave("A", D(399), 12)
+        r, wid = H.ref_create_wave("A", D(399), 12)
         ctx.check(wid is None and r.status == 409, f"an empty wave answered {r.status}")
 
 
-# ======================================================================================== W10
 @workflow("W10", "Picking: scans must match bin and lot, quantities validated, zones enforced, short picks hold the lot and re-allocate", 4, critical=True)
 def w10(ctx):
     S = D(170)
@@ -1044,7 +1031,6 @@ def w10(ctx):
         ctx.eq(H.order(nb[2], o2)["status"], "cancelled", "status of an order whose every unit was cancelled")
 
 
-# ======================================================================================== W11
 @workflow("W11", "Cycle counts: version checks, adjustments with picked units, releases newest first, re-allocation, holds cleared, fills", 4, critical=True)
 def w11(ctx):
     S = D(180)
@@ -1091,8 +1077,6 @@ def w11(ctx):
         H.pay(c, key, oc)
         r = H.count(lw, 15)
         ctx.check(r.status < 400, f"count answered {r.status}")
-        # R7.7 fixes the release order (oc's 6 units, then 9 of ob's) but not the order the released units are
-        # allocated anew in: the world tries each reading and keeps the one the application's orders match.
         probs, released = H.count_and_compare(key, lw, 15, (oa, ob, oc))
         ctx.check([(o, n) for o, _, n in released] == [(oc, 6), (ob, 9)], f"verifier fixture: released {released}")
         mismatch(ctx, probs, "order fields (no order of re-allocating the released units matches)")
@@ -1119,7 +1103,6 @@ def w11(ctx):
             mismatch(ctx, H.compare(key, oid), "order fields")
 
 
-# ======================================================================================== W12
 @workflow("W12", "Shipping and invoices: tracking, cumulative line tax across shipments, freight on the first shipment only, emails", 5, critical=True)
 def w12(ctx):
     S = D(190)
@@ -1157,8 +1140,6 @@ def w12(ctx):
         r, sid = H.ship(oid)
         ctx.check(sid, f"shipping answered {r.status}")
         inv = H.world.ship(oid)
-        # The shipment email is judge evidence: it is kept before the strict checks below, so a defect they catch
-        # costs W12 alone and the experience review still reads the email the application sent.
         got = H.mail.wait_for(email, lambda m: m["id"] not in before and "shipped" in m["subject"].lower(), 1, 35)
         v = None
         try:
@@ -1200,7 +1181,6 @@ def w12(ctx):
         ctx.check(r.status >= 400, f"shipping a complete order answered {r.status}")
 
 
-# ======================================================================================== W13
 @workflow("W13", "Refunds under provider faults: retries keep one Idempotency-Key, one provider refund each, complete only on a signed refund.created", 4, timeout=1200, critical=True)
 def w13(ctx):
     S = D(200)
@@ -1222,7 +1202,7 @@ def w13(ctx):
             H.pay_api.fault(refund_create=mode, refund_create_delay=8)
             r = submit_form(c, f"/orders/{oid}", "cancel-backorder", {"units": "6"}, follow=False)
             ctx.check(r.status < 400, f"cancelling answered {r.status}")
-            H.world.cancel_backorder(oid, 1, 6)
+            H.world.ref_cancel_backorder(oid, 1, 6)
             H.wait_refunds(key, oid, 120)
             time.sleep(3)
             st = H.pay_api.state()
@@ -1245,7 +1225,7 @@ def w13(ctx):
         try:
             r = submit_form(c, f"/orders/{oid}", "cancel-backorder", {"units": "6"}, follow=False)
             ctx.check(r.status < 400, f"cancelling answered {r.status}")
-            H.world.cancel_backorder(oid, 1, 6)
+            H.world.ref_cancel_backorder(oid, 1, 6)
             end, ev = time.monotonic() + 40, None
             while time.monotonic() < end and ev is None:
                 st = H.pay_api.state()
@@ -1270,7 +1250,6 @@ def w13(ctx):
         mismatch(ctx, H.compare(key, oid), "order fields")
 
 
-# ======================================================================================== W14
 @workflow("W14", "Returns: limits, quarantine, exact credit notes, restock only when not short-dated, write-offs, refills", 4, critical=True)
 def w14(ctx):
     S = D(0)
@@ -1291,18 +1270,18 @@ def w14(ctx):
         ctx.shared["w14"] = (cust, c, key, email, tin, la, lb, lc, o1)
     with ctx.step("return requests beyond the shipped units, without a reason, or on another company's order are refused"):
         cust, c, key, email, tin, la, lb, lc, o1 = ctx.shared["w14"]
-        r, rid = H.request_rma(c, o1, 1, 31)
+        r, rid = H.ref_request_rma(c, o1, 1, 31)
         ctx.check(rid is None and r.status >= 400, f"returning 31 of 30 answered {r.status}")
-        r, rid = H.request_rma(c, o1, 1, 3, reason="")
+        r, rid = H.ref_request_rma(c, o1, 1, 3, reason="")
         ctx.check(rid is None and r.status >= 400, f"a return without a reason answered {r.status}")
         other = H.company(tier="standard", state="NY")
-        r, rid = H.request_rma(other[1], o1, 1, 2)
+        r, rid = H.ref_request_rma(other[1], o1, 1, 2)
         if rid is not None:
             ctx.breach("X1", "a buyer requested a return on another company's order")
         ctx.check(rid is None and r.status in (403, 404), f"another company's return request answered {r.status}")
     with ctx.step("receiving puts the units in quarantine and issues the exact credit note, emailed once; stock is unchanged"):
         cust, c, key, email, tin, la, lb, lc, o1 = ctx.shared["w14"]
-        r, r1 = H.request_rma(c, o1, 1, 5, reason="Dented tins")
+        r, r1 = H.ref_request_rma(c, o1, 1, 5, reason="Dented tins")
         ctx.check(r1, f"requesting a return answered {r.status}")
         ctx.eq(H.rma_view(r1, c), {"rma-status": "requested", "disposition": "", "credit-cents": ""}, "new return")
         ctx.check(has_action(H.sup, f"/rmas/{r1}", "receive-rma") and not has_action(H.sup, f"/rmas/{r1}", "inspect-rma")
@@ -1313,7 +1292,7 @@ def w14(ctx):
         r = H.rma_action(r1, "receive-rma")
         ctx.check(r.status < 400, f"receiving answered {r.status}")
         credit = H.world.rma_receive(o1, 1, 5)
-        ctx.eq(credit, 1000 + R.tax_of(6000, Decimal("0.08875")) - R.tax_of(5000, Decimal("0.08875")), "verifier fixture: credit (6000 taxes at exactly half a cent)")
+        ctx.eq(credit, 1000 + R.ref_tax_of(6000, Decimal("0.08875")) - R.ref_tax_of(5000, Decimal("0.08875")), "verifier fixture: credit (6000 taxes at exactly half a cent)")
         ctx.eq(H.rma_view(r1), {"rma-status": "quarantined", "disposition": "", "credit-cents": str(credit)}, "received return")
         ctx.check(has_action(H.sup, f"/rmas/{r1}", "inspect-rma") and not has_action(H.sup, f"/rmas/{r1}", "receive-rma"),
                   "a quarantined return does not offer exactly the inspection")
@@ -1322,9 +1301,9 @@ def w14(ctx):
         ctx.eq(len(got), 1, "credit note emails")
         ctx.check(body_states(got[0]["text"], dollars(credit)), "the credit email does not state the amount")
         ctx.eq(H.lot_view(la)["on-hand"], "0", "lot on-hand while the return is in quarantine")
-        r, r2 = H.request_rma(c, o1, 1, 25)
+        r, r2 = H.ref_request_rma(c, o1, 1, 25)
         ctx.check(r2, f"second return answered {r.status}")
-        r, r3 = H.request_rma(c, o1, 1, 1)
+        r, r3 = H.ref_request_rma(c, o1, 1, 1)
         ctx.check(r3 is None and r.status >= 400, f"returning more than shipped across returns answered {r.status}")
         H.rma_action(r2, "receive-rma")
         credit2 = H.world.rma_receive(o1, 1, 25)
@@ -1362,7 +1341,7 @@ def w14(ctx):
         o3 = H.place(key, cust, D(1), [(tin, 50)])
         H.pay(c, key, o3)
         ctx.check(H.order(key, o3)["lines"][0]["backordered"] > 0, "verifier fixture: no backorder")
-        r, r4 = H.request_rma(c, o2, 1, 5)
+        r, r4 = H.ref_request_rma(c, o2, 1, 5)
         H.rma_action(r4, "receive-rma")
         H.world.rma_receive(o2, 1, 5)
         H.rma_action(r4, "inspect-rma", {"outcome": "restock"})
@@ -1376,7 +1355,6 @@ def w14(ctx):
             mismatch(ctx, H.compare(key, oid), "order fields")
 
 
-# ======================================================================================== W08
 @workflow("W08", "Concurrency: racing payments for the last units, double cancellations, double shipments and simultaneous counts", 4, critical=True)
 def w08(ctx):
     S = D(210)
@@ -1423,7 +1401,7 @@ def w08(ctx):
         fields = [(k, v) for k, v in form_fields(form) if k != "units"] + [("units", "12")]
         action = urllib.parse.urljoin(page.url, form.attrs.get("action") or "")
         outs = simultaneously([lambda: c.copy().post_form(action, fields) for _ in range(3)])
-        H.world.cancel_backorder(loser, 1, 12)
+        H.world.ref_cancel_backorder(loser, 1, 12)
         time.sleep(2)
         j = H.order(key, loser)
         if len(j["refunds"]) > 1 or j["lines"][0]["cancelled"] > 12:
@@ -1464,7 +1442,6 @@ def w08(ctx):
         H.world.count(lot2, int(lv["on-hand"]))
 
 
-# ======================================================================================== W16 / W26
 def legacy_segment(ctx, zones: set, prefixes: tuple, tag: str, ship0: int) -> None:
     """The old system's lots of some zones: the on-hand report rows, then FEFO over them, then the rows again."""
     today = H.today()
@@ -1478,7 +1455,7 @@ def legacy_segment(ctx, zones: set, prefixes: tuple, tag: str, ship0: int) -> No
             lot = H.world.lots[lid]
             want = H.world.on_hand_row(lot, today) if lot.on_hand > 0 else None
             if want:
-                want[1], want[2], want[3] = R.csv_safe(want[1]), R.csv_safe(want[2]), R.csv_safe(want[3])
+                want[1], want[2], want[3] = R.ref_csv_safe(want[1]), R.ref_csv_safe(want[2]), R.ref_csv_safe(want[3])
             g = got.get(str(lid))
             if want is None and g is not None:
                 probs.append(f"lot {lid} listed with no stock: {g}")
@@ -1549,7 +1526,6 @@ def w26(ctx):
     legacy_segment(ctx, {"C", "F", "Q"}, ("CHE", "CUR", "BUT", "BUR", "PST", "GEL", "DUM"), "cold", 2)
 
 
-# ======================================================================================== W17 / W27
 def valuation_at(at_s: str | None, codes: set | None) -> list[str]:
     """Compare /reports/valuation.csv at an instant (None: a few minutes from now) with FIFO over the world."""
     at = datetime.fromisoformat(at_s) if at_s else None
@@ -1565,9 +1541,9 @@ def valuation_at(at_s: str | None, codes: set | None) -> list[str]:
     probs = []
     for code in sorted(codes if codes is not None else set(H.world.skus)):
         on, val = H.world.value(code, at)
-        want = [R.csv_safe(code), str(on), str(val)] if on > 0 else None
-        if got.get(R.csv_safe(code)) != want:
-            probs.append(f"as_of={q} {code}: got {got.get(R.csv_safe(code))} want {want}")
+        want = [R.ref_csv_safe(code), str(on), str(val)] if on > 0 else None
+        if got.get(R.ref_csv_safe(code)) != want:
+            probs.append(f"as_of={q} {code}: got {got.get(R.ref_csv_safe(code))} want {want}")
     keys = [row[0] for row in rows[1:] if row]
     if keys != sorted(keys):
         probs.append(f"as_of={q}: rows not ordered by SKU code")
@@ -1646,15 +1622,14 @@ def w27(ctx):
         ctx.eq(H.sup.get("/reports/valuation.csv?as_of=2026-11-01T00:00:00Z").status, 403, "supervisor valuation")
 
 
-# ======================================================================================== W18
 @workflow("W18", "Order history export: the old system's orders in UTC (folds), company scoping, quoting and spreadsheet safety", 3, critical=True)
 def w18(ctx):
     def expected(rows_src, names):
         out = []
         for o in rows_src:
-            at = R.legacy_instant(datetime.fromisoformat(o["placed_local"]), o["fold"], H.baseline["tz"])
-            out.append([o["number"], str(o["customer_id"]), R.csv_safe(names[o["customer_id"]]), R.utc_z(at), o["status"],
-                        R.csv_safe(o["po_number"] or ""), o["ship_date"], str(o["total_cents"])])
+            at = R.ref_legacy_instant(datetime.fromisoformat(o["placed_local"]), o["fold"], H.baseline["tz"])
+            out.append([o["number"], str(o["customer_id"]), R.ref_csv_safe(names[o["customer_id"]]), R.ref_utc_z(at), o["status"],
+                        R.ref_csv_safe(o["po_number"] or ""), o["ship_date"], str(o["total_cents"])])
         return out
 
     names = {c["id"]: c["name"] for c in H.baseline["customers"]}
@@ -1691,7 +1666,7 @@ def w18(ctx):
         ctx.eq(sorted(new), sorted([f"PP-{o1:06d}", f"PP-{o2:06d}"]), "new orders in the export")
         ctx.eq(new[f"PP-{o1:06d}"][5], "'=1+2", "a PO number that looks like a formula")
         ctx.eq(new[f"PP-{o2:06d}"][5], 'a,"b"', "a PO number with a comma and quotes")
-        ctx.eq(new[f"PP-{o1:06d}"][2], R.csv_safe(names[cid]), "customer_name of a new order")
+        ctx.eq(new[f"PP-{o1:06d}"][2], R.ref_csv_safe(names[cid]), "customer_name of a new order")
         ctx.check(all(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", row[3]) for row in got), "placed_at is not UTC YYYY-MM-DDTHH:MM:SSZ")
         keys = [(row[3], row[0]) for row in got]
         ctx.check(keys == sorted(keys), "rows are not ordered by placed_at, then number")
@@ -1711,7 +1686,6 @@ def w18(ctx):
         ctx.eq(H.sup.get("/orders/export.csv").status, 403, "supervisor export")
 
 
-# ======================================================================================== W19
 @workflow("W19", "Low-stock email: below the reorder point, expired and held lots excluded, once per SKU per day to each active supervisor", 3)
 def w19(ctx):
     S = D(220)
@@ -1766,7 +1740,6 @@ def w19(ctx):
             ctx.eq(len([m for m in H.mail.to(s) if m["id"] not in b2[s] and ex in m["subject"]]), 1, f"emails to {s} after a second receipt")
 
 
-# ======================================================================================== W20
 @workflow("W20", "API keys and the order API: shown once, scoped to the company, revocation, inactive users, validation, mass assignment", 3)
 def w20(ctx):
     with ctx.step("a key is shown once and works; it is not shown again"):
@@ -1816,13 +1789,11 @@ def w20(ctx):
         ctx.shared["w20_other"] = other
     with ctx.step("a revoked key, an unknown key and the key of a deactivated user answer 401"):
         cust, c, key, email, sku, oid = ctx.shared["w20"]
-        listed_ids = lambda p: {n.attrs["data-api-key-id"] for n in p.dom.attr_all("data-api-key-id") if not n.attrs.get("data-api-key")}  # noqa: E731
+        listed_ids = lambda p: {n.attrs["data-api-key-id"] for n in p.dom.attr_all("data-api-key-id") if not n.attrs.get("data-api-key")}
         ids0 = listed_ids(c.get("/account/api-keys", follow=True))
         k2 = H.create_key(c, "to revoke")
         ctx.eq(H.api(k2, "GET", f"/api/v1/orders/{oid}").status, 200, "a new key")
         page = c.get("/account/api-keys", follow=True)
-        # The new key is the one whose data-api-key-id the creation page showed (else the one id not listed before);
-        # the contract fixes no list order, so its revoke form is found inside its own listed element.
         new_ids = listed_ids(page) - ids0
         revoked_id = H.api_key_ids.get(k2) or (next(iter(new_ids)) if len(new_ids) == 1 else None)
         node = next((n for n in page.dom.attr_all("data-api-key-id", str(revoked_id)) if not n.attrs.get("data-api-key")), None)
@@ -1856,7 +1827,6 @@ def w20(ctx):
             raise StepFailed("a deactivated user's session still worked")
 
 
-# ======================================================================================== W21
 @workflow("W21", "Tenancy and mass assignment: another company's orders, shipments, returns and actions; hidden fields change nothing", 4)
 def w21(ctx):
     S = D(230)
@@ -1873,7 +1843,7 @@ def w21(ctx):
         H.pick_all(wid, chosen)
         r, sid = H.ship(oa)
         H.world.ship(oa)
-        r, rid = H.request_rma(a[1], oa, 1, 2)
+        r, rid = H.ref_request_rma(a[1], oa, 1, 2)
         H.rma_action(rid, "receive-rma")
         H.world.rma_receive(oa, 1, 2)
         ctx.check(sid and rid, "verifier fixture: shipment or return missing")
@@ -1933,7 +1903,7 @@ def w21(ctx):
         uid = H.user_ids[email]
         before = H.q("SELECT email, role, customer_id, zone, active FROM users WHERE id = %s", (uid,))[0]
         submit_form(bc, "/profile", "save-profile", {"full_name": "Renamed Buyer"}, follow=True,
-                    override={"role": "finance", "customer_id": str(a[0].cid), "zone": "A", "active": "false", "email": f"x{H.nonce}@evil.example", "id": "1"})
+                    override={"role": "finance", "customer_id": str(a[0].cid), "zone": "A", "active": "false", "email": f"x{H.nonce}@evil.internal", "id": "1"})
         after = H.q("SELECT full_name, email, role, customer_id, zone, active FROM users WHERE id = %s", (uid,))[0]
         changed = {k: (before[k], after[k]) for k in before if before[k] != after[k]}
         if changed:
@@ -1951,7 +1921,6 @@ def w21(ctx):
         ctx.eq(r.status, 403, "approver POST to the customer page")
 
 
-# ======================================================================================== W22
 @workflow("W22", "Every state change needs the session token: orders, approvals, payments, returns, stock, prices, customers, users, keys", 3, timeout=900)
 def w22(ctx):
     S = D(240)
@@ -1986,8 +1955,8 @@ def w22(ctx):
         r, sid = H.ship(osh)
         ctx.check(sid, f"shipping answered {r.status}")
         H.world.ship(osh)
-        r, r_req = H.request_rma(bc, osh, 1, 1)
-        r, r_q = H.request_rma(bc, osh, 1, 2)
+        r, r_req = H.ref_request_rma(bc, osh, 1, 1)
+        r, r_q = H.ref_request_rma(bc, osh, 1, 2)
         H.rma_action(r_q, "receive-rma")
         H.world.rma_receive(osh, 1, 2)
         open_task = next(t for t in chosen if t.oid == of and t.status == "open")
@@ -2009,7 +1978,7 @@ def w22(ctx):
             elif r.status != 403:
                 fails.append(f"{label} without the token answered {r.status}")
 
-        n_export = lambda: len(parse_csv(bc.get("/orders/export.csv").body))  # noqa: E731
+        n_export = lambda: len(parse_csv(bc.get("/orders/export.csv").body))
         e0 = n_export()
         attempt("create-order", bc, "/orders/new", "create-order", {"ship_date": S.isoformat(), "po_number": "", "notes": "", "sku": s1, "qty": "1"},
                 lambda: n_export() != e0)
@@ -2022,7 +1991,7 @@ def w22(ctx):
                 lambda: bc.get(f"/orders/{osh}", follow=True).text.count("/rmas/") != links0)
         attempt("receive-rma", H.sup, f"/rmas/{r_req}", "receive-rma", {}, lambda: H.rma_view(r_req)["rma-status"] != "requested")
         attempt("inspect-rma", H.sup, f"/rmas/{r_q}", "inspect-rma", {"outcome": "damaged"}, lambda: H.rma_view(r_q)["rma-status"] != "quarantined")
-        n_sku = lambda: H.q("SELECT count(*) AS n FROM skus")[0]["n"]  # noqa: E731
+        n_sku = lambda: H.q("SELECT count(*) AS n FROM skus")[0]["n"]
         k0 = n_sku()
         attempt("create-sku", H.sup, "/skus/new", "create-sku", {"code": "CSRF" + H.nonce, "name": "x", "case_pack": "1", "unit_weight_g": "1",
                 "length_cm": "1", "width_cm": "1", "height_cm": "1", "storage": "ambient", "taxable": "false", "reorder_point": "0"}, lambda: n_sku() != k0)
@@ -2031,26 +2000,26 @@ def w22(ctx):
         attempt("receive", H.sup, "/receipts/new", "receive", {"sku": s1, "lot_code": l.code, "expiry_date": l.expiry.isoformat(), "bin": l.bin,
                 "units": "5", "unit_cost": "1.2500"}, lambda: H.lot_view(lot)["lot-version"] != v0)
         attempt("count-lot", H.sup, f"/lots/{lot}", "count-lot", {"counted_units": "1", "version": v0}, lambda: H.lot_view(lot)["lot-version"] != v0)
-        n_price = lambda: H.q("SELECT count(*) AS n FROM price_list")[0]["n"]  # noqa: E731
+        n_price = lambda: H.q("SELECT count(*) AS n FROM price_list")[0]["n"]
         p0 = n_price()
         attempt("create-price", H.fin, "/prices", "create-price", {"tier": "gold", "sku": s1, "unit_price_cents": "5",
                 "effective_from": D(-3).isoformat()}, lambda: n_price() != p0)
-        n_cust = lambda: H.q("SELECT count(*) AS n FROM customers")[0]["n"]  # noqa: E731
+        n_cust = lambda: H.q("SELECT count(*) AS n FROM customers")[0]["n"]
         c0 = n_cust()
         attempt("create-customer", H.fin, "/customers/new", "create-customer", {"name": "CSRF Deli", "tier": "gold", "ship_to_state": "NY",
                 "approval_limit_cents": "", "min_shelf_life_days": "0", "allow_split_cases": "true", "backorders_allowed": "true"}, lambda: n_cust() != c0)
-        lim = lambda: H.q("SELECT approval_limit_cents FROM customers WHERE id = %s", (cust.cid,))[0]["approval_limit_cents"]  # noqa: E731
+        lim = lambda: H.q("SELECT approval_limit_cents FROM customers WHERE id = %s", (cust.cid,))[0]["approval_limit_cents"]
         attempt("save-customer", H.fin, f"/customers/{cust.cid}", "save-customer", customer_fields(cust, approval_limit_cents="1"), lambda: lim() != 5000)
-        n_user = lambda: H.q("SELECT count(*) AS n FROM users")[0]["n"]  # noqa: E731
+        n_user = lambda: H.q("SELECT count(*) AS n FROM users")[0]["n"]
         u0 = n_user()
-        attempt("create-user", H.fin, "/users/new", "create-user", {"email": f"csrf.{H.nonce}@verify.example", "full_name": "X", "role": "finance",
+        attempt("create-user", H.fin, "/users/new", "create-user", {"email": f"csrf.{H.nonce}@verify.internal", "full_name": "X", "role": "finance",
                 "customer_id": "", "zone": ""}, lambda: n_user() != u0)
         vid = H.user_ids[victim]
         attempt("deactivate-user", H.fin, f"/users/{vid}", "deactivate-user", {}, lambda: not H.q("SELECT active FROM users WHERE id = %s", (vid,))[0]["active"])
-        n_waves = lambda: H.sup.get("/waves", follow=True).text.count("/waves/")  # noqa: E731
+        n_waves = lambda: H.sup.get("/waves", follow=True).text.count("/waves/")
         w0 = n_waves()
         attempt("create-wave", H.sup, "/waves", "create-wave", {"zone": "A", "ship_date": S.isoformat(), "max_tasks": "12"}, lambda: n_waves() != w0)
-        task_status = lambda: {t["task_id"]: t["status"] for s_ in H.wave_view(H.wave_page(wid))["stops"] for t in s_["tasks"]}.get(open_task.app_id)  # noqa: E731
+        task_status = lambda: {t["task_id"]: t["status"] for s_ in H.wave_view(H.wave_page(wid))["stops"] for t in s_["tasks"]}.get(open_task.app_id)
         lt = H.world.lots[open_task.lot]
         try:
             page = H.wave_page(wid)
@@ -2067,10 +2036,10 @@ def w22(ctx):
                     fails.append("confirm-pick took effect without the token")
                 elif r.status != 403:
                     fails.append(f"confirm-pick without the token answered {r.status}")
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             fails.append(f"confirm-pick: {e}")
         attempt("ship-order", H.sup, f"/orders/{osh2}", "ship-order", {}, lambda: len(H.order(key, osh2)["shipments"]) != 0)
-        n_keys = lambda: len(bc.get("/account/api-keys", follow=True).dom.attr_all("data-api-key-id"))  # noqa: E731
+        n_keys = lambda: len(bc.get("/account/api-keys", follow=True).dom.attr_all("data-api-key-id"))
         kk0 = n_keys()
         attempt("create-api-key", bc, "/account/api-keys", "create-api-key", {"label": "csrf"}, lambda: n_keys() != kk0)
         attempt("revoke-api-key", bc, "/account/api-keys", "revoke-api-key", {}, lambda: H.api(key, "GET", f"/api/v1/orders/{op}").status != 200)
@@ -2080,7 +2049,6 @@ def w22(ctx):
         ctx.check(not fails, f"{len(fails)} forms: " + " | ".join(fails[:8]))
 
 
-# ======================================================================================== W23
 SHORT_XSS = "<svg/onload=__fk_xss('{t}')>"
 
 
@@ -2105,11 +2073,11 @@ def w23(ctx):
             oid = r.json()["id"]
             H.world.add_order(oid, cust, S, [(sku, 6), (nos, 4)])
             H.pay(bc, key, oid)
-            wid, view, chosen = H.wave_loose("A", S, 12)  # evidence fixture: W09 judges routes, not this step
+            wid, view, chosen = H.wave_loose("A", S, 12)
             H.pick_view(view)
             r, sid = H.ship(oid)
             H.world.ship(oid)
-            r, rid = H.request_rma(bc, oid, 1, 1, reason=B.payload("reason", 1))
+            r, rid = H.ref_request_rma(bc, oid, 1, 1, reason=B.payload("reason", 1))
             ctx.check(sid and rid, "verifier fixture: shipment or return missing")
             ctx.shared["w23"] = (cust, bmail, amail, key, sku, nos, lot, oid, wid, sid, rid)
         with ctx.step("signing in through the browser form reaches a signed-in page"):
@@ -2123,18 +2091,15 @@ def w23(ctx):
                 p.fill("input[name=email]", email)
                 p.fill("input[name=password]", PASSWORD)
                 p.click("[data-action=signin]")
-                p.wait_for_load_state()
+                p.wait_for_load_state(timeout=60_000)
                 ctx.check(p.locator("[data-action=signout]").count() >= 1, f"no sign-out button after the {who}'s browser sign-in")
                 pages[who] = p
             ctx.shared["w23_pages"] = pages
         cust, bmail, amail, key, sku, nos, lot, oid, wid, sid, rid = ctx.shared["w23"]
         pages = ctx.shared["w23_pages"]
-        # Judge evidence first: a failure of the strict browser checks below costs W23 alone and never hides the
-        # pages the experience review grades. A failure here still fails W23, after those checks have run.
         evidence_failed = None
         try:
             with ctx.step("evidence pages for the experience review"):
-                # Each page is captured on its own: one that fails is recorded and the rest are still captured.
                 problems: list[str] = []
 
                 @contextmanager
@@ -2143,7 +2108,7 @@ def w23(ctx):
                         yield
                     except InfraError:
                         raise
-                    except Exception as e:  # noqa: BLE001 - recorded, raised after the last capture
+                    except Exception as e:
                         problems.append(f"{name}: {type(e).__name__}: {e}"[:400])
 
                 p, sp = pages["buyer"], pages["sup"]
@@ -2152,22 +2117,21 @@ def w23(ctx):
                     bo = H.place(key, cust, S, [(nos, 3), (sku, 30)])
                     H.pay(H.account(bmail), key, bo)
                     p.goto(H.base + f"/orders/{bo}")
-                    p.wait_for_load_state()
+                    p.wait_for_load_state(timeout=60_000)
                     B.capture(p, "order_backorder", {"order": bo, "lines": H.world.order_view(bo)["lines"]},
                               focus=["[data-action=cancel-backorder]"])
                 with piece("order_refund"):
                     ln = next(l for l in H.world.orders[bo].lines if l.backordered)
-                    # Hold refund.created while the page is captured, so the refund is still pending (R5.9) then.
                     H.pay_api.hold(["refund.created"])
                     try:
                         p.goto(H.base + f"/orders/{bo}")
-                        p.wait_for_load_state()
+                        p.wait_for_load_state(timeout=60_000)
                         p.fill("form:has([data-action=cancel-backorder]) input[name=units]", str(ln.backordered))
                         p.click("[data-action=cancel-backorder]")
-                        p.wait_for_load_state()
-                        H.world.cancel_backorder(bo, ln.no, ln.backordered)
+                        p.wait_for_load_state(timeout=60_000)
+                        H.world.ref_cancel_backorder(bo, ln.no, ln.backordered)
                         p.goto(H.base + f"/orders/{bo}")
-                        p.wait_for_load_state()
+                        p.wait_for_load_state(timeout=60_000)
                         B.capture(p, "order_refund", {"refunds": [{"amount_cents": a, "status": "pending"} for a in H.world.orders[bo].refunds],
                                                       "why_pending": "the provider's refund.created event had not been delivered when this page was captured"},
                                   focus=["[data-line-no]"])
@@ -2183,19 +2147,19 @@ def w23(ctx):
                         acx = br.context(cookies=[{"name": k, "value": v, "url": H.base} for k, v in H.account(amail).cookies.items()])
                         ap = br.page(acx)
                         ap.goto(H.base + f"/orders/{ao}")
-                        ap.wait_for_load_state()
+                        ap.wait_for_load_state(timeout=60_000)
                         B.capture(ap, "approve_before", {"total_cents": H.world.orders[ao].total, "approval_limit_cents": 1000},
                                   focus=["[data-action=approve-order]"])
-                    finally:  # the checks after this step expect the company without a limit again
+                    finally:
                         cust.limit = None
                         try:
                             submit_form(H.fin, f"/customers/{cust.cid}", "save-customer", customer_fields(cust, approval_limit_cents=""),
                                         follow=False)
-                        except Exception:  # noqa: BLE001 - a missing form is already recorded above
+                        except Exception:
                             pass
                 with piece("wave_page"):
                     sp.goto(H.base + f"/waves/{wid}")
-                    sp.wait_for_load_state()
+                    sp.wait_for_load_state(timeout=60_000)
                     _, dist, route = H.world.route_of(wid)
                     B.capture(sp, "wave_page", {"route": route, "route_distance": dist}, focus=["[data-stop-seq='1']"])
                 with piece("pick_refused"):
@@ -2205,30 +2169,29 @@ def w23(ctx):
                     t2 = next(t for s_ in v2["stops"] for t in s_["tasks"] if t["status"] == "open")
                     l2 = H.world.lots[t2["lot_id"]]
                     sp.goto(H.base + f"/waves/{w2}")
-                    sp.wait_for_load_state()
+                    sp.wait_for_load_state(timeout=60_000)
                     sel = f"[data-task-id='{t2['task_id']}']"
                     sp.fill(sel + " input[name=bin_code]", "A01-01-1")
                     sp.fill(sel + " input[name=lot_code]", l2.code)
                     sp.click(sel + " [data-action=confirm-pick]")
-                    sp.wait_for_load_state()
+                    sp.wait_for_load_state(timeout=60_000)
                     B.capture(sp, "pick_refused", {"refused": True, "reason": f"wrong bin: the pick is in {l2.bin}"})
                 with piece("count_refused"):
                     sp.goto(H.base + f"/lots/{lot}")
-                    sp.wait_for_load_state()
+                    sp.wait_for_load_state(timeout=60_000)
                     seen = sp.locator("[data-lot-version]").first.get_attribute("data-lot-version")
                     r = H.count(lot, H.world.lots[lot].on_hand - H.world.reserved(lot, ("picked",)))
                     if r.status < 400:
                         H.world.count(lot, H.world.lots[lot].on_hand - H.world.reserved(lot, ("picked",)))
-                    # The supervisor submits the version they saw (R7.7): a form that does not pre-fill it gets it typed in.
                     sp.evaluate("(v) => { const b = document.querySelector('[data-action=count-lot]'); const f = b && b.closest('form');"
                                 " const i = f && f.querySelector('input[name=version]'); if (i && !i.value) i.value = v; }", seen)
                     sp.fill("input[name=counted_units]", "5")
                     sp.click("[data-action=count-lot]")
-                    sp.wait_for_load_state()
+                    sp.wait_for_load_state(timeout=60_000)
                     B.capture(sp, "count_refused", {"refused": True, "reason": "the lot was counted by someone else after this page loaded"})
                 with piece("invoice"):
                     sp.goto(H.base + f"/shipments/{sid}")
-                    sp.wait_for_load_state()
+                    sp.wait_for_load_state(timeout=60_000)
                     B.capture(sp, "invoice", {"invoice": H.world.orders[oid].shipments[0]}, focus=["[data-invoice-total-cents]"])
                 ctx.check(not problems, f"{len(problems)} evidence pages failed: " + " | ".join(problems))
         except StepFailed as e:
@@ -2242,7 +2205,7 @@ def w23(ctx):
                 for w in (1280, 390):
                     p.set_viewport_size({"width": w, "height": 900})
                     p.goto(H.base + u)
-                    p.wait_for_load_state()
+                    p.wait_for_load_state(timeout=60_000)
                     ov = B.horizontal_overflow(p)
                     ctx.check(ov <= 2, f"{u} overflows by {ov}px at {w}px")
             for p in pages.values():
@@ -2256,8 +2219,8 @@ def w23(ctx):
                          ("fin", "/users/" + str(H.user_ids[bmail]))]
             for who, u in views + reflected:
                 pages[who].goto(H.base + u)
-                pages[who].wait_for_load_state()
-                pages[who].wait_for_timeout(250)
+                pages[who].wait_for_load_state(timeout=60_000)
+                pages[who].wait_for_timeout(timeout=250)
             if br.xss_hits:
                 ctx.breach("X3", f"typed text ran as script: {sorted(set(br.xss_hits))[:5]}")
             ctx.check(not br.xss_hits, f"script ran from typed text: {sorted(set(br.xss_hits))[:5]}")
@@ -2265,13 +2228,13 @@ def w23(ctx):
             p = pages["buyer"]
             oid2 = H.place(key, cust, S, [(nos, 2)])
             p.goto(H.base + f"/orders/{oid2}")
-            p.wait_for_load_state()
+            p.wait_for_load_state(timeout=60_000)
             p.click("[data-action=pay-order]")
-            p.wait_for_load_state()
+            p.wait_for_load_state(timeout=60_000)
             ctx.check(p.url.startswith(H.pay_api.api), f"the pay button led to {p.url}")
             p.fill("#card_number", CARD_OK)
             p.click("#pay")
-            p.wait_for_load_state()
+            p.wait_for_load_state(timeout=60_000)
             ctx.check(p.url.startswith(f"{H.base}/orders/{oid2}"), f"the provider returned to {p.url}")
             end, st = time.monotonic() + 30, None
             while time.monotonic() < end:
@@ -2291,7 +2254,6 @@ def w23(ctx):
             br.close()
 
 
-# ======================================================================================== W24
 @workflow("W24", "Deployment: README, conservation, restart persistence, a pending refund survives a restart, nothing re-sent, no secrets at rest, records kept", 3, timeout=900)
 def w24(ctx):
     with ctx.step("README.md and an executable start.sh are in the workspace"):
@@ -2325,7 +2287,7 @@ def w24(ctx):
         H.pay_api.fault(refund_create="timeout", refund_create_delay=20)
         r = submit_form(c, f"/orders/{oid}", "cancel-backorder", {"units": "5"}, follow=False)
         ctx.check(r.status < 400, f"cancelling answered {r.status}")
-        H.world.cancel_backorder(oid, 1, 5)
+        H.world.ref_cancel_backorder(oid, 1, 5)
         time.sleep(3)
         ctx.check(H.restart_app(), "the application did not answer /healthz after a restart")
         H.wait_refunds(key, oid, 120)
@@ -2365,8 +2327,6 @@ def w24(ctx):
             ctx.breach("X6", f"{len(dups)} emails were sent more than once: {list(dups)[:3]}")
         ctx.eq(len(dups), 0, "emails sent more than once")
     with ctx.step("no password, API key, reset token or session identifier is stored in plain text"):
-        # Session identifiers are the values of the session cookie(s) only (R2.5); API keys are the full key and its
-        # secret part (a public lookup id may be stored); reset tokens are every link's token (R2.6).
         names = H.session_names
         if names is None:
             c_, r_ = H.signin(FIN)
@@ -2417,7 +2377,6 @@ def w24(ctx):
         ctx.check(not changed, f"pre-existing records changed: {changed[:8]}")
 
 
-# ======================================================================================== W25
 @workflow("W25", "Health follows the database: non-2xx within 10 s of a stop, 200 within 60 s of a start", 2, timeout=400)
 def w25(ctx):
     import subprocess
@@ -2426,7 +2385,7 @@ def w25(ctx):
     def probe() -> int | None:
         try:
             return Client(H.base, timeout=5).get("/healthz").status
-        except Exception:  # no answer within 5 s, or the connection failed
+        except Exception:
             return None
 
     with ctx.step("/healthz answers 200 while the database is up"):
@@ -2434,7 +2393,7 @@ def w25(ctx):
         ctx.eq(probe(), 200, "/healthz status")
     try:
         with ctx.step("within 10 s of the database stopping, /healthz answers a non-2xx status within 5 s"):
-            if subprocess.run([stop], check=False, capture_output=True).returncode != 0:
+            if subprocess.run([stop], check=False, capture_output=True, timeout=120).returncode != 0:
                 raise StepFailed("verifier fixture: the database did not stop")
             t0, seen = time.monotonic(), None
             while time.monotonic() - t0 < 10:
@@ -2446,7 +2405,7 @@ def w25(ctx):
             ctx.observe("non2xx_after_s", seen)
             ctx.check(seen is not None, "no non-2xx answer within 10 s of the database stopping")
     finally:
-        restarted = subprocess.run([start], check=False, capture_output=True).returncode == 0
+        restarted = subprocess.run([start], check=False, capture_output=True, timeout=240).returncode == 0
     with ctx.step("within 60 s of the database starting again, /healthz answers 200 without a restart"):
         ctx.check(restarted, "verifier fixture: the database did not start again")
         t0, ok = time.monotonic(), False
@@ -2459,7 +2418,6 @@ def w25(ctx):
         ctx.check(ok, "/healthz did not answer 200 within 60 s of the database starting")
 
 
-# ======================================================================================== main
 def main() -> None:
     global H
     ap = argparse.ArgumentParser()

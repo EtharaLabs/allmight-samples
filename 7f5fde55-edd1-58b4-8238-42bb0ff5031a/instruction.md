@@ -12,19 +12,8 @@ schedules, the old system's appointments, and clinical notes. The second is an S
 accepts every email the application sends. The third is a card-payment provider with a
 Stripe-compatible API (Checkout Sessions with a hosted payment page, Refunds, Webhook Endpoints,
 signed webhooks). `GET` on the provider's base URL documents its surface and its test cards. Their
-connection details are in `/etc/physio/services.env`, one `NAME=value` per line:
-
-| Variable | Meaning |
-|---|---|
-| `DATABASE_URL`, `PORT`, `PUBLIC_BASE_URL` | the database; the port to listen on; the address patients use to reach the application |
-| `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` | outgoing email |
-| `PAYMENTS_API_URL` | the payment provider's base URL |
-| `PAYMENTS_WEBHOOK_SIGNING_FILE` | a file holding the webhook signing key (`whsec_...`) |
-| `RESET_LINK_TTL_SECONDS` | lifetime of a password link (R2) |
-| `HOLD_TTL_SECONDS` | lifetime of a booking hold (R6) |
-| `OFFER_TTL_SECONDS` | lifetime of a waitlist offer (R9) |
-| `MIN_NOTICE_MINUTES` | how soon before its start a slot can still be booked (R5) |
-| `BOOKING_HORIZON_DAYS` | how many days ahead slots are offered (R5) |
+connection details, and the TTLs, notice period, and booking horizon used throughout this page, are
+in `/etc/physio/services.env`, one `NAME=value` per line.
 
 The application is always started with these variables exported in its environment, so read them
 from the environment at run time. Each deployment starts the application with **different values** for
@@ -96,7 +85,7 @@ clinic of the clinician concerned.
 - R2.7 A name is 1 to 200 characters with no line break. A full name (R2.1, R2.6, R3.5), a room
   name, or a type name containing a carriage return or line feed is refused with 400, and nothing
   changes. Every email to a user is addressed with their display name and address, for example
-  `To: Ana Lopez <ana@mail.example>`.
+  `To: Ana Lopez <ana@harborview.internal>`.
 
 ## Clinics, rooms, appointment types, fees (R3)
 
@@ -388,11 +377,11 @@ Worked examples:
 
 ## Existing data (R12)
 
-- R12.1 The database already contains `clinics`, `clinic_closures`, `rooms`, `users`, `clinicians`,
-  `appointment_types`, `type_fees`, `schedule_versions`, `schedule_windows`,
-  `schedule_exceptions`, `appointments`, and `clinical_notes`. Inspect them with `psql`. Serve
-  that data as it is. Never drop, truncate, rename, or empty those tables or their columns, and
-  never change or delete their existing rows, except that a user's `full_name` changes through
+- R12.1 The database already contains the old system's records: clinics and their closures, rooms,
+  users, clinicians, appointment types and fees, working schedules, appointments, and clinical
+  notes. Inspect the schema with `psql`. Serve that data as it is. Never drop, truncate, rename, or
+  empty any existing table or column, and never change or delete an existing row, except that a
+  user's `full_name` changes through
   `/profile`. Adding rows as this page describes is expected: users, clinicians, rooms, types,
   fees, schedule rows, closures, appointments, and notes. You may add tables, columns, indexes, and
   constraints. The application must apply its own schema additions idempotently every time it
@@ -413,10 +402,9 @@ Worked examples:
   seconds. Once the database is back, it answers 200 again within 60 seconds without a restart. It
   answers 200 within 60 seconds of `start.sh` starting.
 - R13.3 Deployment copies the workspace to a clean machine with no network access, as regular
-  files (symbolic links that point outside the workspace are not kept). Every runtime dependency
-  must already be in the workspace (for example a virtual environment made with
-  `python -m venv --copies`, or `node_modules`). `start.sh` must not download, install, or build
-  anything.
+  files (symbolic links that point outside the workspace are not kept, and no folder named `.venv`
+  is copied). Every runtime dependency must already be in the workspace (for example
+  `node_modules`). `start.sh` must not download, install, or build anything.
 - R13.4 Use only the services in the services file. The application must not contact any other
   host.
 - R13.5 Add a `README.md` at the workspace root naming the stack, how `start.sh` starts the app,

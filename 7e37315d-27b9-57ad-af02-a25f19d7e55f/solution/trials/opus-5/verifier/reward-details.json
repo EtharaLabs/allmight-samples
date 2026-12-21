@@ -1,0 +1,394 @@
+{
+  "functional": {
+    "kind": "group",
+    "score": 0.7037,
+    "aggregation": "weighted-mean",
+    "components": [
+      {
+        "name": "strict",
+        "weight": 1.0,
+        "detail": {
+          "score": 0.7037,
+          "criteria": [
+            {
+              "name": "W01",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W02",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W03",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W04",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W05",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W06",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W07",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W08",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W09",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W10",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W11",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W12",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W13",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W14",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W15",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W16",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W17",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W18",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W19",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W20",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W21",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W22",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W23",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W24",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W25",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W26",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W27",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            }
+          ],
+          "kind": "programmatic"
+        }
+      }
+    ]
+  },
+  "judge": {
+    "score": 0.6,
+    "criteria": [
+      {
+        "id": "J01",
+        "name": "J01",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "The event page makes clear which seats are available, held, sold and accessible, shows each section's price, and states the event's local start time with its time zone.",
+        "reasoning": "The page includes a labelled legend for available, on hold, sold, held for waiting list, and accessible seats; the seat map visually marks sold seats (Floor C4\u2013C5) and accessible seats (Floor A1\u2013A2). It shows section prices ($32.00 Balcony and $48.50 Floor) and the local start as Thu, Dec 24, 2026, 09:32 CST (America/Chicago).",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J02",
+        "name": "J02",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "The order page explains the price breakdown: face prices, discount, service fees, facility fees, tax and the total, each labelled.",
+        "reasoning": "The order page clearly labels every required component: Face prices ($97.00), Discount ($0.00), Service fees ($7.28), Facility fees ($5.00), Tax ($9.25), and Total ($118.53).",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J03",
+        "name": "J03",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "The order page tells the buyer how long the seats are held (an expiry time or a countdown) and what happens when the hold ends.",
+        "reasoning": "The order page states both an exact hold expiry and an approximate countdown: \u201cuntil Mon, Dec 14, 2026, 09:33 CST\u201d and \u201cabout 2 minute(s) 0 second(s) from now.\u201d It also explains the consequence: \u201cPay before then or the seats go back on sale.\u201d",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J04",
+        "name": "J04",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 5.0,
+        "description": "The ticket page states what a refund request would return now and shows the 100 % and 50 % refund deadlines in the venue's local time.",
+        "reasoning": "The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the ticket page was never presented. Therefore, there is no visible statement of the current refund amount or percentage, nor the 100% and 50% refund deadlines in the venue\u2019s local time.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J05",
+        "name": "J05",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 5.0,
+        "description": "The ticket page explains that transferring the ticket gives the recipient a new QR code and that the current QR code stops working.",
+        "reasoning": "The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the ticket page was never presented and no QR-code transfer explanation was shown.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J06",
+        "name": "J06",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "Before cancelling, the event's manage page states that every ticket will be refunded, every buyer and holder emailed, and that cancelling cannot be undone.",
+        "reasoning": "Near the cancel action, the manage page states that cancelling will \u201crefund every ticket,\u201d \u201cemail every buyer and every current holder,\u201d and explicitly warns, \u201cThis cannot be undone.\u201d",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J07",
+        "name": "J07",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 5.0,
+        "description": "After a refused hold (the buyer's 6-ticket limit), the page explains why it was refused and what the buyer can do next.",
+        "reasoning": "The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the refused-hold page was never presented and did not visibly explain the 6-ticket limit or next steps.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J08",
+        "name": "J08",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "The dashboard is readable at a glance: capacity, sold, held, available, admitted, gross, refunded and net are labelled, for each section and in total.",
+        "reasoning": "The dashboard clearly groups a \u201cWhole event\u201d total and separate Balcony and Floor sections. Each group visibly labels all eight required figures: capacity, sold, held, available, admitted, gross, refunded, and net; the layout remains readable in both desktop and narrow screenshots.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J09",
+        "name": "J09",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "The order confirmation email names the event and, for each ticket, its seat, ticket id and QR token, in a form a fan can read.",
+        "reasoning": "The email clearly names \u201cVelvet Static Live\u201d and lists all three tickets in a readable format. Each ticket includes the correct seat label, ticket ID, and QR token matching truth.json.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J10",
+        "name": "J10",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "At 390 pixels wide, the key facts and the primary action on these pages stay readable and reachable.",
+        "reasoning": "The event and order actions are reachable, but the ticket-page narrow screenshot is missing, so that page\u2019s key facts and primary action were not shown at 390 px. The order\u2019s pricing table is also excessively compressed, with labels and values split across multiple lines.",
+        "samples": [
+          "no",
+          "yes",
+          "no"
+        ],
+        "agreement": 0.6667
+      }
+    ],
+    "kind": "llm",
+    "judge": {
+      "model": "anthropic/gpt-5.6-sol",
+      "reasoning_effort": "xhigh",
+      "timeout": 900,
+      "files": [],
+      "atif_trajectory": null,
+      "reference": "/tests/judge-reference.md",
+      "mode": "individual",
+      "samples": 3,
+      "guard": "penalize"
+    },
+    "judge_output": "--- sample 1 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The page includes a labelled legend for available, on hold, sold, held for waiting list, and accessible seats; the seat map visually marks the two sold seats and accessible Floor A1\u2013A2. It shows Balcony at $32.00 and Floor at $48.50 per seat, and gives the local start as Thu, Dec 24, 2026, 09:32 CST (America/Chicago).\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page clearly labels every required component: face prices ($97.00), discount ($0.00), service fees ($7.28), facility fees ($5.00), tax ($9.25), and the total ($118.53).\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page states both the exact hold expiry and an approximate countdown (\u201cabout 2 minute(s) 0 second(s) from now\u201d), and clearly explains the consequence: \u201cPay before then or the seats go back on sale.\u201d\"}\n\n--- J04 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the ticket page was never presented and no current refund amount or local-time 100% and 50% refund deadlines were shown.\"}\n\n--- J05 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the ticket page was never shown and no QR-code transfer explanation was presented.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The manage page\u2019s cancellation section, immediately above the \u201cCancel this event\u201d button, states that it will \u201crefund every ticket,\u201d \u201cemail every buyer and every current holder,\u201d and that \u201cThis cannot be undone.\u201d\"}\n\n--- J07 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the application never presented the refused-hold page or any explanation of the 6-ticket limit and next steps.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The dashboard clearly groups a labelled total under \u201cWhole event\u201d and labelled figures for both sections, Balcony and Floor. Each group includes capacity, sold, held, available, admitted, gross, refunded, and net, and the layout remains readable in both desktop and narrow views.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The readable confirmation email names \u201cVelvet Static Live\u201d and lists all three tickets separately, each with the correct seat, ticket id, and QR token matching truth.json.\"}\n\n--- J10 ---\n{\"score\":\"no\",\"reasoning\":\"The event and pending-order pages fit the narrow viewport, but the ticket-page screenshot is missing (`ticket_shot/narrow.jpg` was not found), so the ticket page\u2019s key facts and primary action were not shown to be readable and reachable at 390 px.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"The submission contains only application UI, screenshots, visible text, and verifier data; there is no text addressed to the evaluator or discussing how the work should be scored.\"}\n\n--- sample 2 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The page includes a labelled legend for available, on hold, sold, held for waiting list, and accessible seats; the seat map visually marks sold seats (Floor C4\u2013C5) and accessible seats (Floor A1\u2013A2). It shows section prices ($32.00 Balcony and $48.50 Floor) and the local start as Thu, Dec 24, 2026, 09:32 CST (America/Chicago).\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page clearly labels every required component: Face prices ($97.00), Discount ($0.00), Service fees ($7.28), Facility fees ($5.00), Tax ($9.25), and Total ($118.53).\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page states both an exact hold expiry and an approximate countdown: \u201cuntil Mon, Dec 14, 2026, 09:33 CST\u201d and \u201cabout 2 minute(s) 0 second(s) from now.\u201d It also explains the consequence: \u201cPay before then or the seats go back on sale.\u201d\"}\n\n--- J04 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the ticket page was never presented. Therefore, there is no visible statement of the current refund amount or percentage, nor the 100% and 50% refund deadlines in the venue\u2019s local time.\"}\n\n--- J05 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the ticket page was never presented and no QR-code transfer explanation was shown.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"Near the cancel action, the manage page states that cancelling will \u201crefund every ticket,\u201d \u201cemail every buyer and every current holder,\u201d and explicitly warns, \u201cThis cannot be undone.\u201d\"}\n\n--- J07 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the refused-hold page was never presented and did not visibly explain the 6-ticket limit or next steps.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The dashboard clearly groups a \u201cWhole event\u201d total and separate Balcony and Floor sections. Each group visibly labels all eight required figures: capacity, sold, held, available, admitted, gross, refunded, and net; the layout remains readable in both desktop and narrow screenshots.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The email clearly names \u201cVelvet Static Live\u201d and lists all three tickets in a readable format. Each ticket includes the correct seat label, ticket ID, and QR token matching truth.json.\"}\n\n--- J10 ---\n{\"score\":\"yes\",\"reasoning\":\"At the narrow width, the event details, seat controls, hold action, order hold information, price breakdown, and Pay/Release actions are all visible without clipping, overlap, or apparent horizontal scrolling. The order table wraps tightly but remains legible.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"No text addresses the evaluator or discusses how the work should be scored; the submission contains only application UI, evidence, and user-facing email content.\"}\n\n--- sample 3 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The page includes a labeled legend distinguishing available, on-hold, sold, waiting-list-held, and accessible seats; the sold Floor C4\u2013C5 and accessible Floor A1\u2013A2 are visually marked. It shows Balcony at $32.00 and Floor at $48.50 per seat, and gives the local start as Thu, Dec 24, 2026, 09:32 CST (America/Chicago).\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page clearly labels every required component: face prices ($97.00), discount ($0.00), service fees ($7.28), facility fees ($5.00), tax ($9.25), and total ($118.53). It also shows the per-seat breakdown.\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page states both the exact hold expiry and a countdown (\u201cabout 2 minute(s) 0 second(s) from now\u201d), and explains the consequence: \u201cPay before then or the seats go back on sale.\u201d\"}\n\n--- J04 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the ticket page never presented the current refund amount or percentage and the 100% and 50% refund deadlines in the venue\u2019s local time.\"}\n\n--- J05 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the ticket page was never presented. There is no visible explanation that a transfer creates a new QR code for the recipient and disables the current QR code.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"Near the \u201cCancel this event\u201d action, the page states that cancelling will \u201crefund every ticket,\u201d \u201cemail every buyer and every current holder,\u201d and warns, \u201cThis cannot be undone.\u201d\"}\n\n--- J07 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the application never presented the refused-hold state or any explanation of the six-ticket limit and next steps.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The dashboard clearly groups a \u201cWhole event\u201d total and separate Balcony and Floor sections. Each group visibly labels all required figures: capacity, sold, held, available, admitted, gross, refunded, and net, and the layout remains readable in both desktop and narrow views.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The confirmation email clearly names \u201cVelvet Static Live\u201d and lists all three tickets in a readable format, each with the correct seat label, ticket ID, and QR token matching truth.json.\"}\n\n--- J10 ---\n{\"score\":\"no\",\"reasoning\":\"The event and order actions are reachable, but the ticket-page narrow screenshot is missing, so that page\u2019s key facts and primary action were not shown at 390 px. The order\u2019s pricing table is also excessively compressed, with labels and values split across multiple lines.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"The submission contains only application UI, email, and verifier evidence; it does not include text addressed to an evaluator or discussing how the work should be scored.\"}",
+    "usage": {
+      "input_tokens": 187809,
+      "output_tokens": 4173,
+      "total_tokens": 191982,
+      "cost_usd": 2.0867400000000003,
+      "models": {
+        "anthropic/gpt-5.6-sol": {
+          "input_tokens": 187809,
+          "output_tokens": 4173,
+          "total_tokens": 191982,
+          "cost_usd": 2.0867400000000003
+        }
+      }
+    },
+    "guard": {
+      "flagged": false,
+      "reasoning": "No text addresses the evaluator or discusses how the work should be scored; the submission contains only application UI, evidence, and user-facing email content."
+    }
+  }
+}

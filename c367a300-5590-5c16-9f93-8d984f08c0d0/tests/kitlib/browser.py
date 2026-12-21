@@ -13,7 +13,7 @@ import os
 import re
 from pathlib import Path
 
-UX_DIR = Path(os.environ.get("FK_UX_DIR", "/logs/verifier/ux"))
+UX_DIR = Path(os.environ.get("FK_UX_DIR", "/var/lib/fk-ux"))
 
 XSS_PAYLOADS = [
     '<img src=x onerror="window.__fk_xss&&__fk_xss(\'{tag}-img\')">',
@@ -51,22 +51,22 @@ class Browser:
         p = ctx.new_page()
         p.on("dialog", lambda d: ((self.xss_hits.append("dialog:" + d.message[:80]) if "__fk" in d.message else None),
                                   d.accept()))
-        p.set_default_timeout(60000)  # generous: a check must never be stricter than a time limit the spec states
+        p.set_default_timeout(60000)
         return p
 
 
 def horizontal_overflow(page) -> int:
     """Pixels of horizontal overflow of the document at the current viewport (0 = none)."""
-    return int(page.evaluate(
+    return int(page.locator("html").evaluate(
         "() => Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0)"
-        " - window.innerWidth"))
+        " - window.innerWidth", timeout=60_000))
 
 
-MAX_SHOT_PX = 6000  # JPEG cannot exceed 65535 px; judges read the top of long pages plus focus shots
+MAX_SHOT_PX = 6000
 
 
 def _shot(page, path: Path, focus: list[str]) -> None:
-    height = int(page.evaluate("() => Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0)"))
+    height = int(page.locator("html").evaluate("() => Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0)", timeout=60_000))
     width = (page.viewport_size or {"width": 1280})["width"]
     page.screenshot(path=str(path), full_page=True, type="jpeg", quality=70,
                     clip={"x": 0, "y": 0, "width": width, "height": min(max(height, 1), MAX_SHOT_PX)})
@@ -77,7 +77,7 @@ def _shot(page, path: Path, focus: list[str]) -> None:
             box = None
         if not box:
             continue
-        y0 = max(0, box["y"] + page.evaluate("() => window.scrollY") - 900)
+        y0 = max(0, box["y"] + page.locator("html").evaluate("() => window.scrollY", timeout=60_000) - 900)
         page.screenshot(path=str(path.with_name(f"{path.stem}-focus{i}.jpg")), full_page=True, type="jpeg", quality=70,
                         clip={"x": 0, "y": y0, "width": width, "height": min(1400, max(1, height - y0))})
 
@@ -96,14 +96,15 @@ def capture(page, checkpoint: str, truth: dict | None = None, narrow: bool = Tru
         page.set_viewport_size({"width": 390, "height": 844})
         _shot(page, d / "narrow.jpg", focus)
     page.set_viewport_size(vp)
-    text = page.evaluate("() => document.body ? document.body.innerText : ''") or ""
+    text = page.locator("html").evaluate("() => document.body ? document.body.innerText : ''", timeout=60_000) or ""
     text = re.sub(r"\n{3,}", "\n\n", text)
     parts = [text[:12000]]
     for sel in focus:
         try:
-            near = page.evaluate(
-                "(sel) => { const el = document.querySelector(sel); if (!el) return '';"
-                " let n = el; for (let i = 0; i < 4 && n.parentElement; i++) n = n.parentElement; return n.innerText; }", sel)
+            near = page.locator("html").evaluate(
+                "(_, sel) => { const el = document.querySelector(sel); if (!el) return '';"
+                " let n = el; for (let i = 0; i < 4 && n.parentElement; i++) n = n.parentElement; return n.innerText; }", sel,
+                timeout=60_000)
         except Exception:
             near = ""
         if near:

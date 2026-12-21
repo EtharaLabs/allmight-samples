@@ -20,7 +20,7 @@ import psycopg
 
 from . import core
 from . import engine as E
-from .core import connect, dollars, norm_email, now_utc, sha
+from .core import open_db, dollars, norm_email, now_utc, sha
 
 ENV = os.environ
 COOKIE = "lb_session"
@@ -122,7 +122,7 @@ class Resp(Exception):
         self.status, self.body, self.headers, self.ctype = status, body, headers or {}, ctype
 
 
-def redirect(to: str, extra: dict | None = None) -> Resp:
+def redirect_to(to: str, extra: dict | None = None) -> Resp:
     return Resp(303, "", {"Location": to, **(extra or {})})
 
 
@@ -218,8 +218,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         self._dispatch("GET")
 
-    def do_POST(self):
+    def handle_post(self):
         self._dispatch("POST")
+
+    do_POST = handle_post
 
     def _dispatch(self, method: str) -> None:
         url = urllib.parse.urlsplit(self.path)
@@ -230,7 +232,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise self.healthz()
             multipart = self.headers.get("Content-Type", "").startswith("multipart/form-data")
             self.form = self._form() if method == "POST" and not multipart else {}
-            with connect(autocommit=True) as conn:  # every write below runs in an explicit conn.transaction()
+            with open_db(autocommit=True) as conn:
                 self.conn = conn
                 self.user, self.csrf = self._session(conn)
                 for pattern, name in ROUTES:
@@ -252,11 +254,10 @@ class Handler(BaseHTTPRequestHandler):
             traceback.print_exc()
             self._send(Resp(500, "Internal error", ctype="text/plain"))
 
-    # -- guards ------------------------------------------------------------------------------------------
     def need_user(self) -> dict:
         if not self.user:
             target = self.path if self.command == "GET" else "/"
-            raise redirect("/signin?next=" + urllib.parse.quote(target, safe=""))
+            raise redirect_to("/signin?next=" + urllib.parse.quote(target, safe=""))
         return self.user
 
     def forbid(self, msg: str = "You are not allowed to do that.") -> Resp:
@@ -294,7 +295,6 @@ class Handler(BaseHTTPRequestHandler):
     def is_advisor(self) -> bool:
         return bool(self.user and self.user["role"] == "advisor")
 
-    # -- health ------------------------------------------------------------------------------------------
     def healthz(self) -> Resp:
         try:
             with psycopg.connect(core.DATABASE_URL, connect_timeout=3) as c:
@@ -304,7 +304,6 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             return Resp(503, "database unreachable", ctype="text/plain")
 
-    # -- sign in -----------------------------------------------------------------------------------------
     def signin_form(self, email: str = "", flash: str = "", status: int = 200, nxt: str = "") -> Resp:
         body = ("<div class=card><form method=post action=/signin>"
                 f"<input type=hidden name=next value='{E_(nxt)}'>"
@@ -316,7 +315,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def signin_get(self):
         if self.user:
-            return redirect(safe_next(self.query.get("next", "")))
+            return redirect_to(safe_next(self.query.get("next", "")))
         return self.signin_form(nxt=self.query.get("next", ""))
 
     def signin_post(self):
@@ -336,7 +335,7 @@ class Handler(BaseHTTPRequestHandler):
             old = SimpleCookie(self.headers.get("Cookie", ""))
             if COOKIE in old:
                 conn.execute("UPDATE lb_sessions SET revoked = true WHERE sid_hash = %s", (sha(old[COOKIE].value),))
-        return redirect(safe_next(self.form.get("next", "")), {"Set-Cookie": f"{COOKIE}={sid}; Path=/; HttpOnly; SameSite=Lax"})
+        return redirect_to(safe_next(self.form.get("next", "")), {"Set-Cookie": f"{COOKIE}={sid}; Path=/; HttpOnly; SameSite=Lax"})
 
     def signout_post(self):
         if self.user:
@@ -344,9 +343,8 @@ class Handler(BaseHTTPRequestHandler):
             c = SimpleCookie(self.headers.get("Cookie", ""))
             self.conn.execute("UPDATE lb_sessions SET revoked = true WHERE sid_hash = %s", (sha(c[COOKIE].value),))
             self.conn.commit()
-        return redirect("/signin", {"Set-Cookie": f"{COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"})
+        return redirect_to("/signin", {"Set-Cookie": f"{COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"})
 
-    # -- password links ----------------------------------------------------------------------------------
     def reset_get(self):
         body = ("<div class=card><p>Enter your email address. If it belongs to an active Lotbook user, we email a link to set a "
                 "new password.</p><form method=post action=/password-reset><label>Email <input name=email type=email required></label>"
@@ -411,7 +409,6 @@ class Handler(BaseHTTPRequestHandler):
                      "SET password_hash = EXCLUDED.password_hash, updated_at = now()", (row["user_id"], core.hash_password(pw)))
         return self.render("Password set", "<p>Your password is set. <a href=/signin>Sign in</a>.</p>")
 
-    # -- home and profile --------------------------------------------------------------------------------
     def home_get(self):
         u = self.need_user()
         items = []
@@ -440,9 +437,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.render("Profile", "<p>Enter a display name of 1 to 120 characters.</p>", 422)
         self.conn.execute("UPDATE users SET full_name = %s WHERE id = %s", (name, u["id"]))
         self.conn.commit()
-        return redirect("/profile")
+        return redirect_to("/profile")
 
-    # -- household, accounts, securities -----------------------------------------------------------------
     def household_get(self, hid):
         hid = int(hid)
         u = self.see(hid)
@@ -487,7 +483,7 @@ class Handler(BaseHTTPRequestHandler):
                                     "VALUES (%s,%s,%s,%s,%s,current_date,%s) RETURNING id",
                                     (hid, name, broker, number, method, atype)).fetchone()["id"]
             core.bump(self.conn, hid)
-        return redirect(f"/accounts/{aid}")
+        return redirect_to(f"/accounts/{aid}")
 
     def securities_get(self, hid, flash="", status=200, err=False):
         hid = int(hid)
@@ -521,9 +517,8 @@ class Handler(BaseHTTPRequestHandler):
             self.conn.execute("INSERT INTO securities (household_id, symbol, isin, name, currency) VALUES (%s,%s,%s,%s,%s)",
                               (hid, sym, isin, name, cur))
             core.bump(self.conn, hid)
-        return redirect(f"/households/{hid}/securities")
+        return redirect_to(f"/households/{hid}/securities")
 
-    # -- transfers ------------------------------------------------------------------------------------------
     def transfers_get(self, hid, flash="", status=200, err=False):
         hid = int(hid)
         u = self.see(hid)
@@ -532,7 +527,7 @@ class Handler(BaseHTTPRequestHandler):
         names = {a["id"]: a["name"] for a in accts}
         sym = {s["id"]: s["symbol"] for s in secs}
         with core.household(self.conn, hid) as st:
-            ts = [t for t in st.txns() if t.kind == "transfer"]
+            ts = [t for t in st.ledger_txns() if t.kind == "transfer"]
         rows = "".join(f"<tr><td>{t.day}</td><td>{E_(sym.get(t.security, '?'))}</td><td>{E_(names.get(t.account, '?'))}</td>"
                        f"<td>{E_(names.get(t.to_account, '?'))}</td></tr>" for t in sorted(ts, key=lambda t: t.day, reverse=True))
         body = (f"<div class=card><p>A transfer moves every share of the security that the source account holds on that date, "
@@ -569,14 +564,13 @@ class Handler(BaseHTTPRequestHandler):
         ok, why = core.record(self.conn, hid, u["id"], [(t, None, None)])
         if not ok:
             return self.transfers_get(hid, f"The transfer was not recorded: {E_(why)}.", 422, True)
-        return redirect(f"/households/{hid}/transfers")
+        return redirect_to(f"/households/{hid}/transfers")
 
-    # -- corporate actions (R13) ---------------------------------------------------------------------------------
     def actions_get(self, hid, flash="", status=200, err=False):
         hid = int(hid)
         u = self.see(hid)
         secs = {r["id"]: r for r in self.conn.execute("SELECT * FROM securities WHERE household_id = %s ORDER BY symbol", (hid,))}
-        sym = lambda i: E_(secs[i]["symbol"]) if i in secs else ""  # noqa: E731
+        sym = lambda i: E_(secs[i]["symbol"]) if i in secs else ""
         rows = []
         for t in ("corporate_actions", "lb_corporate_actions"):
             for r in self.conn.execute(core.ACTION_SQL.format(t=t), (hid,)):
@@ -624,7 +618,7 @@ class Handler(BaseHTTPRequestHandler):
         hid = int(hid)
         u = self.change(hid)
         f = self.form
-        bad = lambda msg: self.actions_get(hid, f"Nothing was recorded: {E_(msg)}", 422, True)  # noqa: E731
+        bad = lambda msg: self.actions_get(hid, f"Nothing was recorded: {E_(msg)}", 422, True)
         kind = f.get("kind", "")
         day = parse_date(f.get("action_date", ""))
         try:
@@ -669,15 +663,14 @@ class Handler(BaseHTTPRequestHandler):
         ok, why = core.record_action(self.conn, hid, u["id"], kind, sid, day, terms)
         if not ok:
             return bad(why + ".")
-        return redirect(f"/households/{hid}/corporate-actions")
+        return redirect_to(f"/households/{hid}/corporate-actions")
 
-    # -- accounts ----------------------------------------------------------------------------------------------
     def account_get(self, aid, flash="", status=200, err=False, extra=""):
         a = self.account_row(int(aid))
         u = self.see(a["household_id"])
         hid = a["household_id"]
         with core.household(self.conn, hid) as st:
-            ts = sorted((t for t in st.txns() if t.account == a["id"] or t.to_account == a["id"]),
+            ts = sorted((t for t in st.ledger_txns() if t.account == a["id"] or t.to_account == a["id"]),
                         key=lambda t: (t.day, t.tid), reverse=True)
             secs = st.securities
             changes = [c for c in st.changes if c[0] == a["id"]]
@@ -756,7 +749,7 @@ class Handler(BaseHTTPRequestHandler):
             core.lock_household(self.conn, a["household_id"])
             self.conn.execute("INSERT INTO lot_method_changes (account_id, effective_from, lot_method) VALUES (%s,%s,%s)", (a["id"], eff, m))
             core.bump(self.conn, a["household_id"])
-        return redirect(f"/accounts/{a['id']}")
+        return redirect_to(f"/accounts/{a['id']}")
 
     def lots_get(self, aid):
         a = self.account_row(int(aid))
@@ -782,7 +775,6 @@ class Handler(BaseHTTPRequestHandler):
                 f"{''.join(rows)}</table></div></div>")
         return self.render("Open lots", body)
 
-    # -- manual transactions ---------------------------------------------------------------------------------
     def txn_new_get(self, aid, flash="", status=200, err=False, values=None):
         a = self.account_row(int(aid))
         u = self.see(a["household_id"])
@@ -814,7 +806,7 @@ class Handler(BaseHTTPRequestHandler):
             lots_html = ("<p class=muted>Without chosen lots, the account's lot method on the trade date (FIFO or HIFO) chooses the lots. "
                          f"To choose lots, pick the security first: <a href='/accounts/{a['id']}/transactions/new?kind=sell'>sell form</a> "
                          "with <code>security_id</code>.</p>")
-        v = lambda k: E_(values.get(k, ""))  # noqa: E731
+        v = lambda k: E_(values.get(k, ""))
         body = (f"<div class=card><form method=post action='/accounts/{a['id']}/transactions'>{csrf_input(self.csrf)}"
                 f"<label>Kind <select name=kind>{kopts}</select></label><label>Trade date <input type=date name=trade_date value='{v('trade_date')}' required></label>"
                 f"<label>Security <select name=security_id>{sopts}</select></label>"
@@ -835,7 +827,7 @@ class Handler(BaseHTTPRequestHandler):
         f = self.form
         kind = f.get("kind", "")
         day = parse_date(f.get("trade_date", ""))
-        bad = lambda msg: self.txn_new_get(aid, f"Nothing was recorded: {msg}", 422, True, f)  # noqa: E731
+        bad = lambda msg: self.txn_new_get(aid, f"Nothing was recorded: {msg}", 422, True, f)
         try:
             sid = int(f.get("security_id", ""))
         except ValueError:
@@ -885,9 +877,8 @@ class Handler(BaseHTTPRequestHandler):
         ok, why = core.record(self.conn, hid, u["id"], [(t, None, memo or None)])
         if not ok:
             return bad(why + ".")
-        return redirect(f"/accounts/{a['id']}")
+        return redirect_to(f"/accounts/{a['id']}")
 
-    # -- tax years ---------------------------------------------------------------------------------------------
     def year_get(self, hid, year, flash="", status=200, err=False):
         hid, year = int(hid), int(year)
         u = self.see(hid)
@@ -919,7 +910,7 @@ class Handler(BaseHTTPRequestHandler):
         may_lock = core.can_lock(self.conn, u, hid)
         lockable = (may_lock and not rep["locked"] and date(year, 12, 31) < now_utc().date()
                     and (L is None or year == L + 1))
-        lock_html = ""  # placed right after the totals, before the per-security table, so it stays near the top on phones
+        lock_html = ""
         if lockable:
             lock_html = (f"<div class=card><h2>Lock {year}</h2><p class=note>Locking freezes {year}'s reports and figures for good. Anything "
                      f"recorded later that changes {year} or an earlier year appears as an adjustment in {year + 1} instead. Each member "
@@ -941,7 +932,7 @@ class Handler(BaseHTTPRequestHandler):
         code, why = core.lock_year(self.conn, hid, year, u)
         if code != 200:
             return self.year_get(hid, year, f"{year} was not locked: {E_(why)}", code, True)
-        return redirect(f"/households/{hid}/reports/{year}")
+        return redirect_to(f"/households/{hid}/reports/{year}")
 
     def _csv(self, text: str, name: str) -> Resp:
         return Resp(200, text.encode("utf-8"), {"Content-Disposition": f"attachment; filename={name}"}, "text/csv; charset=utf-8")

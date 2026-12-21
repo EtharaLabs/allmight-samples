@@ -17,19 +17,19 @@ from fractions import Fraction
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # importable standalone (Reward Kit)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from reference.engine import qty_str  # noqa: E402
+from reference.engine import ref_qty_str
 
-NW_HEADER = ["Trade Date", "Settlement Date", "Activity", "Symbol", "Description", "Quantity", "Price", "Commission",
+REF_NW_HEADER = ["Trade Date", "Settlement Date", "Activity", "Symbol", "Description", "Quantity", "Price", "Commission",
              "Net Amount", "Currency", "Reference"]
-HD_HEADER = ["Booking date", "Value date", "Transaction", "ISIN", "Name", "Shares", "Price", "Fees", "Amount",
+REF_HD_HEADER = ["Booking date", "Value date", "Transaction", "ISIN", "Name", "Shares", "Price", "Fees", "Amount",
              "Currency", "Transaction no."]
 NW_KIND = {"buy": "BUY", "sell": "SELL", "dividend": "DIVIDEND", "reinvest": "REINVEST", "split": "SPLIT"}
 HD_KIND = {"buy": "Purchase", "sell": "Sale", "dividend": "Dividend", "reinvest": "Dividend reinvestment", "split": "Split"}
 
 
-def _group(int_part: str, sep: str) -> str:
+def _ref_group(int_part: str, sep: str) -> str:
     out = []
     while len(int_part) > 3:
         out.insert(0, int_part[-3:])
@@ -42,12 +42,12 @@ def fmt_number(value: Fraction, *, decimals: int | None, thousands: str, point: 
     """Unsigned decimal string. decimals=None writes the exact decimal (no trailing zeros)."""
     v = abs(Fraction(value))
     if decimals is None:
-        s = qty_str(v)
+        s = ref_qty_str(v)
     else:
-        n = round(v * 10 ** decimals)  # callers pass values that are exact at this precision
+        n = round(v * 10 ** decimals)
         s = f"{n // 10 ** decimals}" + (f".{n % 10 ** decimals:0{decimals}d}" if decimals else "")
     whole, _, frac = s.partition(".")
-    whole = _group(whole, thousands) if grouping else whole
+    whole = _ref_group(whole, thousands) if grouping else whole
     return whole + (point + frac if frac else "")
 
 
@@ -123,7 +123,7 @@ def northwind(account_number: str, rows: list[dict], rnd: random.Random | None =
             neg_amt = k in ("buy", "reinvest")
             qcell = nw_num(Fraction(q), None, k == "sell")
             net = nw_num(Fraction(amt, 100), 2, neg_amt)
-            price = f"{float(_price(r)):.4f}"  # informational only (R4.4)
+            price = f"{float(_price(r)):.4f}"
             total += -amt if neg_amt else amt
         desc = r.get("description") or r["name"]
         out_rows.append([r["day"].strftime("%m/%d/%Y"), _business(r["day"], 2).strftime("%m/%d/%Y"), act, r["symbol"],
@@ -131,7 +131,7 @@ def northwind(account_number: str, rows: list[dict], rnd: random.Random | None =
                          net, r["currency"], r["ref"]])
     footer = [f'Total Net Amount,,,,,,,,"{nw_num(Fraction(abs(total), 100), 2, total < 0)}",,',
               f"End of statement. Generated {d1 + timedelta(days=3):%m/%d/%Y} 08:14 ET."]
-    data, nums = _write(before, NW_HEADER, out_rows, footer, ",", crlf, bom)
+    data, nums = _write(before, REF_NW_HEADER, out_rows, footer, ",", crlf, bom)
     if pad_to is not None:
         data, nums = _pad(data, nums, pad_to, crlf)
     return data, nums
@@ -166,7 +166,7 @@ def harbor(depot: str, rows: list[dict], rnd: random.Random | None = None, crlf:
         out_rows.append([r["day"].strftime("%d.%m.%Y"), _business(r["day"], 2).strftime("%d.%m.%Y"), HD_KIND[k],
                          r["isin"], desc, scell, price, fees, acell, r["currency"], r["ref"]])
     footer = [f";;;;;;;Closing balance;{hd_num(Fraction(abs(balance), 100), 2, balance < 0)};;"]
-    data, nums = _write(before, HD_HEADER, out_rows, footer, ";", crlf, bom)
+    data, nums = _write(before, REF_HD_HEADER, out_rows, footer, ";", crlf, bom)
     if pad_to is not None:
         data, nums = _pad(data, nums, pad_to, crlf)
     return data, nums

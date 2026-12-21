@@ -13,12 +13,12 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # importable standalone (Reward Kit)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from reference import money as M  # noqa: E402
+from reference import money as M
 
 UTC = timezone.utc
-CSV_HEADER = ["ticket_id", "order_id", "section", "row", "seat", "holder_name", "holder_email", "buyer_name",
+REF_CSV_HEADER = ["ticket_id", "order_id", "section", "row", "seat", "holder_name", "holder_email", "buyer_name",
               "buyer_email", "status", "total_cents", "refunded_cents", "purchased_at", "checked_in_at", "gate"]
 DANGER = ("=", "+", "-", "@", "\t", "\r")
 
@@ -70,7 +70,7 @@ def seat_parts(label: str) -> tuple[str, str, int]:
 class Section:
     code: str
     name: str
-    seats: list[str]                  # labels in seat order
+    seats: list[str]
     accessible: set[str] = field(default_factory=set)
     price: int = 0
 
@@ -105,16 +105,16 @@ class Ticket:
     holder_name: str
     buyer_email: str
     buyer_name: str
-    status: str                       # valid | refund_pending | refunded
+    status: str
     total: int
-    refunded: int = 0                 # completed refunds
-    pending: int = 0                  # requested, not yet completed
+    refunded: int = 0
+    pending: int = 0
     purchased_at: datetime | None = None
-    purchased_window: tuple | None = None   # (lo, hi) for tickets sold by the application
+    purchased_window: tuple | None = None
     admitted_at: datetime | None = None
     gate: str | None = None
     legacy: bool = False
-    tokens: list[str] = field(default_factory=list)   # every token seen; the last one is current
+    tokens: list[str] = field(default_factory=list)
 
     @property
     def section(self) -> str:
@@ -128,13 +128,13 @@ class Order:
     buyer_email: str
     buyer_name: str
     seats: list[str]
-    quote: M.Quote | None = None
-    status: str = "pending"           # pending | expired | released | paid | unavailable
+    quote: M.RefQuote | None = None
+    status: str = "pending"
     hold_expires: datetime | None = None
     session: str | None = None
     paid_window: tuple | None = None
-    late_refunded: int = 0            # completed late-payment refund (R8.4)
-    late_paid: int = 0                # payment received for an unavailable order
+    late_refunded: int = 0
+    late_paid: int = 0
 
     def line_total(self, label: str) -> int:
         for l in self.quote.lines:
@@ -161,11 +161,10 @@ class Model:
         self.legacy_orders: dict[int, dict] = {}
         self.seat_label: dict[int, str] = {}
         self.venue_tz: dict[int, str] = {}
-        self.scan_ids: dict[int, dict] = {}      # event -> scan_id -> fields
+        self.scan_ids: dict[int, dict] = {}
         self._req = 0
         self._load_legacy()
 
-    # ---- legacy ---------------------------------------------------------------------------------
     def _load_legacy(self) -> None:
         b = self.b
         venues = {v["id"]: v for v in b["venues"]}
@@ -184,7 +183,7 @@ class Model:
                 S.accessible.add(label)
         for secmap in by_venue.values():
             for S in secmap.values():
-                S.seats = M.sort_seats(S.seats)
+                S.seats = M.ref_sort_seats(S.seats)
         prices = {}
         for p in b["event_prices"]:
             prices.setdefault(p["event_id"], {})[secs[p["section_id"]]["code"]] = p["price_cents"]
@@ -214,13 +213,12 @@ class Model:
     def legacy_events(self, org: int) -> list[Event]:
         return [e for e in sorted(self.events.values(), key=lambda e: e.id) if e.legacy and e.org == org]
 
-    # ---- verifier activity ----------------------------------------------------------------------
     def add_event(self, ev: Event) -> None:
         self.events[ev.id] = ev
 
-    def quote_for(self, event_id: int, seats: list[str], codes: list[M.Code] = ()) -> M.Quote:
+    def quote_for(self, event_id: int, seats: list[str], codes: list[M.Code] = ()) -> M.RefQuote:
         ev = self.events[event_id]
-        ordered = M.sort_seats(seats)
+        ordered = M.ref_sort_seats(seats)
         return M.quote([(s, ev.sections[seat_parts(s)[0]].price) for s in ordered], ev.fee, list(codes))
 
     def add_order(self, o: Order) -> None:
@@ -230,7 +228,7 @@ class Model:
         o = self.orders[order_id]
         o.status = "paid"
         o.paid_window = window
-        for label in M.sort_seats(o.seats):
+        for label in M.ref_sort_seats(o.seats):
             tid = ticket_ids[label]
             self.tickets[tid] = Ticket(tid, o.event, o.id, label, o.buyer_email, o.buyer_name, o.buyer_email,
                                        o.buyer_name, "valid", o.line_total(label), purchased_window=window)
@@ -255,8 +253,7 @@ class Model:
         if new_token:
             t.tokens.append(new_token)
 
-    # ---- per-buyer limit (R6.3) ---------------------------------------------------------------------
-    def buyer_count(self, event_id: int, email: str, at: datetime) -> int:
+    def ref_buyer_count(self, event_id: int, email: str, at: datetime) -> int:
         e = norm(email)
         n = sum(1 for t in self.tickets.values() if t.event == event_id and t.buyer_email == e and t.status != "refunded")
         for o in self.orders.values():
@@ -264,7 +261,6 @@ class Model:
                 n += len(o.seats)
         return n
 
-    # ---- dashboard (R15) -------------------------------------------------------------------------
     def dashboard(self, event_id: int, at: datetime) -> dict:
         ev = self.events[event_id]
         keys = ["capacity", "sold", "held", "available", "admitted", "gross", "refunded", "net"]
@@ -299,7 +295,6 @@ class Model:
         total = {k: sum(f[k] for f in per.values()) for k in keys}
         return {"total": total, "sections": per}
 
-    # ---- export (R16) ------------------------------------------------------------------------------
     def export_rows(self, event_id: int) -> list[dict]:
         rows = []
         for t in self.tickets_of(event_id):
@@ -316,7 +311,6 @@ class Model:
         rows.sort(key=lambda r: r["_key"])
         return rows
 
-    # ---- scans (R13.3, R13.4) ------------------------------------------------------------------------
     def token_lookup(self, token: str) -> tuple[int | None, bool]:
         """(ticket id, is current token) for a token the verifier has seen issued; (None, False) otherwise."""
         for t in self.tickets.values():
@@ -329,7 +323,7 @@ class Model:
         ev = self.events[device_event]
         seen = self.scan_ids.setdefault(device_event, {})
         results: list[dict] = []
-        accepted: list[tuple[int, int]] = []   # (row index, ticket id)
+        accepted: list[tuple[int, int]] = []
         self._req += 1
         req = self._req
         for i, r in enumerate(rows):

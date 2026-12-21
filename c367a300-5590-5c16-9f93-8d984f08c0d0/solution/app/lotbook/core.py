@@ -136,14 +136,14 @@ INSERT INTO lb_versions (household_id) SELECT id FROM households ON CONFLICT DO 
 """
 
 
-def connect(**kw):
+def open_db(**kw):
     return psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=4, **kw)
 
 
 def apply_schema() -> None:
     while True:
         try:
-            with connect() as conn:
+            with open_db() as conn:
                 conn.execute("SELECT pg_advisory_lock(717171)")
                 try:
                     conn.execute(SCHEMA)
@@ -205,7 +205,6 @@ def dollars(cents: int) -> str:
     return f"{sign}${c // 100:,}.{c % 100:02d}"
 
 
-# ---- access ------------------------------------------------------------------------------------------------
 HOUSEHOLD_ROLES = ("owner", "member", "viewer")
 
 
@@ -235,7 +234,6 @@ def can_rename(user: dict) -> bool:
     return user["role"] in HOUSEHOLD_ROLES
 
 
-# ---- exchange rates (never change) -----------------------------------------------------------------------
 _RATES: E.Rates | None = None
 _RATES_LOCK = threading.Lock()
 
@@ -249,7 +247,6 @@ def rates(conn) -> E.Rates:
         return _RATES
 
 
-# ---- household state ---------------------------------------------------------------------------------------
 @dataclass
 class HState:
     hid: int
@@ -259,23 +256,23 @@ class HState:
     legacy: list = field(default_factory=list)
     app: list = field(default_factory=list)
     app_max_id: int = 0
-    refs: dict = field(default_factory=dict)          # (account, ref) -> Txn
+    refs: dict = field(default_factory=dict)
     changes: list = field(default_factory=list)
     lock_through: int | None = None
     legacy_lock: int | None = None
     legacy_years: set = field(default_factory=set)
-    frozen: dict = field(default_factory=dict)        # year -> row
-    legacy_figs: dict = field(default_factory=dict)   # (year, sid) -> Fig
-    sec_results: dict = field(default_factory=dict)   # group -> (fingerprint, Result)
-    by_sec: dict = field(default_factory=dict)        # sid -> [Txn]
-    actions: list = field(default_factory=list)       # corporate actions (R13) as engine events
-    group_of: dict = field(default_factory=dict)      # sid -> group representative
-    ira: frozenset = frozenset()                      # IRA account ids (R13.9)
+    frozen: dict = field(default_factory=dict)
+    legacy_figs: dict = field(default_factory=dict)
+    sec_results: dict = field(default_factory=dict)
+    by_sec: dict = field(default_factory=dict)
+    actions: list = field(default_factory=list)
+    group_of: dict = field(default_factory=dict)
+    ira: frozenset = frozenset()
 
-    def txns(self) -> list:
+    def ledger_txns(self) -> list:
         return self.legacy + self.app
 
-    def method_for(self):
+    def lot_method_for(self):
         init = {a: r["lot_method"] for a, r in self.accounts.items()}
         return E.method_lookup(init, self.changes)
 
@@ -400,7 +397,7 @@ def state(conn, hid: int) -> HState:
         st.ira = frozenset(a for a, r in st.accounts.items() if r.get("account_type") == "ira")
         st.actions = [action_txn(r) for t in ("corporate_actions", "lb_corporate_actions")
                       for r in conn.execute(ACTION_SQL.format(t=t), (hid,))]
-        st.group_of = E.groups(st.txns() + st.actions)
+        st.group_of = E.groups(st.ledger_txns() + st.actions)
         for sid in st.securities:
             st.group_of.setdefault(sid, sid)
         app_lock = conn.execute("SELECT max(year) AS y FROM lb_locks WHERE household_id = %s", (hid,)).fetchone()["y"]
@@ -409,10 +406,10 @@ def state(conn, hid: int) -> HState:
         return st
 
 
-def _fingerprint(st: HState, txns: list) -> tuple:
-    accts = sorted({t.account for t in txns if t.account} | {t.to_account for t in txns if t.to_account})
+def _fingerprint(st: HState, ledger_txns: list) -> tuple:
+    accts = sorted({t.account for t in ledger_txns if t.account} | {t.to_account for t in ledger_txns if t.to_account})
     ch = tuple(c for c in st.changes if c[0] in accts)
-    return (len(txns), max((t.tid for t in txns), default=0), sum(t.tid for t in txns), ch, tuple(accts),
+    return (len(ledger_txns), max((t.tid for t in ledger_txns), default=0), sum(t.tid for t in ledger_txns), ch, tuple(accts),
             tuple(sorted(a for a in st.ira if a in accts)))
 
 
@@ -421,28 +418,28 @@ def group_events(st: HState, members: set) -> list:
     return out + [a for a in st.actions if a.security in members]
 
 
-def group_result(conn, st: HState, g: int, extra: list | None = None) -> E.Result:
+def group_result(conn, st: HState, g: int, extra: list | None = None) -> E.LedgerResult:
     """The engine over one group of linked securities (R13), cached per group."""
     rt = rates(conn)
     members = {s for s, r in st.group_of.items() if r == g}
-    txns = group_events(st, members)
+    ledger_txns = group_events(st, members)
     if extra:
-        txns += extra
-        members |= {t.security for t in extra} | {E.linked(t) for t in extra if E.linked(t)}
+        ledger_txns += extra
+        members |= {t.security for t in extra} | {E.linked_security(t) for t in extra if E.linked_security(t)}
     else:
-        fp = _fingerprint(st, txns)
+        fp = _fingerprint(st, ledger_txns)
         hit = st.sec_results.get(g)
         if hit and hit[0] == fp:
             return hit[1]
     cur = {sid: (st.securities[sid]["currency"] if sid in st.securities else "USD") for sid in members}
-    res = E.compute(txns, cur, rt, st.method_for(), ira=st.ira)
+    res = E.compute_ledger(ledger_txns, cur, rt, st.lot_method_for(), ira=st.ira)
     if not extra:
-        st.sec_results[g] = (_fingerprint(st, txns), res)
+        st.sec_results[g] = (_fingerprint(st, ledger_txns), res)
     return res
 
 
-def household_result(conn, st: HState) -> E.Result:
-    out = E.Result(ira=st.ira)
+def household_result(conn, st: HState) -> E.LedgerResult:
+    out = E.LedgerResult(ira=st.ira)
     for g in sorted(set(st.group_of.values())):
         r = group_result(conn, st, g)
         out.portions.extend(r.portions)
@@ -460,16 +457,15 @@ def lock_household(conn, hid: int) -> None:
     conn.execute("SELECT pg_advisory_xact_lock(42, %s)", (hid,))
 
 
-# ---- recording (R3.4, R3.5, R4) -----------------------------------------------------------------------------
 def check_new(conn, st: HState, new: list[E.Txn]) -> list[tuple[E.Txn, str]]:
     """Errors (R6.6) that adding `new` would cause anywhere in the affected groups of securities."""
     rt = rates(conn)
-    touched = {t.security for t in new} | {E.linked(t) for t in new if E.linked(t)}
+    touched = {t.security for t in new} | {E.linked_security(t) for t in new if E.linked_security(t)}
     groups_hit = {st.group_of.get(s, s) for s in touched}
     members = {s for s, r in st.group_of.items() if r in groups_hit} | touched
-    txns = group_events(st, members) + list(new)
+    ledger_txns = group_events(st, members) + list(new)
     cur = {sid: (st.securities[sid]["currency"] if sid in st.securities else "USD") for sid in members}
-    return E.compute(txns, cur, rt, st.method_for(), ira=st.ira).errors
+    return E.compute_ledger(ledger_txns, cur, rt, st.lot_method_for(), ira=st.ira).errors
 
 
 def next_ids(conn, n: int) -> list[int]:
@@ -616,9 +612,8 @@ def _same(a: E.Txn, b: E.Txn) -> bool:
     return (a.kind, a.day, a.security, a.quantity, a.amount, a.ratio) == (b.kind, b.day, b.security, b.quantity, b.amount, b.ratio)
 
 
-# ---- reports (R8, R9) --------------------------------------------------------------------------------------
 def figures(conn, st: HState) -> dict:
-    return E.year_figures(household_result(conn, st))
+    return E.tax_year_figures(household_result(conn, st))
 
 
 def frozen_figs(st: HState, year: int) -> dict[int, E.Fig]:
@@ -694,7 +689,7 @@ def legacy_summary_rows(st: HState, year: int) -> list[list[str]]:
     return sorted(rows, key=lambda r: r[0])
 
 
-def realized_rows(conn, st: HState, year: int) -> list[list[str]]:
+def realized_gain_rows(conn, st: HState, year: int) -> list[list[str]]:
     res = household_result(conn, st)
     ps = sorted((p for p in res.portions if p.day.year == year and not p.ira), key=lambda p: p.order)
     out = []
@@ -731,16 +726,15 @@ def year_report(conn, st: HState, year: int) -> dict:
             rows = list(csv.reader(io.StringIO(fr["summary_csv"], newline="")))[1:]
             return {"locked": True, "summary_csv": fr["summary_csv"], "realized_csv": fr["realized_csv"],
                     "totals": fr["totals"], "rows": rows, "legacy": False}
-        if year in st.legacy_years:  # the old tool's lock: its figures, and what the rules give for realized.csv (R9.2)
+        if year in st.legacy_years:
             rows = legacy_summary_rows(st, year)
-            return {"locked": True, "summary_csv": summary_csv(rows), "realized_csv": realized_csv(realized_rows(conn, st, year)),
+            return {"locked": True, "summary_csv": summary_csv(rows), "realized_csv": realized_csv(realized_gain_rows(conn, st, year)),
                     "totals": totals_of(rows), "rows": rows, "legacy": True}
-        # a locked year that had nothing in it when it was frozen (R8.3: the first lock freezes every earlier year)
         return {"locked": True, "summary_csv": summary_csv([]), "realized_csv": realized_csv([]), "totals": totals_of([]),
                 "rows": [], "legacy": False}
     figs = figures(conn, st)
     rows = summary_rows(conn, st, year, figs)
-    return {"locked": False, "summary_csv": summary_csv(rows), "realized_csv": realized_csv(realized_rows(conn, st, year)),
+    return {"locked": False, "summary_csv": summary_csv(rows), "realized_csv": realized_csv(realized_gain_rows(conn, st, year)),
             "totals": totals_of(rows), "rows": rows, "legacy": False}
 
 
@@ -785,7 +779,7 @@ def lock_year(conn, hid: int, year: int, user: dict) -> tuple[int, str]:
             ld = {f"{o}:{s}:{c}": v for (o, s, c), v in adj.items()} if Y == year else {}
             conn.execute(
                 "INSERT INTO lb_frozen (household_id, year, summary_csv, realized_csv, figures, landed, totals) VALUES (%s,%s,%s,%s,%s,%s,%s)",
-                (hid, Y, summary_csv(rows), realized_csv(realized_rows(conn, st, Y)), json.dumps(fz), json.dumps(ld),
+                (hid, Y, summary_csv(rows), realized_csv(realized_gain_rows(conn, st, Y)), json.dumps(fz), json.dumps(ld),
                  json.dumps(totals_of(rows))))
             conn.execute("INSERT INTO lb_locks (household_id, year, locked_by) VALUES (%s,%s,%s)", (hid, Y, user["id"]))
         rows = summary_rows(conn, st, year, figs)
@@ -809,7 +803,6 @@ def lock_year(conn, hid: int, year: int, user: dict) -> tuple[int, str]:
     return 200, ""
 
 
-# ---- outbox ------------------------------------------------------------------------------------------------
 def header_text(s: str) -> str:
     """R11.5: typed text bound for a header loses its line breaks."""
     return (s or "").replace("\r", " ").replace("\n", " ")
@@ -826,10 +819,10 @@ def send_now(to: str, subject: str, body: str) -> None:
         for attempt in range(5):
             try:
                 msg = EmailMessage()
-                msg["From"] = ENV.get("MAIL_FROM", "statements@lotbook.example")
+                msg["From"] = ENV.get("MAIL_FROM", "statements@lotbook.internal")
                 msg["To"] = to
                 msg["Subject"] = header_text(subject)
-                msg["Message-ID"] = make_msgid(domain="lotbook.example")
+                msg["Message-ID"] = make_msgid(domain="lotbook.internal")
                 msg.set_content(body)
                 with smtplib.SMTP(ENV.get("SMTP_HOST", "127.0.0.1"), int(ENV.get("SMTP_PORT", "25")), timeout=20) as s:
                     s.send_message(msg, to_addrs=[to])
@@ -843,16 +836,16 @@ def outbox_loop() -> None:
     """Sends queued mail one message per transaction, so a crash re-sends at most the message in flight."""
     while True:
         try:
-            with connect() as conn:
+            with open_db() as conn:
                 while True:
                     with conn.transaction():
                         rows = conn.execute("SELECT * FROM lb_outbox WHERE sent_at IS NULL ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED").fetchall()
                         for r in rows:
                             msg = EmailMessage()
-                            msg["From"] = ENV.get("MAIL_FROM", "statements@lotbook.example")
+                            msg["From"] = ENV.get("MAIL_FROM", "statements@lotbook.internal")
                             msg["To"] = Address(display_name=header_text(r["to_name"] or ""), addr_spec=r["to_addr"])
                             msg["Subject"] = header_text(r["subject"])
-                            msg["Message-ID"] = make_msgid(domain="lotbook.example")
+                            msg["Message-ID"] = make_msgid(domain="lotbook.internal")
                             msg.set_content(r["body"])
                             with smtplib.SMTP(ENV.get("SMTP_HOST", "127.0.0.1"), int(ENV.get("SMTP_PORT", "25")), timeout=20) as s:
                                 s.send_message(msg, to_addrs=[r["to_addr"]])

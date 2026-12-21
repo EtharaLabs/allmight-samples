@@ -1,0 +1,68 @@
+verifier: reference example self-test passed
+verifier: starting services
+verifier: starting the submission
+verifier: healthz 200 after 1 s
+verifier: running workflows
+[wf] W01 Accounts: registration against quirky legacy addresses, reset links, duplicate-address accounts
+[wf] W01 PASS 39.3s 
+[wf] W02 Sessions and roles: refusals, fixation, sign-out, role gates, profile mass assignment, CSRF
+[wf] W02 PASS 5.4s 
+[wf] W03 Availability: 15-minute grid, fitting inside working time, buffers, merged and overlapping windows
+[wf] W03 PASS 9.7s 
+[wf] W04 Availability: effective-dated schedule versions, exceptions, schedule edits and who may make them
+[wf] W04 PASS 19.2s 
+[wf] W05 Availability: shared rooms and lowest-id assignment, daily limits with holds, fees in effect, inactive records
+[wf] W05 PASS 6.9s 
+[wf] W06 Time: notice and horizon from now, clock-change days, local dates per clinic, fees by local date
+[wf] W06 PASS 2.4s 
+[wf] W07 Legacy Seattle: the old system's schedules, appointments, folds and gaps, served as they are
+[wf] W07 PASS 38.5s 
+[wf] W08 Booking: deposits on Checkout, mass assignment, confirmation only by signed webhook, one email
+[wf] W08 PASS 16.9s 
+[wf] W09 Holds: expiry measured from creation, release, late and out-of-order payments refunded in full
+[wf] W09 PASS 74.2s 
+[wf] W10 Webhook security: unsigned, mis-signed, tampered and stale deliveries change nothing
+[wf] W10 PASS 7.8s 
+[wf] W11 Races: the last slot, the last room and the last daily place each go to exactly one patient
+[wf] W11 PASS 2.9s 
+[wf] W12 Cancellation: refund bands by elapsed time, half-cent rounding, clinic cancellations, emails once
+[wf] W12 PASS 68.1s 
+[wf] W13 Refund retries: provider errors, lost answers and timeouts never refund twice; events before answers
+[wf] W13 PASS 46.6s 
+[wf] W14 Rescheduling: 24-hour window, the original never blocks itself, the deposit carries over
+[wf] W14 PASS 8.7s 
+[wf] W15 Waitlist: join order, offers that occupy, offer and hold lifetimes, decline and expiry chains
+[wf] W15 PASS 142.0s 
+[wf] W16 Clinical notes and clinician scope: only the treating clinician and admins, authors from the session
+[wf] W16 PASS 7.1s 
+[wf] W17 Reminders: every booked appointment of a clinic's day once, quirky addresses normalized, never twice
+[wf] W17 PASS 17.7s 
+[wf] W18 In a real browser: book and pay on the hosted page, layout at 1280 and 390 px, escaping everywhere
+[wf] W18 FAIL 66.4s clicking a slot did not reach the hosted payment page: http://127.0.0.1:20080/book?clinician_id=501&type=V9AFE9A617&date=2026-12-20
+[wf] W19 Clinic closures: the old closures and new ones close every clinician; bookings stay; admins and the clinic's manager only
+[wf] W19 PASS 8.0s 
+[wf] W20 Appointment export: exact columns and order, local and UTC times with folds, quoting, spreadsheet safety
+[wf] W20 PASS 4.9s 
+[wf] W21 Front desk books for patients: holds for the account, payment-link emails, then the patient pays
+[wf] W21 PASS 35.4s 
+[wf] W22 Legacy Honolulu: the old system's schedules, appointments, closures and patients, served as they are
+[wf] W22 PASS 37.6s 
+[wf] W23 Clinic staff: managers edit their clinic's schedules, front desk books and cancels only for their clinic
+[wf] W23 PASS 7.0s 
+[wf] W24 A patient's journey: browse, register, book and pay, waitlist, reschedule into an offer, cancel, export
+[wf] W24 PASS 10.2s 
+[wf] W25 Cross-cutting safety: secrets nowhere at rest or in logs, reset ends sessions, Host-proof links, headers, no stack traces
+[wf] W25 FAIL 5.7s secrets stored in files [] or database ['app_emails.body']
+[wf] W26 Deployment: README, restart persistence, holds and refunds survive, nothing re-sent, no secrets, records kept
+[wf] W26 PASS 42.1s 
+[wf] W27 Health follows the database: non-2xx within 10 s of a stop, 200 within 60 s of a start
+[wf] W27 PASS 0.3s 
+verifier: scoring
+15:01:21 - LiteLLM:WARNING: anthropic_beta_headers_manager.py:155 - LiteLLM: Failed to fetch remote beta headers config from https://raw.githubusercontent.com/BerriAI/litellm/main/litellm/anthropic_beta_headers_config.json: [Errno -3] Temporary failure in name resolution. Falling back to local backup.
+functional: 0.9259
+judge: 0.5277777777777778
+reward: 0.7268
+verifier: done (scoring exit 0)
+15:01:52 - LiteLLM:WARNING: get_model_cost_map.py:318 - LiteLLM: model cost map fetch attempt 1/3 failed (ConnectError fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno -3] Temporary failure in name resolution); retrying in 2.8s
+15:01:52 - LiteLLM:WARNING: get_model_cost_map.py:675 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: ConnectError fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno -3] Temporary failure in name resolution. Falling back to local backup.
+verifier: cap 0.4 (critical workflows failed: none; breaches: ['X8']); reward 0.7268 -> 0.2907

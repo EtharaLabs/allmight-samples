@@ -19,7 +19,7 @@ import psycopg
 
 from . import core, db, payments
 from .core import num
-from .db import connect, dollars, norm_email, sha
+from .db import open_db, dollars, norm_email, sha
 
 ENV = os.environ
 COOKIE = "pp_session"
@@ -123,7 +123,6 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    # -- plumbing ------------------------------------------------------------------------------------
     def _send(self, r: Resp) -> None:
         body = r.body.encode() if isinstance(r.body, str) else r.body
         self.send_response(r.status)
@@ -189,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
             if path.startswith("/api/v1/"):
                 raise self.api(method, path, raw)
             self.form, self.multi = self._form(raw) if method == "POST" else ({}, {})
-            with connect() as conn:
+            with open_db() as conn:
                 self.conn = conn
                 self.user, self.csrf = self._session(conn)
                 for pattern, handler in ROUTES:
@@ -199,7 +198,7 @@ class Handler(BaseHTTPRequestHandler):
                         if fn is None:
                             raise Resp(405, page("Not allowed", "<p>That method is not allowed here.</p>", self.user, self.csrf))
                         if method == "POST" and handler not in ("signin", "reset_request", "reset_token"):
-                            self.need()
+                            self.role_gate()
                             self.check_csrf()
                         raise fn(*m.groups())
                 raise Resp(404, page("Not found", "<p>That page does not exist.</p>", self.user, self.csrf))
@@ -217,8 +216,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 pass
 
-    # -- guards ------------------------------------------------------------------------------------------
-    def need(self, roles: tuple[str, ...] | None = None):
+    def role_gate(self, roles: tuple[str, ...] | None = None):
         if not self.user:
             raise redirect("/signin?next=" + urllib.parse.quote(self.path, safe=""))
         if roles and self.user["role"] not in roles:
@@ -245,7 +243,7 @@ class Handler(BaseHTTPRequestHandler):
         db.OUTBOX_EVENT.set()
 
     def order_for(self, oid: int, roles=CUSTOMER_ROLES + INTERNAL):
-        u = self.need()
+        u = self.role_gate()
         o = core.get_order(self.conn, int(oid))
         if u["role"] not in roles:
             raise self.forbidden()
@@ -253,7 +251,6 @@ class Handler(BaseHTTPRequestHandler):
             raise self.not_found()
         return o
 
-    # -- health ------------------------------------------------------------------------------------------
     def healthz(self) -> Resp:
         try:
             with psycopg.connect(db.DATABASE_URL, connect_timeout=3) as c:
@@ -263,9 +260,8 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             return Resp(503, "database unreachable", ctype="text/plain")
 
-    # -- home ----------------------------------------------------------------------------------------------
     def home_get(self):
-        u = self.need()
+        u = self.role_gate()
         tips = {
             "buyer": "Create orders, pay for them, follow shipments and request returns.",
             "approver": "Approve orders above your company's limit, and order like a buyer.",
@@ -279,7 +275,6 @@ class Handler(BaseHTTPRequestHandler):
                      + ("<p><a href='/orders/export.csv'>Orders export (CSV)</a></p>" if u["role"] == "finance" else ""))
         return self.render(f"Welcome, {u['full_name']}", f"<div class=card><p>{E(tips[u['role']])}</p>{extra}</div>")
 
-    # -- sign in / out --------------------------------------------------------------------------------------
     def signin_form(self, email: str = "", flash: str = "", status: int = 200) -> Resp:
         nxt = self.form.get("next") if getattr(self, "form", None) else None
         nxt = nxt if nxt is not None else self.query.get("next", "")
@@ -319,7 +314,6 @@ class Handler(BaseHTTPRequestHandler):
             self.conn.commit()
         return redirect("/signin", {"Set-Cookie": f"{COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax"})
 
-    # -- password links --------------------------------------------------------------------------------------
     def reset_request_get(self):
         body = ("<div class=card><form method=post action=/password-reset>"
                 "<label>Email <input name=email type=email required></label>"
@@ -376,9 +370,8 @@ class Handler(BaseHTTPRequestHandler):
         conn.commit()
         return self.render("Password set", "<div class=card><p>Your password is set. <a href=/signin>Sign in</a>.</p></div>")
 
-    # -- profile --------------------------------------------------------------------------------------------------
     def profile_get(self, flash: str = "", status: int = 200, err: bool = False):
-        u = self.need()
+        u = self.role_gate()
         body = (f"<div class=card><form method=post action=/profile>{csrf_input(self.csrf)}"
                 f"<label>Display name <input name=full_name value='{E(u['full_name'])}' maxlength=100 required></label>"
                 "<button data-action=save-profile>Save</button></form></div>")
@@ -393,10 +386,9 @@ class Handler(BaseHTTPRequestHandler):
         self.user = core.get_user(self.conn, self.user["id"])
         return self.profile_get("Saved.")
 
-    # -- SKUs, receipts, lots (R3.2, R3.3, R7.7) --------------------------------------------------------------
     def sku_new_get(self, flash: str = "", status: int = 200):
-        self.need(("supervisor",))
-        f = lambda n, label, t="text": f"<label>{label} <input name={n} type={t} value='{E(self.form.get(n, '') if hasattr(self, 'form') else '')}'></label>"  # noqa: E731
+        self.role_gate(("supervisor",))
+        f = lambda n, label, t="text": f"<label>{label} <input name={n} type={t} value='{E(self.form.get(n, '') if hasattr(self, 'form') else '')}'></label>"
         body = (f"<div class=card><form method=post action=/skus/new>{csrf_input(self.csrf)}"
                 + f("code", "SKU code") + f("name", "Name") + f("case_pack", "Units per case") + f("unit_weight_g", "Unit weight (g)")
                 + f("length_cm", "Case length (cm)") + f("width_cm", "Case width (cm)") + f("height_cm", "Case height (cm)")
@@ -406,7 +398,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.render("New SKU", body, status, flash, bool(flash))
 
     def sku_new_post(self):
-        self.need(("supervisor",))
+        self.role_gate(("supervisor",))
         f = self.form
         code = (f.get("code") or "").strip().upper()
         name = f.get("name") or ""
@@ -434,7 +426,7 @@ class Handler(BaseHTTPRequestHandler):
         return redirect(f"/skus/{sid}")
 
     def sku_view_get(self, sid):
-        self.need(INTERNAL)
+        self.role_gate(INTERNAL)
         s = self.conn.execute("SELECT * FROM skus WHERE id = %s", (int(sid),)).fetchone()
         if not s:
             return self.not_found()
@@ -449,8 +441,8 @@ class Handler(BaseHTTPRequestHandler):
         return self.render(f"SKU {s['code']}", body)
 
     def receipt_new_get(self, flash: str = "", status: int = 200):
-        self.need(("supervisor",))
-        g = lambda n: E(self.form.get(n, "") if hasattr(self, "form") else "")  # noqa: E731
+        self.role_gate(("supervisor",))
+        g = lambda n: E(self.form.get(n, "") if hasattr(self, "form") else "")
         body = (f"<div class=card><form method=post action=/receipts/new>{csrf_input(self.csrf)}"
                 f"<label>SKU code <input name=sku value='{g('sku')}'></label><label>Lot code <input name=lot_code value='{g('lot_code')}'></label>"
                 f"<label>Expiry date <input name=expiry_date type=date value='{g('expiry_date')}'></label>"
@@ -460,7 +452,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.render("Receive stock", body, status, flash, bool(flash))
 
     def receipt_new_post(self):
-        self.need(("supervisor",))
+        self.role_gate(("supervisor",))
         st, msg, lot_id = core.receive(self.conn, self.form)
         if st != 200:
             self.conn.rollback()
@@ -469,7 +461,7 @@ class Handler(BaseHTTPRequestHandler):
         return redirect(f"/lots/{lot_id}")
 
     def lot_page(self, lot_id: int, flash: str = "", status: int = 200, err: bool = False):
-        u = self.need(INTERNAL)
+        u = self.role_gate(INTERNAL)
         l = self.conn.execute("SELECT l.*, s.code AS sku, s.name, b.code AS bin, st.on_hand, st.version, st.count_hold FROM lots l"
                               " JOIN skus s ON s.id = l.sku_id JOIN bins b ON b.id = l.bin_id JOIN pp_lot_state st ON st.lot_id = l.id"
                               " WHERE l.id = %s", (lot_id,)).fetchone()
@@ -497,7 +489,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.lot_page(int(lot_id))
 
     def lot_count_post(self, lot_id):
-        self.need(("supervisor",))
+        self.role_gate(("supervisor",))
         st, msg = core.count_lot(self.conn, int(lot_id), self.form)
         if st != 200:
             self.conn.rollback()
@@ -507,9 +499,8 @@ class Handler(BaseHTTPRequestHandler):
         self.commit()
         return self.lot_page(int(lot_id), msg)
 
-    # -- prices (R3.4) ---------------------------------------------------------------------------------------
     def prices_get(self, flash: str = "", status: int = 200):
-        self.need(("finance",))
+        self.role_gate(("finance",))
         sku = (self.query.get("sku") or "").strip()
         rows = ""
         if sku:
@@ -524,7 +515,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.render("Prices", body, status, flash, bool(flash) and status >= 400)
 
     def prices_post(self):
-        self.need(("finance",))
+        self.role_gate(("finance",))
         f = self.form
         s = core.sku_by_code(self.conn, f.get("sku", ""))
         cents = core.parse_int(f.get("unit_price_cents"), 1, 10000000)
@@ -538,7 +529,6 @@ class Handler(BaseHTTPRequestHandler):
         self.commit()
         return redirect("/prices?sku=" + urllib.parse.quote(s["code"]))
 
-    # -- customers and users (R3.5, R3.6) ------------------------------------------------------------------------
     def _customer_fields(self, f: dict) -> tuple[dict | None, str]:
         name = f.get("name") or ""
         lim_s = (f.get("approval_limit_cents") or "").strip()
@@ -558,8 +548,8 @@ class Handler(BaseHTTPRequestHandler):
                 "backorders_allowed": f["backorders_allowed"] == "true"}, ""
 
     def _customer_form(self, action: str, c: dict | None, button: str) -> str:
-        v = lambda k: E("" if not c or c.get(k) is None else str(c[k]).lower() if isinstance(c.get(k), bool) else str(c[k]))  # noqa: E731
-        sel = lambda n, opts: f"<select name={n}>" + "".join(f"<option{' selected' if v(n) == o else ''}>{o}</option>" for o in opts) + "</select>"  # noqa: E731
+        v = lambda k: E("" if not c or c.get(k) is None else str(c[k]).lower() if isinstance(c.get(k), bool) else str(c[k]))
+        sel = lambda n, opts: f"<select name={n}>" + "".join(f"<option{' selected' if v(n) == o else ''}>{o}</option>" for o in opts) + "</select>"
         return (f"<div class=card><form method=post action='{action}'>{csrf_input(self.csrf)}"
                 f"<label>Name <input name=name value='{v('name')}'></label><label>Tier {sel('tier', ['standard', 'gold', 'platinum'])}</label>"
                 f"<label>Ship-to state <input name=ship_to_state value='{v('ship_to_state')}'></label>"
@@ -570,11 +560,11 @@ class Handler(BaseHTTPRequestHandler):
                 f"<button data-action={button}>Save</button></form></div>")
 
     def customer_new_get(self, flash: str = "", status: int = 200):
-        self.need(("finance",))
+        self.role_gate(("finance",))
         return self.render("New customer", self._customer_form("/customers/new", None, "create-customer"), status, flash, bool(flash))
 
     def customer_new_post(self):
-        self.need(("finance",))
+        self.role_gate(("finance",))
         c, bad = self._customer_fields(self.form)
         if c is None:
             return self.customer_new_get(bad, 422)
@@ -585,7 +575,7 @@ class Handler(BaseHTTPRequestHandler):
         return redirect(f"/customers/{cid}")
 
     def customer_view_get(self, cid, flash: str = "", status: int = 200):
-        self.need(("finance",))
+        self.role_gate(("finance",))
         c = core.get_customer(self.conn, int(cid))
         if not c:
             return self.not_found()
@@ -596,7 +586,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.render(f"Customer {c['name']}", body, status, flash, status >= 400)
 
     def customer_view_post(self, cid):
-        self.need(("finance",))
+        self.role_gate(("finance",))
         if not core.get_customer(self.conn, int(cid)):
             return self.not_found()
         c, bad = self._customer_fields(self.form)
@@ -609,7 +599,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.customer_view_get(cid, "Saved.")
 
     def user_new_get(self, flash: str = "", status: int = 200):
-        self.need(("finance",))
+        self.role_gate(("finance",))
         body = (f"<div class=card><form method=post action=/users/new>{csrf_input(self.csrf)}"
                 "<label>Email <input name=email type=email></label><label>Full name <input name=full_name></label>"
                 "<label>Role <select name=role><option>buyer</option><option>approver</option><option>picker</option>"
@@ -620,7 +610,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.render("New user", body, status, flash, bool(flash))
 
     def user_new_post(self):
-        self.need(("finance",))
+        self.role_gate(("finance",))
         f = self.form
         email = norm_email(f.get("email", ""))
         name = f.get("full_name") or ""
@@ -651,7 +641,7 @@ class Handler(BaseHTTPRequestHandler):
         return redirect(f"/users/{uid}")
 
     def user_view_get(self, uid, flash: str = ""):
-        self.need(("finance",))
+        self.role_gate(("finance",))
         u = core.get_user(self.conn, int(uid))
         if not u:
             return self.not_found()
@@ -662,7 +652,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.render("User", body, flash=flash)
 
     def user_deactivate_post(self, uid):
-        self.need(("finance",))
+        self.role_gate(("finance",))
         target = core.get_user(self.conn, int(uid))
         if not target:
             return self.not_found()
@@ -673,9 +663,8 @@ class Handler(BaseHTTPRequestHandler):
         self.commit()
         return self.user_view_get(uid, "User deactivated.")
 
-    # -- orders ---------------------------------------------------------------------------------------------------
     def orders_get(self):
-        u = self.need(CUSTOMER_ROLES + INTERNAL)
+        u = self.role_gate(CUSTOMER_ROLES + INTERNAL)
         cust = u["customer_id"] if u["role"] in CUSTOMER_ROLES else None
         where, args = ("WHERE customer_id = %s", (cust,)) if cust else ("", ())
         new = self.conn.execute(f"SELECT * FROM pp_orders {where} ORDER BY id DESC LIMIT 200", args).fetchall()
@@ -690,7 +679,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.render("Orders", body)
 
     def order_new_get(self, flash: str = "", status: int = 200, errors: list | None = None):
-        self.need(CUSTOMER_ROLES)
+        self.role_gate(CUSTOMER_ROLES)
         f = self.form if hasattr(self, "form") else {}
         multi = self.multi if hasattr(self, "multi") else {}
         skus, qtys = multi.get("sku", []), multi.get("qty", [])
@@ -708,7 +697,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.render("New order", body, status, flash, bool(flash))
 
     def order_new_post(self):
-        u = self.need(CUSTOMER_ROLES)
+        u = self.role_gate(CUSTOMER_ROLES)
         skus, qtys = self.multi.get("sku", []), self.multi.get("qty", [])
         lines = [(s, qtys[i] if i < len(qtys) else "") for i, s in enumerate(skus) if s.strip()]
         oid, errors = core.create_order(self.conn, u, self.form.get("ship_date", ""), self.form.get("po_number", ""),
@@ -804,7 +793,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.order_page(int(oid), msg)
 
     def order_approve_post(self, oid):
-        u = self.need()
+        u = self.role_gate()
         if u["role"] != "approver":
             if u["role"] == "buyer":
                 self.order_for(int(oid), CUSTOMER_ROLES)
@@ -851,12 +840,12 @@ class Handler(BaseHTTPRequestHandler):
         return self._order_action(oid, CUSTOMER_ROLES, lambda o: core.cancel_backorder(self.conn, o["id"], int(line_no), self.form.get("units")))
 
     def orders_export_get(self):
-        u = self.need(CUSTOMER_ROLES + ("finance",))
+        u = self.role_gate(CUSTOMER_ROLES + ("finance",))
         text = core.report_orders(self.conn, u["customer_id"] if u["role"] in CUSTOMER_ROLES else None)
         return Resp(200, text, {"Content-Disposition": "attachment; filename=orders.csv"}, "text/csv; charset=utf-8")
 
     def shipment_view_get(self, sid):
-        u = self.need(CUSTOMER_ROLES + INTERNAL)
+        u = self.role_gate(CUSTOMER_ROLES + INTERNAL)
         s = self.conn.execute("SELECT * FROM pp_shipments WHERE id = %s", (int(sid),)).fetchone()
         if s is None:
             return self.not_found()
@@ -874,9 +863,8 @@ class Handler(BaseHTTPRequestHandler):
                 f"<p><strong>Invoice total {dollars(s['total'])}</strong> (paid by card)</p></div>")
         return self.render(f"Shipment {s['id']}", body)
 
-    # -- returns (R8.4-R8.7) -----------------------------------------------------------------------------------------
     def rma_page(self, rid: int, flash: str = "", status: int = 200, err: bool = False):
-        u = self.need(CUSTOMER_ROLES + INTERNAL)
+        u = self.role_gate(CUSTOMER_ROLES + INTERNAL)
         r = self.conn.execute("SELECT * FROM pp_rmas WHERE id = %s", (rid,)).fetchone()
         if r is None:
             return self.not_found()
@@ -902,7 +890,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.rma_page(int(rid))
 
     def _rma_action(self, rid, fn):
-        self.need(("supervisor",))
+        self.role_gate(("supervisor",))
         if self.conn.execute("SELECT 1 FROM pp_rmas WHERE id = %s", (int(rid),)).fetchone() is None:
             return self.not_found()
         st, msg = fn()
@@ -918,9 +906,8 @@ class Handler(BaseHTTPRequestHandler):
     def rma_inspect_post(self, rid):
         return self._rma_action(rid, lambda: core.inspect_rma(self.conn, int(rid), self.form.get("outcome", "")))
 
-    # -- waves and picks (R7) -------------------------------------------------------------------------------------------
     def waves_get(self, flash: str = "", status: int = 200):
-        u = self.need(("supervisor", "picker"))
+        u = self.role_gate(("supervisor", "picker"))
         where, args = ("WHERE zone = %s", (u["zone"],)) if u["role"] == "picker" else ("", ())
         ws = self.conn.execute(f"SELECT * FROM pp_waves {where} ORDER BY id DESC LIMIT 100", args).fetchall()
         lst = "".join(f"<li><a href='/waves/{w['id']}'>Wave {w['id']}</a>: zone {w['zone']}, ship {w['ship_date']}, distance {w['distance']}</li>" for w in ws)
@@ -933,7 +920,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.render("Waves", form + f"<div class=card><ul>{lst or '<li>No waves yet.</li>'}</ul></div>", status, flash, status >= 400)
 
     def waves_post(self):
-        self.need(("supervisor",))
+        self.role_gate(("supervisor",))
         zone = self.form.get("zone")
         d = core.parse_date(self.form.get("ship_date"))
         k = core.parse_int(self.form.get("max_tasks"), 1, 12)
@@ -946,8 +933,8 @@ class Handler(BaseHTTPRequestHandler):
         self.commit()
         return redirect(f"/waves/{wid}")
 
-    def wave_page(self, wid: int, flash: str = "", status: int = 200, err: bool = False):
-        u = self.need(("supervisor", "picker"))
+    def render_wave(self, wid: int, flash: str = "", status: int = 200, err: bool = False):
+        u = self.role_gate(("supervisor", "picker"))
         w = self.conn.execute("SELECT * FROM pp_waves WHERE id = %s", (wid,)).fetchone()
         if w is None:
             return self.not_found()
@@ -982,10 +969,10 @@ class Handler(BaseHTTPRequestHandler):
         return self.render(f"Wave {wid}", body, status, flash, err)
 
     def wave_view_get(self, wid):
-        return self.wave_page(int(wid))
+        return self.render_wave(int(wid))
 
     def task_confirm_post(self, tid):
-        u = self.need(("supervisor", "picker"))
+        u = self.role_gate(("supervisor", "picker"))
         st, msg = core.confirm_pick(self.conn, u, int(tid), self.form)
         if st == 404:
             return self.not_found()
@@ -995,13 +982,12 @@ class Handler(BaseHTTPRequestHandler):
         wid = self.conn.execute("SELECT wave_id FROM pp_tasks WHERE id = %s", (int(tid),)).fetchone()
         if st != 200:
             self.conn.rollback()
-            return self.wave_page(wid["wave_id"], msg, st, True) if wid and wid["wave_id"] else self.render("Pick refused", f"<p>{E(msg)}</p>", st, msg, True)
+            return self.render_wave(wid["wave_id"], msg, st, True) if wid and wid["wave_id"] else self.render("Pick refused", f"<p>{E(msg)}</p>", st, msg, True)
         self.commit()
-        return self.wave_page(wid["wave_id"], msg)
+        return self.render_wave(wid["wave_id"], msg)
 
-    # -- API keys (R4.6) ------------------------------------------------------------------------------------------------
     def api_keys_page(self, shown: tuple[int, str] | None = None, flash: str = "", status: int = 200):
-        u = self.need(CUSTOMER_ROLES)
+        u = self.role_gate(CUSTOMER_ROLES)
         keys = self.conn.execute("SELECT * FROM pp_api_keys WHERE user_id = %s ORDER BY id", (u["id"],)).fetchall()
         lst = "".join(f"<li data-api-key-id='{k['id']}'>{E(k['label'])} · created {k['created_at']:%Y-%m-%d}"
                       + (" · revoked" if k["revoked"] else f"<form method=post action='/account/api-keys/{k['id']}/revoke'>{csrf_input(self.csrf)}"
@@ -1018,7 +1004,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.api_keys_page()
 
     def api_keys_post(self):
-        u = self.need(CUSTOMER_ROLES)
+        u = self.role_gate(CUSTOMER_ROLES)
         label = self.form.get("label") or ""
         if not valid_name(label, 80):
             return self.api_keys_page(None, "A label is 1 to 80 characters.", 422)
@@ -1030,7 +1016,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.api_keys_page((kid, key), "Key created.")
 
     def api_key_revoke_post(self, kid):
-        u = self.need(CUSTOMER_ROLES)
+        u = self.role_gate(CUSTOMER_ROLES)
         k = self.conn.execute("SELECT * FROM pp_api_keys WHERE id = %s AND user_id = %s", (int(kid), u["id"])).fetchone()
         if k is None:
             return self.not_found()
@@ -1040,20 +1026,19 @@ class Handler(BaseHTTPRequestHandler):
         self.commit()
         return self.api_keys_page(None, "Key revoked.")
 
-    # -- reports (R9) ---------------------------------------------------------------------------------------------------
     def report_on_hand_get(self):
-        self.need(INTERNAL)
+        self.role_gate(INTERNAL)
         return Resp(200, core.report_on_hand(self.conn), ctype="text/csv; charset=utf-8")
 
     def report_ledger_get(self):
-        self.need(INTERNAL)
+        self.role_gate(INTERNAL)
         text = core.report_ledger(self.conn, self.query.get("sku", ""))
         if text is None:
             return Resp(404, "unknown SKU\n", ctype="text/plain; charset=utf-8")
         return Resp(200, text, ctype="text/csv; charset=utf-8")
 
     def report_valuation_get(self):
-        self.need(("finance",))
+        self.role_gate(("finance",))
         s = self.query.get("as_of", "")
         m = re.fullmatch(r"\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})", s)
         try:
@@ -1064,11 +1049,10 @@ class Handler(BaseHTTPRequestHandler):
             return Resp(400, "as_of must be an RFC 3339 instant with Z or an offset\n", ctype="text/plain; charset=utf-8")
         return Resp(200, core.report_valuation(self.conn, at), ctype="text/csv; charset=utf-8")
 
-    # -- order API (R4.6-R4.9) ------------------------------------------------------------------------------------------
     def api(self, method: str, path: str, raw: bytes) -> Resp:
         auth = self.headers.get("Authorization", "")
         key = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
-        with connect() as conn:
+        with open_db() as conn:
             user = None
             if key:
                 for k in conn.execute("SELECT * FROM pp_api_keys WHERE prefix = %s AND NOT revoked", (key[:12],)).fetchall():
@@ -1103,7 +1087,6 @@ class Handler(BaseHTTPRequestHandler):
                 return jresp(200, core.order_json(conn, o["id"]))
             return jresp(404, {"error": "not found"})
 
-    # -- webhook (R5.6) -----------------------------------------------------------------------------------------------------
     def webhook(self, raw: bytes) -> Resp:
         if not payments.verify(self.headers.get("Stripe-Signature"), raw):
             return Resp(400, "bad signature\n", ctype="text/plain")
@@ -1126,7 +1109,7 @@ def main() -> None:
 
     def warm():
         try:
-            with connect() as conn:
+            with open_db() as conn:
                 core.legacy_cache(conn)
         except Exception:
             pass

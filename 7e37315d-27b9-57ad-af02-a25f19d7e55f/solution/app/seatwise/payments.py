@@ -92,7 +92,7 @@ def verify(raw: bytes, header: str | None, tolerance: int = 300) -> bool:
 
 
 def registrar_loop() -> None:
-    """Register PUBLIC_BASE_URL/webhooks/payments at start-up (retrying until the provider answers) and
+    """Register PUBLIC_BASE_URL + /webhooks/payments at start-up (retrying until the provider answers) and
     re-check it periodically so a provider restart does not silently drop deliveries."""
     delay = 1.0
     registered = False

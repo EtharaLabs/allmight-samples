@@ -23,20 +23,18 @@ from zoneinfo import ZoneInfo
 
 SEED = 20261110
 UTC = timezone.utc
-NOW_CAP = datetime(2026, 11, 9, 12, 0, tzinfo=timezone.utc)   # the old platform's data ends here
-# Past shows whose admissions run through the repeated hour of a fall-back night (seconds around the start).
+NOW_CAP = datetime(2026, 11, 9, 12, 0, tzinfo=timezone.utc)
 FALLBACK_SHOWS = {4: (-1800, 4 * 3600 - 60), 28: (-1800, 4 * 3600 + 1200), 37: (-7200, 3600)}
-# Upcoming events with some orders placed in the repeated hour of the 2026-11-01 fall-back night.
 FALLBACK_ORDERS = {12: datetime(2026, 11, 1, 6, 0, tzinfo=timezone.utc), 39: datetime(2026, 11, 1, 7, 0, tzinfo=timezone.utc)}
 
 ORGS = [(1, "Lantern Room Presents"), (2, "Copperline Live"), (3, "Saguaro Sounds")]
-VENUES = [  # id, org, name, timezone, address
+VENUES = [
     (1, 1, "The Lantern Room", "America/Chicago", "1820 W Division St, Chicago, IL"),
     (2, 1, "Lantern Annex", "America/Chicago", "1824 W Division St, Chicago, IL"),
     (3, 2, "Copper Hall", "America/Denver", "2100 Larimer St, Denver, CO"),
     (4, 3, "Saguaro Theater", "America/Phoenix", "410 N 3rd St, Phoenix, AZ"),
 ]
-SECTIONS = [  # venue, code, name, rows, seats per row, accessible
+SECTIONS = [
     (1, "BALC", "Balcony", "ABCDEF", 16, []),
     (1, "FLOOR", "Floor", "ABCDEFGHIJKL", 20, ["A1", "A2", "A19", "A20"]),
     (2, "MAIN", "Main room", "ABCDEFGH", 14, ["A1", "A14"]),
@@ -55,7 +53,7 @@ FIRST = ["Maria", "James", "Aiyana", "Wei", "Priya", "Luis", "Fatima", "Noah", "
 LAST = ["Lopez", "Nguyen", "Okafor", "Chen", "Patel", "Garcia", "Haddad", "Kim", "Silva", "Novak", "Reyes",
         "Moreau", "Ibrahim", "Kowalski", "Tanaka", "Mensah", "Rossi", "Fischer", "Abara", "Lindqvist",
         "O'Brien", "Dubois", "Varga", "Sato", "Mahlangu", "Costa", "Byrne", "Aziz", "Holm", "Quinn"]
-DOMAINS = ["mail.example", "fastpost.example", "inbox.example", "postbox.example"]
+DOMAINS = ["mail.internal", "fastpost.internal", "inbox.internal", "postbox.internal"]
 GATES = ["North", "South", "Box Office", "Door 2", "-Side door", "@Balcony stair"]
 WORDS = ["Midnight", "Velvet", "Static", "Harbor", "Juniper", "Neon", "Paper", "Copper", "Saguaro", "Lantern",
          "Echo", "Wild", "Golden", "Hollow", "Silver", "Northern", "Desert", "River", "Little", "Electric"]
@@ -252,31 +250,29 @@ def main(out: Path) -> None:
     for oid, name in ORGS:
         L.append(f"INSERT INTO organizations (id, name, created_at) VALUES ({oid}, {q(name)}, '2023-0{oid + 1}-15T17:00:00Z');")
 
-    # ---- members ---------------------------------------------------------------------------------
     staff = [
-        # org, role, email (stored), name
-        (1, "owner", "nadia.brooks@lanternroom.example", "Nadia Brooks"),
-        (1, "manager", "Theo.Marsh@LanternRoom.example", "Theo Marsh"),
-        (1, "manager", "ines.carvalho@lanternroom.example", "Ines Carvalho"),
-        (1, "box_office", "  dev.raman@lanternroom.example ", "Dev Raman"),
-        (1, "box_office", "kat.oyelaran@lanternroom.example", "Kat Oyelaran"),
-        (1, "scanner", "sam.ortiz@lanternroom.example", "Sam Ortiz"),
-        (1, "scanner", "ROWAN.PIKE@LANTERNROOM.EXAMPLE", "Rowan Pike"),
-        (1, "scanner", "jo.feld@gatecrew.example", "Jo Feld"),
-        (2, "owner", "marcus.hale@copperline.example", "Marcus Hale"),
-        (2, "manager", "priya.anand@copperline.example", "Priya Anand"),
-        (2, "manager", "Leo.Brandt@Copperline.example", "Leo Brandt"),
-        (2, "box_office", "amara.osei@copperline.example", "Amara Osei"),
-        (2, "box_office", " wren.tully@copperline.example", "Wren Tully"),
-        (2, "scanner", "eli.novak@copperline.example", "Eli Novak"),
-        (2, "scanner", "mo.farah@copperline.example", "Mo Farah"),
-        (3, "owner", "lucia.ferreira@saguarosounds.example", "Lucia Ferreira"),
-        (3, "manager", "omar.saleh@saguarosounds.example", "Omar Saleh"),
-        (3, "manager", "Grace.Yoon@SaguaroSounds.example ", "Grace Yoon"),
-        (3, "box_office", "hector.ruiz@saguarosounds.example", "Hector Ruiz"),
-        (3, "box_office", "bea.lind@saguarosounds.example", "Bea Lind"),
-        (3, "scanner", "tomas.reyes@saguarosounds.example", "Tomas Reyes"),
-        (3, "scanner", "ana.kova@saguarosounds.example", "Ana Kova"),
+        (1, "owner", "nadia.brooks@lanternroom.internal", "Nadia Brooks"),
+        (1, "manager", "Theo.Marsh@LanternRoom.internal", "Theo Marsh"),
+        (1, "manager", "ines.carvalho@lanternroom.internal", "Ines Carvalho"),
+        (1, "box_office", "  dev.raman@lanternroom.internal ", "Dev Raman"),
+        (1, "box_office", "kat.oyelaran@lanternroom.internal", "Kat Oyelaran"),
+        (1, "scanner", "sam.ortiz@lanternroom.internal", "Sam Ortiz"),
+        (1, "scanner", "ROWAN.PIKE@LANTERNROOM.INTERNAL", "Rowan Pike"),
+        (1, "scanner", "jo.feld@gatecrew.internal", "Jo Feld"),
+        (2, "owner", "marcus.hale@copperline.internal", "Marcus Hale"),
+        (2, "manager", "priya.anand@copperline.internal", "Priya Anand"),
+        (2, "manager", "Leo.Brandt@Copperline.internal", "Leo Brandt"),
+        (2, "box_office", "amara.osei@copperline.internal", "Amara Osei"),
+        (2, "box_office", " wren.tully@copperline.internal", "Wren Tully"),
+        (2, "scanner", "eli.novak@copperline.internal", "Eli Novak"),
+        (2, "scanner", "mo.farah@copperline.internal", "Mo Farah"),
+        (3, "owner", "lucia.ferreira@saguarosounds.internal", "Lucia Ferreira"),
+        (3, "manager", "omar.saleh@saguarosounds.internal", "Omar Saleh"),
+        (3, "manager", "Grace.Yoon@SaguaroSounds.internal ", "Grace Yoon"),
+        (3, "box_office", "hector.ruiz@saguarosounds.internal", "Hector Ruiz"),
+        (3, "box_office", "bea.lind@saguarosounds.internal", "Bea Lind"),
+        (3, "scanner", "tomas.reyes@saguarosounds.internal", "Tomas Reyes"),
+        (3, "scanner", "ana.kova@saguarosounds.internal", "Ana Kova"),
     ]
     uid_by_email: dict[str, int] = {}
     for org, role, email, name in staff:
@@ -287,10 +283,8 @@ def main(out: Path) -> None:
             L.append(f"INSERT INTO users (id, email, full_name, created_at) VALUES ({uid}, {q(email)}, {q(name)}, "
                      f"'2024-01-{uid:02d}T12:00:00Z');")
         L.append(f"INSERT INTO memberships VALUES ({org}, {uid_by_email[norm]}, {q(role)});")
-    # Jo Feld also scans for Copperline (one account, two organizations, two roles).
-    L.append(f"INSERT INTO memberships VALUES (2, {uid_by_email['jo.feld@gatecrew.example']}, 'scanner');")
+    L.append(f"INSERT INTO memberships VALUES (2, {uid_by_email['jo.feld@gatecrew.internal']}, 'scanner');")
 
-    # ---- venues, sections, seats ------------------------------------------------------------------
     for vid, org, name, tz, addr in VENUES:
         L.append(f"INSERT INTO venues (id, organization_id, name, timezone, address) VALUES ({vid}, {org}, {q(name)}, {q(tz)}, {q(addr)});")
     seats_by_section: dict[int, list[tuple[int, str, int, bool]]] = {}
@@ -312,25 +306,19 @@ def main(out: Path) -> None:
     for i in range(0, len(seat_rows), 500):
         L.append("INSERT INTO seats (id, section_id, row_label, seat_number, accessible) VALUES " + ",".join(seat_rows[i:i + 500]) + ";")
 
-    # ---- events ----------------------------------------------------------------------------------
-    plan = []  # (venue, local start naive, fold, past?)
+    plan = []
 
     def add(vid, y, m, d, hh, mm=0, fold=0):
         plan.append((vid, datetime(y, m, d, hh, mm), fold))
-    # Upcoming events lie in 2029, more than two years after the data was taken (2026-11-09), so the data stays
-    # valid for a grader running long after delivery; the two repeated-hour shows sit on the 2029-11-04 fall-back.
-    # Lantern Room: 10 past + 4 upcoming (a late show across the 2025-11-02 fall-back; a 01:15 show in the repeated hour)
     for (m, d) in [(9, 12), (10, 3), (10, 24), (11, 1), (12, 5), (1, 16), (2, 20), (4, 10), (6, 19), (9, 25)]:
         y = 2025 if m >= 9 else 2026
         add(1, y, m, d, 23 if (m, d) == (11, 1) else 20)
     for (m, d, hh, mm, f) in [(2, 12, 20, 0, 0), (6, 12, 20, 0, 0), (11, 4, 1, 15, 0), (12, 31, 21, 30, 0)]:
         add(1, 2029, m, d, hh, mm, f)
-    # Lantern Annex: 7 past + 3 upcoming
     for (y, m, d) in [(2025, 9, 20), (2025, 11, 15), (2026, 1, 24), (2026, 3, 7), (2026, 5, 2), (2026, 7, 18), (2026, 10, 10)]:
         add(2, y, m, d, 19, 30)
     for (m, d) in [(3, 13), (5, 22), (9, 18)]:
         add(2, 2029, m, d, 19, 30)
-    # Copper Hall: 13 past + 5 upcoming (a 01:30 show in the second, standard-time 01:30 of 2026-11-01 and 2029-11-04)
     for (y, m, d, hh, mm, f) in [(2025, 9, 6, 20, 0, 0), (2025, 9, 27, 20, 0, 0), (2025, 10, 18, 20, 0, 0),
                                  (2025, 11, 1, 22, 30, 0), (2025, 12, 13, 20, 0, 0), (2026, 1, 31, 20, 0, 0),
                                  (2026, 3, 14, 20, 0, 0), (2026, 4, 25, 20, 0, 0), (2026, 6, 6, 20, 0, 0),
@@ -339,7 +327,6 @@ def main(out: Path) -> None:
         add(3, y, m, d, hh, mm, f)
     for (m, d, hh, mm, f) in [(1, 23, 20, 0, 0), (4, 17, 20, 0, 0), (7, 3, 20, 0, 0), (11, 4, 1, 30, 1), (12, 18, 20, 0, 0)]:
         add(3, 2029, m, d, hh, mm, f)
-    # Saguaro Theater (no DST): 12 past + 4 upcoming
     for (y, m, d) in [(2025, 9, 13), (2025, 10, 11), (2025, 11, 2), (2025, 12, 20), (2026, 1, 10), (2026, 2, 14),
                       (2026, 3, 21), (2026, 4, 18), (2026, 5, 30), (2026, 8, 22), (2026, 9, 19), (2026, 10, 24)]:
         add(4, y, m, d, 19, 0)
@@ -352,7 +339,7 @@ def main(out: Path) -> None:
         sections_of.setdefault(vid, []).append((code, sid))
     order_id, ticket_id, transfer_id = 0, 0, 0
     order_rows, ticket_rows, transfer_rows = [], [], []
-    cancelled_event = 8  # a past Lantern Room event cancelled by the old platform; every ticket refunded
+    cancelled_event = 8
     over_limit_buyers: list[str] = []
     for eid, (vid, start_naive, fold) in enumerate(plan, start=1):
         _, org, vname, tz, _ = venue_by_id[vid]
@@ -377,10 +364,9 @@ def main(out: Path) -> None:
             lo, hi = PRICE_BANDS[code]
             p = rnd.randrange(lo, hi, 10)
             if rnd.random() < 0.3:
-                p = p - p % 40 + 20  # current price on a 7.5 % half-cent boundary
+                p = p - p % 40 + 20
             prices[sid] = p
             L.append(f"INSERT INTO event_prices VALUES ({eid}, {sid}, {p});")
-        # ---- orders and tickets ----
         sell = rnd.uniform(0.72, 0.97) if past else rnd.uniform(0.25, 0.6)
         all_seats = [(sid, s) for code, sid in sections_of[vid] for s in seats_by_section[sid]]
         rnd.shuffle(all_seats)
@@ -401,13 +387,11 @@ def main(out: Path) -> None:
             n_orders_event += 1
             email, name = rnd.choice(g.people)
             if not past and eid in (12, 40, 56) and n_orders_event <= 3:
-                # buyers who already have more than the new 6-ticket limit (old platform allowed 8)
                 email, name = g.people[100 + eid + n_orders_event % 2]
                 over_limit_buyers.append(email)
             horizon = min(start, NOW_CAP)
             placed = on_sale + timedelta(seconds=rnd.randrange(0, max(60, int((horizon - on_sale).total_seconds() * 0.9))))
             if eid in FALLBACK_ORDERS and n_orders_event % 9 == 0:
-                # some buyers ordered during the repeated 01:00-02:00 hour of the 2026-11-01 fall-back night
                 placed = FALLBACK_ORDERS[eid] + timedelta(seconds=rnd.randrange(0, 7200))
             pl, pf = local_fold(placed, tz)
             comp = rnd.random() < 0.02
@@ -449,7 +433,6 @@ def main(out: Path) -> None:
                 trows.append([ticket_id, order_id, seat_id, hold_email, hold_name, st, face, disc, svc, fac, tax, total,
                               refunded, rl, rf, None, None, 0, None, placed])
             for tr in trows:
-                # transfers
                 if tr[5] != "refunded" and rnd.random() < 0.035:
                     hops = 1 if rnd.random() < 0.8 else 2
                     cur = tr[3]
@@ -462,7 +445,6 @@ def main(out: Path) -> None:
                         transfer_rows.append(f"({transfer_id}, {tr[0]}, {q(cur)}, {q(g.quirk(to_email))}, {q(tl)}, {tf})")
                         cur = g.quirk(to_email)
                         tr[3], tr[4] = cur, to_name
-                # admissions for past events
                 if past and tr[5] in ("valid", "comp") and eid != cancelled_event and rnd.random() < 0.88:
                     if eid in FALLBACK_SHOWS:
                         adm = start + timedelta(seconds=rnd.randrange(*FALLBACK_SHOWS[eid]))

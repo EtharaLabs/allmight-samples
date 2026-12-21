@@ -35,7 +35,7 @@ def call(method: str, path: str, fields: dict | None = None, idem: str | None = 
             return e.code, json.loads(e.read().decode() or "{}")
         except Exception:
             return e.code, {}
-    except Exception as e:  # noqa: BLE001 - no answer
+    except Exception as e:
         return 0, {"error": str(e)}
 
 
@@ -101,7 +101,7 @@ def handle(event: dict) -> None:
     obj = (event.get("data") or {}).get("object") or {}
     if etype not in ("checkout.session.completed", "refund.created") or not eid:
         return
-    with db.connect() as conn:
+    with db.open_db() as conn:
         if conn.execute("INSERT INTO pp_events (event_id, type) VALUES (%s,%s) ON CONFLICT DO NOTHING RETURNING event_id",
                         (eid, etype)).fetchone() is None:
             return
@@ -119,13 +119,13 @@ def refund_loop() -> None:
         core.REFUND_EVENT.wait(1.0)
         core.REFUND_EVENT.clear()
         try:
-            with db.connect() as conn:
+            with db.open_db() as conn:
                 rows = conn.execute("SELECT * FROM pp_refunds WHERE NOT submitted AND next_try <= now() ORDER BY id LIMIT 20").fetchall()
             for r in rows:
                 st, body = call("POST", "/v1/refunds", {"payment_intent": r["payment_intent"], "amount": str(int(r["amount"])),
                                                         "metadata[order_id]": str(r["order_id"]),
                                                         "metadata[refund_id]": str(r["id"])}, idem=r["idem_key"])
-                with db.connect() as conn:
+                with db.open_db() as conn:
                     if st == 200 and body.get("id"):
                         conn.execute("UPDATE pp_refunds SET submitted = true, provider_id = %s, last_error = NULL WHERE id = %s",
                                      (body["id"], r["id"]))

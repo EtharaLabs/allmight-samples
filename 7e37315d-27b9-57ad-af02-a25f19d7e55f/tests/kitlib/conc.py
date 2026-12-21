@@ -14,7 +14,7 @@ def simultaneously(fns: list[Callable], timeout: float = 120.0) -> list:
         try:
             barrier.wait(timeout=30)
             out[i] = ("ok", fn())
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             out[i] = ("error", e)
 
     threads = [threading.Thread(target=run, args=(i, f), daemon=True) for i, f in enumerate(fns)]

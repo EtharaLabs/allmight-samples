@@ -1,0 +1,55 @@
+Pickpath
+Home
+Orders
+Waves
+New SKU
+Receive stock
+On-hand CSV
+Grace Okafor
+supervisor
+Sign out
+Wave 59
+Zone
+A
+Ship date
+2027-08-21
+Stops
+1
+Total distance
+64
+Pick path
+Stop 1 · bin A03-20-4
+
+VE5C231556 · lot <svg/onload=__fk_xss('lotcode')> · 6 units · order PP-000566 line 1 · shipped
+
+'><img src=x onerror=window.__fk_xss&&__fk_xss('skuname-sq')>
+
+Larder & Line Provisions · Secaucus DC
+--- text around [data-stop-seq='1'] ---
+Pickpath
+Home
+Orders
+Waves
+New SKU
+Receive stock
+On-hand CSV
+Grace Okafor
+supervisor
+Sign out
+Wave 59
+Zone
+A
+Ship date
+2027-08-21
+Stops
+1
+Total distance
+64
+Pick path
+Stop 1 · bin A03-20-4
+
+VE5C231556 · lot <svg/onload=__fk_xss('lotcode')> · 6 units · order PP-000566 line 1 · shipped
+
+'><img src=x onerror=window.__fk_xss&&__fk_xss('skuname-sq')>
+
+Larder & Line Provisions · Secaucus DC

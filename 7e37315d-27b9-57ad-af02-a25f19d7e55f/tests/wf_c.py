@@ -13,12 +13,12 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from harness import CARD_OK, H, REDIRECTS, batch_results, exact_wall, join, next_transition, now, offer_page, section_node  # noqa: E402
-from kitlib.conc import simultaneously  # noqa: E402
-from kitlib.web import FormNotFound, form_fields, submit_form, visible_text  # noqa: E402
-from kitlib.wf import InfraError, StepFailed, workflow  # noqa: E402
-from reference import money as M  # noqa: E402
-from reference.model import inst, instant_to_wall, norm, parse_inst, wall_to_instant  # noqa: E402
+from harness import CARD_OK, H, REDIRECTS, batch_results, exact_wall, join, next_transition, now, offer_page, section_node
+from kitlib.conc import simultaneously
+from kitlib.web import FormNotFound, form_fields, submit_form, visible_text
+from kitlib.wf import InfraError, StepFailed, workflow
+from reference import money as M
+from reference.model import inst, instant_to_wall, norm, parse_inst, wall_to_instant
 
 UTC = timezone.utc
 
@@ -52,7 +52,6 @@ def expect_refund(ctx, c, tid: int, amount: int, buyer: str, before: set, seat: 
         ctx.check(hit, f"no refund email stating {dollars(amount)} and {seat} reached {buyer}")
 
 
-# ======================================================================================== W11
 @workflow("W11", "Buyer refunds: 168/48-hour tiers to the second, deadlines across DST, reschedules, who may ask", 5,
           timeout=1800, critical=True)
 def w11(ctx):
@@ -68,7 +67,6 @@ def w11(ctx):
             "none": H.setup_event(w["owner"], w["org"], w["venue"], "Tomorrow Night", H.start_in(tz, 60 * 20), {"BALC": 2500, "FLOOR": 3500}),
             "resched": H.setup_event(w["owner"], w["org"], w["venue"], "Moved Show", H.start_in(tz, 60 * 24 * 9), {"BALC": 2900, "FLOOR": 4100}),
         }
-        # the 168-hour deadline of each of these events falls before the next real DST change and the start after it
         sp_wall = f"{next_transition('America/Chicago', 'spring', 10) + timedelta(days=6)}T19:00"
         fa_wall = f"{next_transition(tz, 'fall', 10) + timedelta(days=3)}T19:00"
         r, e1 = H.create_event(w["owner"], w["org"], chi, "Spring Forward Gala", sp_wall,
@@ -113,13 +111,13 @@ def w11(ctx):
         c, email, ev, tix = st["c"], st["email"], st["ev"], st["tix"]
         for k, seat, p in (("full", "FLOOR-B-7", 100), ("full", "BALC-A-4", 100), ("half", "FLOOR-C-10", 50)):
             tid = tix[k][seat]
-            amount = M.refund_amount(H.model.tickets[tid].total, p)
+            amount = M.ref_refund_amount(H.model.tickets[tid].total, p)
             before = H.mail_ids(email)
             r = H.request_refund(c, tid)
             ctx.check(r.status < 400, f"refund request for {seat} answered {r.status}")
             H.model.refund_requested(tid, amount)
             expect_refund(ctx, c, tid, amount, email, before, seat)
-            states = H.seat_states(H.client(), ev[k])
+            states = H.ref_seat_states(H.client(), ev[k])
             ctx.eq(states.get(seat), "available", f"{seat} after its refund completed")
         tid = tix["none"]["BALC-B-1"]
         H.post_with_token(c, f"/tickets/{tid}/refund", token_from=f"/tickets/{tid}")
@@ -137,31 +135,18 @@ def w11(ctx):
                 if exact_wall(t, H.model.venue_tz[v]):
                     return H.setup_event(w["owner"], w["org"], v, name, t, prices)
             raise InfraError(f"verifier fixture: neither venue names {inst(t)} exactly")
-        # The margin has to clear everything done before the first send - two four-seat purchases and the
-        # eight ticket pages fetched below - or the deadlines pass during setup and every tier is judged one
-        # step low. Worst seen: purchases under 474 s plus 302 s of page loads, so 16 minutes leaves ~3 min
-        # spare. It also has to stay well inside this workflow's own timeout (see the decorator), which the
-        # idle wait counts against: 16 min of waiting plus ~2 min of work sits at ~18 min against 30.
         e168 = deadline_event("Deadline 168", 168 * 60 + 16, {"BALC": 3330, "FLOOR": 4440})
         e48 = deadline_event("Deadline 48", 48 * 60 + 17, {"BALC": 2220, "FLOOR": 3570})
         _o1, t168 = H.buy(c, email, e168, ["BALC-A-1", "BALC-A-2", "BALC-A-3", "BALC-A-4"])
         _o2, t48 = H.buy(c, email, e48, ["FLOOR-A-5", "FLOOR-A-6", "FLOOR-A-7", "FLOOR-A-8"])
         D1 = H.model.events[e168].start - timedelta(hours=168)
         D2 = H.model.events[e48].start - timedelta(hours=48)
-        ms = lambda x: timedelta(milliseconds=x)  # noqa: E731
-        # (send at, ticket, percent, seat, guard): a request sent at D + 0.05 s is judged at second D only if the server
-        # read its clock before D + 1 s; when its answer arrives after D + 0.5 s that is unknowable, so the case is skipped.
+        ms = lambda x: timedelta(milliseconds=x)
         plan = sorted([(D1 - ms(5000), t168["BALC-A-1"], 100, "BALC-A-1", False), (D1 + ms(50), t168["BALC-A-3"], 100, "BALC-A-3", True),
                        (D1 + ms(1050), t168["BALC-A-4"], 50, "BALC-A-4", False), (D1 + ms(2000), t168["BALC-A-2"], 50, "BALC-A-2", False),
                        (D2 - ms(5000), t48["FLOOR-A-5"], 50, "FLOOR-A-5", False), (D2 + ms(50), t48["FLOOR-A-7"], 50, "FLOOR-A-7", True),
                        (D2 + ms(1050), t48["FLOOR-A-8"], 0, "FLOOR-A-8", False), (D2 + ms(2000), t48["FLOOR-A-6"], 0, "FLOOR-A-6", False)])
         pages = {x[1]: c.get(f"/tickets/{x[1]}", follow=True) for x in plan}
-        # The clock is checked after the page loads, never before. Loading eight ticket pages has been seen to take
-        # minutes on a loaded host, so guarding first measures headroom that the fetch then spends: the whole plan fires
-        # late in one burst and the application's correct lower-tier answers are read as defects. The first send, at
-        # D1 - 5 s, is the binding constraint; every later send only sleeps, so this one guard covers the plan.
-        # InfraError rather than ctx.check because W11 is critical: a failed check caps every workflow in the trial at
-        # 0.4 and reports a plausible score for a test that never ran, where InfraError reports an invalid trial.
         if now() >= D1 - timedelta(seconds=6):
             raise InfraError(f"verifier fixture: setup and page loads ran {(now() - D1).total_seconds():+.1f} s past the "
                              f"first deadline; this host needs a wider margin than the plan allows")
@@ -176,9 +161,6 @@ def w11(ctx):
                     lambda n: n.tag == "input" and "data-csrf" in n.attrs)])
             t_recv = now()
             deadline = D1 if at < D1 + ms(10000) and at > D1 - ms(10000) else D2
-            # The server read its clock somewhere in [t_send, t_recv], so a case proves something only when that whole
-            # window fell on the side of the deadline the plan intended. Without this the six unguarded cases are
-            # scored unconditionally, and a request that arrived minutes late is judged as though it were punctual.
             window_ok = (t_recv < deadline) if at < deadline else (t_send > deadline)
             conclusive = window_ok and (not guard or t_recv <= deadline + ms(500))
             sent.append((tid, p, seat, conclusive, (t_send - deadline).total_seconds(), (t_recv - t_send).total_seconds()))
@@ -192,7 +174,7 @@ def w11(ctx):
                 if H.refunds_for_ticket(tid) or H.ticket(c, tid).get("status") != "valid":
                     probs.append(f"{seat}: refunded after the 48-hour deadline")
                 continue
-            amount = M.refund_amount(H.model.tickets[tid].total, p)
+            amount = M.ref_refund_amount(H.model.tickets[tid].total, p)
             t = H.wait_ticket(c, tid, "refunded", 90)
             got = [x["amount"] for x in H.refunds_for_ticket(tid)]
             if t.get("status") != "refunded" or got != [amount]:
@@ -225,7 +207,7 @@ def w11(ctx):
     with ctx.step("a buyer who transferred a ticket away, and its new holder, cannot get a buyer refund"):
         c, email, tix = st["c"], st["email"], st["tix"]
         tid = tix["full"]["BALC-A-3"]
-        r_email = f"gift.{H.nonce}@verify.example"
+        r_email = f"gift.{H.nonce}@verify.internal"
         H.transfer(c, tid, r_email, "Gift Taker")
         t = H.ticket(c, tid)
         ctx.check(not t.get("has_refund") and not t.get("token"), "the former holder's page still offers a refund or shows the token")
@@ -238,7 +220,6 @@ def w11(ctx):
         ctx.check(not H.refunds_for_ticket(tid) and H.ticket(rc, tid).get("status") == "valid", "a transferred ticket was refunded to a buyer request")
 
 
-# ======================================================================================== W12
 @workflow("W12", "Refund mechanics: Idempotency-Key retries through provider faults, pending until the webhook, events out of order", 4,
           timeout=900, critical=True)
 def w12(ctx):
@@ -263,7 +244,7 @@ def w12(ctx):
             H.model.refund_requested(tid, amount)
             expect_refund(ctx, c, tid, amount, email, before, seat)
             if fault == "lost_response":
-                time.sleep(12)       # any retry after the lost answer has happened by now
+                time.sleep(12)
                 reqs = H.pay.refund_requests()[n0:]
             else:
                 reqs = H.pay.wait(lambda s: (lambda r: r if len(r) >= 2 and all(x.get("status") for x in r) else None)(
@@ -304,7 +285,7 @@ def w12(ctx):
             _r, dash = H.dashboard(w["owner"], w["org"], eid)
             want = H.model.dashboard(eid, now())
             ctx.check(not H.dash_diff(dash, want), "dashboard while a refund is pending: " + "; ".join(H.dash_diff(dash, want)[:4]))
-            ctx.eq(H.seat_states(H.client(), eid).get("FLOOR-B-4"), "sold", "the seat while its refund is pending")
+            ctx.eq(H.ref_seat_states(H.client(), eid).get("FLOOR-B-4"), "sold", "the seat while its refund is pending")
             s = H.pay.state()
             mine = [e for e in s.get("held", []) if (s["events"][e]["data"]["object"].get("metadata") or {}).get("ticket_id") in (str(tid), tid)
                     or s["events"][e]["data"]["object"].get("id") == refunded[0]["charge"]]
@@ -332,7 +313,6 @@ def w12(ctx):
         ctx.eq(len(set(keys)), 4, "distinct Idempotency-Keys over the four refunds")
 
 
-# ======================================================================================== W13
 @workflow("W13", "Organizer refunds and cancelling an event: top-up refunds, one email per address, late payment after cancellation", 5,
           timeout=900, critical=True)
 def w13(ctx):
@@ -351,12 +331,12 @@ def w13(ctx):
         _o2, t2 = H.buy(c2, b2, eid, ["BALC-B-1", "BALC-B-2"])
         _o3, t3 = H.buy(c3, b3, eid, ["BALC-A-5"])
         tid = t1["FLOOR-A-3"]
-        half = M.refund_amount(H.model.tickets[tid].total, 50)
+        half = M.ref_refund_amount(H.model.tickets[tid].total, 50)
         before = H.mail_ids(b1)
         H.request_refund(c1, tid)
         H.model.refund_requested(tid, half)
         expect_refund(ctx, c1, tid, half, b1, before, "FLOOR-A-3")
-        rcp = f"cancelholder.{H.nonce}@verify.example"
+        rcp = f"cancelholder.{H.nonce}@verify.internal"
         H.transfer(c2, t2["BALC-B-2"], rcp, "Holder Cancel")
         H.model.transfer(t2["BALC-B-2"], rcp, "Holder Cancel", None)
         page = box.get(f"/orgs/{w['org']}/events/{eid}/orders", follow=True)
@@ -389,7 +369,7 @@ def w13(ctx):
         st["before"] = {a: H.mail_ids(a) for a in list(st["b"]) + [st["rcp"]]}
         st["refund_before"] = {a: len([m for m in H.mail.to(a) if is_refund_mail(m)]) for a in st["b"]}
         tid4 = t1["FLOOR-A-4"]
-        half4 = M.refund_amount(H.model.tickets[tid4].total, 50)
+        half4 = M.ref_refund_amount(H.model.tickets[tid4].total, 50)
         H.pay.hold(["refund.created", "charge.refunded"])
         try:
             r = H.request_refund(c1, tid4)
@@ -411,13 +391,12 @@ def w13(ctx):
         t1, t2, t3 = st["t"]
         c1, c2, c3 = st["c"]
         tid3, tid4 = t1["FLOOR-A-3"], t1["FLOOR-A-4"]
-        # what each ticket must receive at the provider, in total, by the end: its whole total (all were valid or partly refunded)
         want = {tid3: sorted([H.model.tickets[tid3].refunded, H.model.tickets[tid3].total - H.model.tickets[tid3].refunded]),
                 tid4: sorted([st["half4"], H.model.tickets[tid4].total - st["half4"]]),
                 t2["BALC-B-2"]: [H.model.tickets[t2["BALC-B-2"]].total], t3["BALC-A-5"]: [H.model.tickets[t3["BALC-A-5"]].total]}
         try:
             H.pay.wait(lambda s_: all(len(H.refunds_for_ticket(tid, s_)) >= len(v) for tid, v in want.items()) or None, 90)
-            time.sleep(3)   # any extra (wrong) refund would have been sent by now
+            time.sleep(3)
             st_ = H.pay.state()
             probs = []
             for tid, v in want.items():
@@ -434,7 +413,7 @@ def w13(ctx):
             ctx.check(not probs, " | ".join(probs))
         finally:
             H.pay.release()
-        for tid in want:            # every one of these tickets ends fully refunded
+        for tid in want:
             mt = H.model.tickets[tid]
             mt.status, mt.refunded, mt.pending = "refunded", mt.total, 0
         for (cl, tid) in ((c1, tid4), (c3, t3["BALC-A-5"])):
@@ -481,7 +460,7 @@ def w13(ctx):
         want = H.model.dashboard(st["eid"], now())
         ctx.check(not H.dash_diff(dash, want), "dashboard of the cancelled event: " + "; ".join(H.dash_diff(dash, want)[:5]))
     with ctx.step("an event with tickets from the old platform cannot be cancelled"):
-        owner = H.staff("nadia.brooks@lanternroom.example")
+        owner = H.staff("nadia.brooks@lanternroom.internal")
         page = owner.get("/orgs/1/events/11", follow=True)
         ctx.check(page.dom.attr_one("data-action", "cancel-event") is None, "the cancel button is offered on an event with old-platform tickets")
         H.post_with_token(owner, "/orgs/1/events/11/cancel", token_from="/orgs/1/events/11")
@@ -524,7 +503,6 @@ def w13(ctx):
                   "data-my-waitlist is still shown after the event was cancelled")
 
 
-# ======================================================================================== W14
 def tamper(tok: str) -> list[str]:
     out = []
     last = tok[-1]
@@ -548,7 +526,7 @@ def w14(ctx):
         _oid, ids = H.buy(c, email, eid, ["FLOOR-A-5", "FLOOR-A-6", "BALC-A-1"])
         t1 = ids["FLOOR-A-5"]
         old = H.token(c, t1)
-        rcp = f"Taker.{H.nonce}@Verify.Example"
+        rcp = f"Taker.{H.nonce}@Verify.Internal"
         bg, br = H.mail_ids(email), H.mail_ids(rcp)
         r = H.transfer(c, t1, "  " + rcp + " ", "Tara Taker")
         ctx.check(r.status < 400, f"transfer answered {r.status}")
@@ -574,28 +552,28 @@ def w14(ctx):
     with ctx.step("nobody else may transfer it, nor transfer to themselves, nor transfer an admitted ticket"):
         c, rc, ids = st["c"], st["rc"], st["ids"]
         t1 = ids["FLOOR-A-5"]
-        H.post_with_token(c, f"/tickets/{t1}/transfer", [("to_email", f"thief.{H.nonce}@verify.example"), ("to_name", "Thief")])
+        H.post_with_token(c, f"/tickets/{t1}/transfer", [("to_email", f"thief.{H.nonce}@verify.internal"), ("to_name", "Thief")])
         t = H.ticket(rc, t1)
         if t.get("holder") != st["rcp"]:
             ctx.breach("X1", "the former holder transferred a ticket they no longer hold")
             raise StepFailed("a non-holder transferred the ticket")
         ctx.check(not t.get("has_transfer"), "an admitted ticket offers a transfer form")
-        H.post_with_token(rc, f"/tickets/{t1}/transfer", [("to_email", f"later.{H.nonce}@verify.example"), ("to_name", "Later")])
+        H.post_with_token(rc, f"/tickets/{t1}/transfer", [("to_email", f"later.{H.nonce}@verify.internal"), ("to_name", "Later")])
         ctx.eq(H.ticket(rc, t1).get("holder"), st["rcp"], "holder after attempting to transfer an admitted ticket")
         t2 = ids["FLOOR-A-6"]
         H.transfer(c, t2, st["email"].upper(), "Myself Again")
         ctx.eq(H.ticket(c, t2).get("holder"), st["email"], "holder after a transfer to oneself")
-        H.transfer(c, t2, f"ctrl.{H.nonce}@verify.example", "Bad\r\nName")
+        H.transfer(c, t2, f"ctrl.{H.nonce}@verify.internal", "Bad\r\nName")
         ctx.eq(H.ticket(c, t2).get("holder"), st["email"], "holder after a transfer with a control character in the name")
     with ctx.step("a chain of transfers leaves only the newest token admitting; altered tokens are invalid"):
         c, key, ids = st["c"], st["key"], st["ids"]
         t3 = ids["BALC-A-1"]
         tok0 = H.token(c, t3)
-        r2 = f"second.{H.nonce}@verify.example"
+        r2 = f"second.{H.nonce}@verify.internal"
         H.transfer(c, t3, r2, "Second Holder")
         r2, c2 = H.account(r2, "Second Holder")
         tok1 = H.token(c2, t3)
-        r3 = f"third.{H.nonce}@verify.example"
+        r3 = f"third.{H.nonce}@verify.internal"
         H.transfer(c2, t3, r3, "Third Holder")
         r3, c3 = H.account(r3, "Third Holder")
         tok2 = H.token(c3, t3)
@@ -628,14 +606,14 @@ def w14(ctx):
             raise InfraError("verifier fixture: no legacy ticket for the transfer check")
         h_email, hc = H.account(cand.holder_email, cand.holder_name)
         ctx.eq(H.token(hc, cand.id), cand.tokens[0], "a legacy ticket's token is its barcode")
-        new_holder = f"legacygift.{H.nonce}@verify.example"
+        new_holder = f"legacygift.{H.nonce}@verify.internal"
         r = H.transfer(hc, cand.id, new_holder, "Legacy Gift")
         ctx.check(r.status < 400, f"transferring a legacy ticket answered {r.status}")
         H.model.transfer(cand.id, new_holder, "Legacy Gift", None)
         ng, ngc = H.account(new_holder, "Legacy Gift")
         tok = H.token(ngc, cand.id)
         ctx.check(tok != cand.tokens[0], "the legacy ticket kept its barcode after a transfer")
-        mgr = H.staff("theo.marsh@lanternroom.example")
+        mgr = H.staff("theo.marsh@lanternroom.internal")
         did, key = H.create_device(mgr, 1, cand.event, f"Legacy gate {H.nonce}")
         ev = H.model.events[cand.event]
         at = ev.start - timedelta(minutes=30)
@@ -650,7 +628,6 @@ def w14(ctx):
         st["legacy_ticket"] = cand.id
 
 
-# ======================================================================================== W15
 @workflow("W15", "Scanner devices and online check-in: keys shown once, scope, every refusal reason, idempotent rescans, door list", 4,
           critical=True)
 def w15(ctx):
@@ -796,7 +773,6 @@ def w15(ctx):
         _ = mt
 
 
-# ======================================================================================== W16
 @workflow("W16", "Offline sync: earliest admission wins across gates and batches, ties, scan_id reuse, windows to the second across DST", 4,
           critical=True)
 def w16(ctx):
@@ -807,8 +783,6 @@ def w16(ctx):
                                                                                         ("FLOOR", "Floor", "A-D", 12, [])])
         on_sale = now() - timedelta(minutes=5)
         sp, fa = next_transition("America/Chicago", "spring"), next_transition("America/Denver", "fall")
-        # 04:00 on the spring-forward morning: three hours earlier is still standard time (the hour 02:00-03:00 is skipped);
-        # 03:00 on the fall-back morning: three hours earlier is the first 01:00 (the hour 01:00-02:00 repeats)
         r, ef = H.create_event(w["owner"], w["org"], w["venue"], "Spring Forward Sunrise", f"{sp}T04:00",
                                instant_to_wall(on_sale, "America/Chicago"), 100, {"BALC": 2000, "FLOOR": 3000})
         r2, eg = H.create_event(w["owner"], w["org"], den, "Fall Back Sunrise", f"{fa}T03:00",
@@ -838,7 +812,7 @@ def w16(ctx):
         ctx.eq(H.wait_ticket(cc, rid, "refunded", 90).get("status"), "refunded", "status after an organizer refund")
         H.model.refund_requested(rid, H.model.tickets[rid].total)
         H.model.refund_completed(rid, H.model.tickets[rid].total)
-        dmail = f"offd.{H.nonce}@verify.example"
+        dmail = f"offd.{H.nonce}@verify.internal"
         H.transfer(cc, tc["FLOOR-B-2"], dmail, "Dee Offline")
         H.model.transfer(tc["FLOOR-B-2"], dmail, "Dee Offline", None)
         dmail, dc = H.account(dmail, "Dee Offline")
@@ -866,11 +840,10 @@ def w16(ctx):
                     probs.append(f"row {i} ({rows[i]['gate']} {inst(rows[i]['scanned_at'])}): {k} {g.get(k)!r} want {wv.get(k)!r}")
         ctx.check(not probs, f"{label}: " + " | ".join(probs[:6]))
 
-    # T(h, m, s): the instant h:m:s UTC on the spring-forward day (the start S is 09:00Z); G likewise on the fall-back day (S 10:00Z)
-    T = lambda h, m, s=0: st["Sf"] + timedelta(hours=h - 9, minutes=m, seconds=s)  # noqa: E731
-    G = lambda h, m, s=0: st["Sg"] + timedelta(hours=h - 10, minutes=m, seconds=s)  # noqa: E731
-    LF = lambda x: x.astimezone(ZoneInfo("America/Chicago")).isoformat()  # noqa: E731  (local time with its offset)
-    LG = lambda x: x.astimezone(ZoneInfo("America/Denver")).isoformat()  # noqa: E731
+    T = lambda h, m, s=0: st["Sf"] + timedelta(hours=h - 9, minutes=m, seconds=s)
+    G = lambda h, m, s=0: st["Sg"] + timedelta(hours=h - 10, minutes=m, seconds=s)
+    LF = lambda x: x.astimezone(ZoneInfo("America/Chicago")).isoformat()
+    LG = lambda x: x.astimezone(ZoneInfo("America/Denver")).isoformat()
     with ctx.step("batch 1 (North): window edges to the second, a DST-shifted early scan, two scans of one ticket"):
         t, k, n = st["tix"], st["toks"], H.nonce
         rows = [
@@ -911,7 +884,7 @@ def w16(ctx):
     with ctx.step("batch 4: refunded, transferred-away and other-event tokens are refused for that reason, inside or outside the window"):
         t, n = st["tix"], H.nonce
         tc, ct, g, gk = st["tc"], st["ctoks"], st["gt"], st["gtoks"]
-        early, inside = T(1, 0), T(7, 30)   # S - 8 h and S - 1.5 h
+        early, inside = T(1, 0), T(7, 30)
         rows = []
         for label, at in (("early", early), ("in", inside)):
             rows += [{"scan_id": f"r4-{label}-1-{n}", "token": ct["FLOOR-B-1"], "gate": "Gate 7", "scanned_at": at},

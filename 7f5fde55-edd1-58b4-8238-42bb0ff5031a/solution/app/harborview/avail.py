@@ -13,7 +13,7 @@ LEGACY_OCCUPYING = ("booked", "completed", "no_show")
 _ZI: dict[str, ZoneInfo] = {}
 
 
-def tzinfo(name: str) -> ZoneInfo:
+def zone_for(name: str) -> ZoneInfo:
     z = _ZI.get(name)
     if z is None:
         z = _ZI[name] = ZoneInfo(name)
@@ -49,7 +49,6 @@ def local_today(tz: ZoneInfo, now: datetime) -> date:
     return now.astimezone(tz).date()
 
 
-# ---------------------------------------------------------------------------------- working time
 def _union(ranges):
     out = []
     for a, b in sorted(r for r in ranges if r[1] > r[0]):
@@ -106,7 +105,6 @@ def working_ranges(conn, clinician_id: int, day: date, tz: ZoneInfo) -> list[tup
     return _minus(work, [inst(s, e) for s, e in offs if e > s])
 
 
-# ---------------------------------------------------------------------------- occupying appointments
 def occupying_rows(conn, day: date, clinician_id: int | None, room_ids: list[int], now: datetime):
     """Occupying appointments of the clinician or in the rooms whose local start is within a day of `day`."""
     lo = datetime.combine(day - timedelta(days=2), time(0))
@@ -134,13 +132,13 @@ def occupying_rows(conn, day: date, clinician_id: int | None, room_ids: list[int
         else:
             if r["status"] not in LEGACY_OCCUPYING:
                 continue
-            start = legacy_instant(r["local_start"], r["fold"], tzinfo(r["timezone"]))
+            start = legacy_instant(r["local_start"], r["fold"], zone_for(r["timezone"]))
         end = start + timedelta(minutes=r["duration_minutes"] + r["buffer_minutes"])
         out.append({"id": r["id"], "clinician_id": r["clinician_id"], "room_id": r["room_id"], "start": start, "busy_end": end})
     return out
 
 
-def context(conn, clinician_id: int, code: str):
+def booking_context(conn, clinician_id: int, code: str):
     c = conn.execute("SELECT c.*, cl.timezone, cl.name AS clinic_name FROM clinicians c JOIN clinics cl ON cl.id = c.clinic_id"
                      " WHERE c.id = %s", (clinician_id,)).fetchone()
     t = conn.execute("SELECT * FROM appointment_types WHERE code = %s", (code,)).fetchone()
@@ -156,10 +154,10 @@ def compute_slots(conn, clinician_id: int, code: str, day: date, now: datetime |
                   ignore_id: int | None = None) -> list[tuple[datetime, int]]:
     """[(start, room_id)] for every slot of R5.1 (room = the lowest-id free room, R6.1)."""
     now = now or datetime.now(UTC)
-    c, t = context(conn, clinician_id, code)
+    c, t = booking_context(conn, clinician_id, code)
     if c is None or t is None or not c["active"] or not t["active"]:
         return []
-    tz = tzinfo(c["timezone"])
+    tz = zone_for(c["timezone"])
     if day > local_today(tz, now) + timedelta(days=db.HORIZON_DAYS):
         return []
     if fee_on(conn, t["id"], day) is None:

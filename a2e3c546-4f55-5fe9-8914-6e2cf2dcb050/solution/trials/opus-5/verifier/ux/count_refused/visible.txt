@@ -1,0 +1,44 @@
+Pickpath
+Home
+Orders
+Waves
+New SKU
+Receive stock
+On-hand CSV
+Grace Okafor
+supervisor
+Sign out
+Lot <svg/onload=__fk_xss('lotcode')>
+Lot code
+<svg/onload=__fk_xss('lotcode')>
+SKU
+VE5C231556
+Bin
+A03-20-4
+Expiry
+2027-10-10
+On hand
+34
+Reserved
+32
+Available
+2
+Unit cost
+$1.2500
+Status
+available
+Version
+3
+Reservations
+ORDER	LINE	UNITS	STATUS
+PP-000567	2	30	open
+PP-000569	1	2	open
+Cycle count
+This lot changed while you were counting: it is now at version 3, not 2. Reload the page and count again with the version shown there.
+
+Count the units physically in bin A03-20-4. Units already picked for orders but not yet shipped are not in the bin and are added back automatically.
+
+Counted units in the bin
+Version you saw
+Record the count
+Larder & Line Provisions · Secaucus DC

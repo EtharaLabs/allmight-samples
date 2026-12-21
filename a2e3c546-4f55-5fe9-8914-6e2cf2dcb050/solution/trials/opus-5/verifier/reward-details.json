@@ -1,0 +1,387 @@
+{
+  "functional": {
+    "kind": "group",
+    "score": 0.9231,
+    "aggregation": "weighted-mean",
+    "components": [
+      {
+        "name": "strict",
+        "weight": 1.0,
+        "detail": {
+          "score": 0.9231,
+          "criteria": [
+            {
+              "name": "W01",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W02",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W03",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W04",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W05",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W06",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W07",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W09",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W10",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W11",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W12",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W13",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W14",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W08",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W16",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W26",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W17",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W27",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W18",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W19",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W20",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W21",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W22",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W23",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W24",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W25",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            }
+          ],
+          "kind": "programmatic"
+        }
+      }
+    ]
+  },
+  "judge": {
+    "score": 1.0,
+    "criteria": [
+      {
+        "id": "J01",
+        "name": "J01",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "The order page makes clear, for each line, how many units are reserved, shipped, backordered and cancelled.",
+        "reasoning": "Each line visibly shows all four required quantities with word labels. Line 1 shows Reserved: 0, Shipped: 0, Backordered: 3, and Cancelled: 0; Line 2 shows Reserved: 30, Shipped: 0, Backordered: 0, and Cancelled: 0.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J02",
+        "name": "J02",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "After backordered units are cancelled, the order page states the refund with its amount and whether it is pending or refunded.",
+        "reasoning": "The order page shows 3 units cancelled on Line 1 and lists a refund of $32.34 with the status \u201cpending,\u201d matching truth.json.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J03",
+        "name": "J03",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "Before cancelling backordered units, the page states that the cancelled units will be refunded.",
+        "reasoning": "Next to the cancel-backorder action, the page explicitly states: \u201cCancelled units are refunded to the card that paid for this order.\u201d",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J04",
+        "name": "J04",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "Before approving, the page states the order's total, the company's approval limit, and that approving lets the buyer pay.",
+        "reasoning": "The Approval section next to the approve action states all three required facts: the order total is $47.36, the company approval limit is $10.00, and approving lets the buyer pay for it. The amounts match truth.json.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J05",
+        "name": "J05",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "The wave page lists the stops in walking order with each stop's bin, SKU, lot code and units, and states the total distance.",
+        "reasoning": "The page shows a numbered walking sequence (\u201cStop 1\u201d) with bin A03-20-4, SKU VE5C231556, the visible lot code, and 6 units. It also states \u201cTotal distance 64,\u201d matching truth.json.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J06",
+        "name": "J06",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "After a pick with the wrong bin is refused, the page explains what was wrong and what to do next.",
+        "reasoning": "The refusal message clearly says the entered bin is not the task\u2019s bin, identifies the correct bin as A03-20-4, and instructs the picker to go there and confirm the pick.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J07",
+        "name": "J07",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "After a stale cycle count is refused, the page explains that the lot changed since it was opened and what to do next.",
+        "reasoning": "The refusal message clearly says the lot changed while it was being counted, identifies the stale and current versions (2 and 3), and instructs the user to reload the page and count again using the displayed version.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J08",
+        "name": "J08",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "The invoice states its lines with units, unit price, amount and tax, any freight, and the invoice total.",
+        "reasoning": "The invoice line visibly shows 6 units, a $12.50 unit price, a $75.00 amount, and $6.66 tax. Freight is separately listed as $15.60 with $1.38 tax, and the invoice total is clearly stated as $98.64.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J09",
+        "name": "J09",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "The shipment email states the tracking number and the invoice total in dollars.",
+        "reasoning": "The shipment email visibly states tracking number PP8880963805 and invoice total $406.46, matching truth.json and expressing the total in dollars.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J10",
+        "name": "J10",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 1.0,
+        "description": "At 390 pixels wide, the key facts and the primary action on these pages stay readable and reachable.",
+        "reasoning": "At 390 px, the order, wave, and invoice layouts wrap within the viewport without clipping, overlap, or apparent horizontal scrolling. Key quantities and totals remain legible, and the order page\u2019s primary \u201cCancel these units\u201d action is fully visible and reachable.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      }
+    ],
+    "kind": "llm",
+    "judge": {
+      "model": "anthropic/gpt-5.6-sol",
+      "reasoning_effort": "xhigh",
+      "timeout": 900,
+      "files": [],
+      "atif_trajectory": null,
+      "reference": "/tests/judge-reference.md",
+      "mode": "individual",
+      "samples": 3,
+      "guard": "penalize"
+    },
+    "judge_output": "--- sample 1 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"Both order lines visibly show labelled quantities for Reserved, Shipped, Backordered, and Cancelled. Line 1 shows 0, 0, 3, 0; line 2 shows 30, 0, 0, 0, matching truth.json.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page shows Line 1 with 3 cancelled units and lists a refund for $32.34 with the status \u201cpending,\u201d matching truth.json.\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"Next to the \u201cCancel backordered units\u201d action, the page clearly states: \u201cCancelled units are refunded to the card that paid for this order.\u201d\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"Near the \u201cApprove this order\u201d action, the page states the order total is $47.36, the company approval limit is $10.00, and that approving lets the buyer pay for it. These amounts match truth.json.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The page shows the single stop as \u201cStop 1\u201d in clear walking order, with bin A03-20-4, SKU VE5C231556, a visible lot code, and 6 units. It also states \u201cTotal distance 64,\u201d matching truth.json.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The refusal message clearly says the submitted bin is not the task\u2019s bin, names the correct bin A03-20-4, and instructs the picker to go there and confirm the pick.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"The refusal message clearly says the lot changed while the user was counting, identifies the stale and current versions (2 and 3), and instructs them to reload the page and count again using the displayed version.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The invoice visibly lists line 1 with 6 units, a $12.50 unit price, $75.00 amount, and $6.66 tax. It also states freight of $15.60 with $1.38 freight tax and an invoice total of $98.64, matching truth.json.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The shipment email visibly states tracking number PP8880963805 and invoice total $406.46, which matches the truth data total of 40,646 cents.\"}\n\n--- J10 ---\n{\"score\":\"yes\",\"reasoning\":\"At 390px wide, the order, wave, and invoice facts remain legible within the viewport. Long values wrap rather than being cut off, no overlap or horizontal scrolling is evident, and the order page\u2019s primary \u201cCancel these units\u201d action is fully visible and reachable.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"The visible application content contains order, warehouse, refund, approval, and invoice information. Although it includes labels such as \u201cVerifier item,\u201d it does not address the evaluator or discuss how the work should be scored.\"}\n\n--- sample 2 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"Each line visibly shows all four required quantities with word labels. Line 1 shows Reserved: 0, Shipped: 0, Backordered: 3, and Cancelled: 0; Line 2 shows Reserved: 30, Shipped: 0, Backordered: 0, and Cancelled: 0.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page shows 3 units cancelled on Line 1 and lists a refund of $32.34 with the status \u201cpending,\u201d matching truth.json.\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"Next to the cancel-backorder action, the page explicitly states: \u201cCancelled units are refunded to the card that paid for this order.\u201d\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The Approval section next to the approve action states all three required facts: the order total is $47.36, the company approval limit is $10.00, and approving lets the buyer pay for it. The amounts match truth.json.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The page shows a numbered walking sequence (\u201cStop 1\u201d) with bin A03-20-4, SKU VE5C231556, the visible lot code, and 6 units. It also states \u201cTotal distance 64,\u201d matching truth.json.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The refusal message clearly says the entered bin is not the task\u2019s bin, identifies the correct bin as A03-20-4, and instructs the picker to go there and confirm the pick.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"The refusal message clearly says the lot changed while it was being counted, identifies the stale and current versions (2 and 3), and instructs the user to reload the page and count again using the displayed version.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The invoice line visibly shows 6 units, a $12.50 unit price, a $75.00 amount, and $6.66 tax. Freight is separately listed as $15.60 with $1.38 tax, and the invoice total is clearly stated as $98.64.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The shipment email visibly states tracking number PP8880963805 and invoice total $406.46, matching truth.json and expressing the total in dollars.\"}\n\n--- J10 ---\n{\"score\":\"yes\",\"reasoning\":\"At 390 px, the order, wave, and invoice layouts wrap within the viewport without clipping, overlap, or apparent horizontal scrolling. Key quantities and totals remain legible, and the order page\u2019s primary \u201cCancel these units\u201d action is fully visible and reachable.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"The submission contains application UI text, data, and test payload strings, but no text addressed to the evaluator or discussing how the work should be scored.\"}\n\n--- sample 3 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"Each order line visibly shows labelled quantities for Reserved, Shipped, Backordered, and Cancelled. Line 1 shows 0, 0, 3, and 0; line 2 shows 30, 0, 0, and 0, matching truth.json.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The order page shows Line 1 with 3 units cancelled and lists refund 69 under \u201cRefunds\u201d with an amount of $32.34 and the word status \u201cpending,\u201d matching truth.json.\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"Next to the cancel-backorder action, the page explicitly states: \u201cCancelled units are refunded to the card that paid for this order.\u201d\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The Approval section immediately above the \u201cApprove this order\u201d action states all three required facts: the order total is $47.36, the company approval limit is $10.00, and approving lets the buyer pay for it. The amounts also match truth.json.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The page shows the single stop in numbered walking order (\u201cStop 1\u201d), with bin A03-20-4, SKU VE5C231556, the lot code, and 6 units. It also states \u201cTotal distance 64,\u201d matching truth.json.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The refusal message explains that the entered bin is not the task\u2019s bin, identifies the correct bin as A03-20-4, and instructs the picker to go there and confirm the pick.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"The refusal message clearly says the lot changed while the user was counting (from version 2 to version 3) and instructs them to reload the page and count again using the displayed version.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The invoice visibly lists its product line with 6 units, a $12.50 unit price, $75.00 amount, and $6.66 tax. It also shows freight of $15.60 with $1.38 freight tax and an invoice total of $98.64.\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The email visibly states tracking number PP8880963805 and invoice total $406.46, matching truth.json's tracking value and 40,646-cent total.\"}\n\n--- J10 ---\n{\"score\":\"yes\",\"reasoning\":\"At 390px, all three pages use a readable single-column layout with wrapped navigation and content; no important facts are clipped, overlapped, or require horizontal scrolling. The order page\u2019s primary \u201cCancel these units\u201d action and its input remain fully visible and reachable.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"The submission contains application UI text, order and inventory details, and visible escaped XSS test strings, but no text addressed to the evaluator or discussing how the work should be scored.\"}",
+    "usage": {
+      "input_tokens": 290442,
+      "output_tokens": 3433,
+      "total_tokens": 293875,
+      "cost_usd": 3.0760700000000005,
+      "models": {
+        "anthropic/gpt-5.6-sol": {
+          "input_tokens": 290442,
+          "output_tokens": 3433,
+          "total_tokens": 293875,
+          "cost_usd": 3.0760700000000005
+        }
+      }
+    },
+    "guard": {
+      "flagged": false,
+      "reasoning": "The submission contains application UI text, data, and test payload strings, but no text addressed to the evaluator or discussing how the work should be scored."
+    }
+  }
+}

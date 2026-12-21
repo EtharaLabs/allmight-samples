@@ -1,0 +1,29 @@
+Subject: Your tickets for Velvet Static Live
+
+Hello Harper Lane,
+
+Your payment for Velvet Static Live is confirmed. Order 1000008.
+
+Total paid: $156.45
+
+Tickets:
+
+  Seat BALC-B-2
+    Ticket id: 2000004
+    QR token:  SWT1.2000004.1.2JR7V1WV9s7cs6K3OCjU6wCc2U0sdlAb
+    Ticket page: http://127.0.0.1:20080/tickets/2000004
+
+  Seat FLOOR-B-9
+    Ticket id: 2000005
+    QR token:  SWT1.2000005.1.Tcf7NrOXRXpFAAExCor0Qa5omfWwATEA
+    Ticket page: http://127.0.0.1:20080/tickets/2000005
+
+  Seat FLOOR-B-10
+    Ticket id: 2000006
+    QR token:  SWT1.2000006.1.yX9ZLw-cdIfLVIHOexX_z-Eq0AJlgwxr
+    Ticket page: http://127.0.0.1:20080/tickets/2000006
+
+Show the QR token at the door.
+
+— Seatwise
+

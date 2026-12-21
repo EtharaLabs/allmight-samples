@@ -13,9 +13,8 @@ ctx.breach(code, detail) (tests/kitlib/wf.py) when a workflow observes a solver 
 a guarantee rather than meeting it: an advisor reading a household not assigned to them,
 a mutation accepted without its session token, a session identifier surviving sign-in,
 typed text running as script, two lock requests for one tax year both succeeding.
-tests/scoring.py already caps the reward at BREACH_CAP when any detector fired; this module
-reports that same observation under the name the ladder joins, so a declared outcome and the
-scored cap cannot disagree.
+The reward formula does not use the detector; this module reports the observation under the
+name the ladder joins.
 """
 
 from __future__ import annotations

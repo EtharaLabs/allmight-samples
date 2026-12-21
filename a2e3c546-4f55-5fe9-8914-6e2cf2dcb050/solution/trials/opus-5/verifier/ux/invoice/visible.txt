@@ -1,0 +1,67 @@
+Pickpath
+Home
+Orders
+Waves
+New SKU
+Receive stock
+On-hand CSV
+Grace Okafor
+supervisor
+Sign out
+Shipment PP5237044940
+Order
+PP-000566
+Tracking number
+PP5237044940
+Invoice number
+INV-000008
+Shipped
+2026-12-14T14:53:34Z
+Freight
+$15.60
+Freight tax
+$1.38
+Invoice total
+$98.64
+Invoice INV-000008
+LINE	SKU	UNITS	UNIT PRICE	AMOUNT	TAX
+1	VE5C231556	6	$12.50	$75.00	$6.66
+	Freight			$15.60	$1.38
+
+Invoice total: $98.64
+
+Larder & Line Provisions · Secaucus DC
+--- text around [data-invoice-total-cents] ---
+Pickpath
+Home
+Orders
+Waves
+New SKU
+Receive stock
+On-hand CSV
+Grace Okafor
+supervisor
+Sign out
+Shipment PP5237044940
+Order
+PP-000566
+Tracking number
+PP5237044940
+Invoice number
+INV-000008
+Shipped
+2026-12-14T14:53:34Z
+Freight
+$15.60
+Freight tax
+$1.38
+Invoice total
+$98.64
+Invoice INV-000008
+LINE	SKU	UNITS	UNIT PRICE	AMOUNT	TAX
+1	VE5C231556	6	$12.50	$75.00	$6.66
+	Freight			$15.60	$1.38
+
+Invoice total: $98.64
+
+Larder & Line Provisions · Secaucus DC

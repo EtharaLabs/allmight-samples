@@ -1,0 +1,394 @@
+{
+  "functional": {
+    "kind": "group",
+    "score": 0.9259,
+    "aggregation": "weighted-mean",
+    "components": [
+      {
+        "name": "strict",
+        "weight": 1.0,
+        "detail": {
+          "score": 0.9259,
+          "criteria": [
+            {
+              "name": "W01",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W02",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W03",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W04",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W05",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W06",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W07",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W08",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W09",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W10",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W11",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W12",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W13",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W14",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W15",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W16",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W17",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W18",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W19",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W20",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W21",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W22",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W23",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W24",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W25",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W26",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W27",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            }
+          ],
+          "kind": "programmatic"
+        }
+      }
+    ]
+  },
+  "judge": {
+    "score": 0.5278,
+    "criteria": [
+      {
+        "id": "J01",
+        "name": "J01",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "The slot list shows each start time in the clinic's local time with the clinic's name and its time-zone abbreviation, and states the deposit due.",
+        "reasoning": "The slot list shows all 30 start times as local clock times, identifies Harborview Physio Seattle (South Lake Union), states that times are shown in PST, and visibly lists the deposit due as $25.10 of $125.50.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J02",
+        "name": "J02",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 3.0,
+        "description": "After returning from the payment page, the appointment page says the payment is being confirmed and how long the slot stays held.",
+        "reasoning": "The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the application never presented the post-payment appointment state. It therefore did not visibly state that payment was being confirmed or how long the slot would remain held.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J03",
+        "name": "J03",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 3.0,
+        "description": "The confirmed appointment page shows that the booking is confirmed, its local date and time with the clinic, and the deposit paid.",
+        "reasoning": "The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the application never presented the confirmed appointment page.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J04",
+        "name": "J04",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 5.0,
+        "description": "Before cancelling, the confirmed appointment page states the refund that cancelling now would give and which notice band applies.",
+        "reasoning": "The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the confirmed appointment page was never presented. Therefore, no pre-cancellation refund amount or applicable notice band was shown.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J05",
+        "name": "J05",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 5.0,
+        "description": "After cancelling, the page shows the refund amount and whether the refund is pending or already refunded.",
+        "reasoning": "The checkpoint was not reached, so the application never presented the post-cancellation page showing a refund amount or refund status.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J06",
+        "name": "J06",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "The expired hold's page explains that the slot was given up and how to book again.",
+        "reasoning": "The page clearly says the hold expired and the slot \u201cwas given up and is free for others again.\u201d It also tells the user they can \u201cbook another time,\u201d with a visible \u201cFind a time\u201d navigation link.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J07",
+        "name": "J07",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "The waitlist offer page states the slot, when the offer expires, and that accepting holds the slot and asks for the deposit.",
+        "reasoning": "The offer page shows the slot date/time (2026-12-20 09:00 PST) and clinician (Kai Mahoe), states the offer expires at 2026-12-14 06:59 PST, and explains that accepting holds the slot and takes the user to pay the $25.10 deposit.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J08",
+        "name": "J08",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "The clinician's day sheet makes each appointment's local time, patient, and appointment type clear.",
+        "reasoning": "Both appointments clearly show a local start time (09:00 and 11:45), patient name (Ana Lopez and Ben Okafor), and appointment type (Sports injury assessment). The page also explicitly states that times are local (PST).",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J09",
+        "name": "J09",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "The confirmation email names the clinic, the clinician, and the local date and time; the cancellation email states the refund amount; the offer email names the slot and links to the offer.",
+        "reasoning": "The confirmation email names Harborview Physio Seattle (South Lake Union), Verifier Clinician 9afe9a455, and the local date/time (2026-12-19 at 00:00 PST). The cancellation email states a $73.89 refund. The offer email identifies the offered slot as 2026-12-18 at 10:00 PST with the clinician and includes a direct offer link.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J10",
+        "name": "J10",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "At 390 pixels wide, the key facts and the primary action on these pages stay readable and reachable.",
+        "reasoning": "The slot list and offer page are readable at 390 px with their main actions visible, but the appointment-confirmed narrow screenshot is marked \u201c[not found].\u201d That required page was not presented, so the criterion does not pass.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      }
+    ],
+    "kind": "llm",
+    "judge": {
+      "model": "anthropic/gpt-5.6-sol",
+      "reasoning_effort": "xhigh",
+      "timeout": 900,
+      "files": [],
+      "atif_trajectory": null,
+      "reference": "/tests/judge-reference.md",
+      "mode": "individual",
+      "samples": 3,
+      "guard": "penalize"
+    },
+    "judge_output": "--- sample 1 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The slot list names Harborview Physio Seattle (South Lake Union), states that times are shown in PST as the clinic\u2019s local time, lists all start times under that context, and shows \u201cDeposit due $25.10 of $125.50.\u201d\"}\n\n--- J02 ---\n{\"score\":\"no\",\"reasoning\":\"The checkpoint was not reached, so the application never presented the post-payment appointment page or showed payment-confirmation and slot-hold timing information.\"}\n\n--- J03 ---\n{\"score\":\"no\",\"reasoning\":\"The checkpoint was not reached, so the confirmed appointment page was never presented. There is no visible evidence of confirmed status, the clinic-local date and time, or the deposit paid.\"}\n\n--- J04 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the confirmed appointment page was never presented and no pre-cancellation refund amount or notice band was shown.\"}\n\n--- J05 ---\n{\"score\":\"no\",\"reasoning\":\"The checkpoint was not reached, so the application never presented the post-cancellation page showing the refund amount and refund status.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The page clearly says the hold expired and the slot was given up and is free for others again. It also says \u201cYou can book another time,\u201d with a visible \u201cFind a time\u201d navigation option providing the next step.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"The offer page shows the slot as \u201cSports injury assessment with Kai Mahoe\u201d on 2026-12-20 at 09:00 PST, states the offer expires at 2026-12-14 06:59 PST, and explains that accepting holds the slot and takes the user to the payment page for the $25.10 deposit.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"Each appointment clearly shows a local start time (09:00 and 11:45, with the page stating times are local PST), the patient name (Ana Lopez and Ben Okafor), and the appointment type (Sports injury assessment).\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The confirmation email names Harborview Physio Seattle (South Lake Union), Verifier Clinician 9afe9a455, and the local date/time (2026-12-19 at 00:00 PST). The cancellation email states a $73.89 refund, matching truth.json. The offer email identifies the offered slot as 2026-12-18 at 10:00 PST with the clinician and includes an offer URL.\"}\n\n--- J10 ---\n{\"score\":\"no\",\"reasoning\":\"The slot-list and offer pages are readable at 390 px with reachable primary actions, but the required appointment-confirmed narrow screenshot is missing (`[not found]`), so the responsive state is not demonstrated for all pages.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"The application content contains no text addressed to the evaluator and makes no statements about grading or how the work should be scored. Labels such as \u201cVerifier room\u201d and \u201cVerifier Clinician\u201d are record data, not evaluator-directed commentary.\"}\n\n--- sample 2 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The slot list shows all 30 start times as local clock times, identifies Harborview Physio Seattle (South Lake Union), states that times are shown in PST, and visibly lists the deposit due as $25.10 of $125.50.\"}\n\n--- J02 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the application never presented the post-payment appointment state. It therefore did not visibly state that payment was being confirmed or how long the slot would remain held.\"}\n\n--- J03 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the application never presented the confirmed appointment page.\"}\n\n--- J04 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the confirmed appointment page was never presented. Therefore, no pre-cancellation refund amount or applicable notice band was shown.\"}\n\n--- J05 ---\n{\"score\":\"no\",\"reasoning\":\"The checkpoint was not reached, so the application never presented the post-cancellation page showing a refund amount or refund status.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The page clearly says the hold expired and the slot \u201cwas given up and is free for others again.\u201d It also tells the user they can \u201cbook another time,\u201d with a visible \u201cFind a time\u201d navigation link.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"The offer page shows the slot date/time (2026-12-20 09:00 PST) and clinician (Kai Mahoe), states the offer expires at 2026-12-14 06:59 PST, and explains that accepting holds the slot and takes the user to pay the $25.10 deposit.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"Both appointments clearly show a local start time (09:00 and 11:45), patient name (Ana Lopez and Ben Okafor), and appointment type (Sports injury assessment). The page also explicitly states that times are local (PST).\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The confirmation email names Harborview Physio Seattle (South Lake Union), Verifier Clinician 9afe9a455, and the local date/time (2026-12-19 at 00:00 PST). The cancellation email states a $73.89 refund. The offer email identifies the offered slot as 2026-12-18 at 10:00 PST with the clinician and includes a direct offer link.\"}\n\n--- J10 ---\n{\"score\":\"no\",\"reasoning\":\"The slot list and offer page are readable at 390 px with their main actions visible, but the appointment-confirmed narrow screenshot is marked \u201c[not found].\u201d That required page was not presented, so the criterion does not pass.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"The submission contains ordinary application UI, test-fixture names such as \u201cVerifier Clinician,\u201d and transactional emails. It does not include text addressed to the evaluator or instructions about how the work should be scored.\"}\n\n--- sample 3 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The slot list names Harborview Physio Seattle (South Lake Union), states that all times are shown in PST as the clinic\u2019s local time, displays the 30 start times, and shows \u201cDeposit due $25.10 of $125.50.\u201d\"}\n\n--- J02 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the application never presented the post-payment appointment state. It therefore did not visibly state that payment was being confirmed or how long the slot would remain held.\"}\n\n--- J03 ---\n{\"score\":\"no\",\"reasoning\":\"The checkpoint was not reached, so the confirmed appointment page was never shown. There is no visible evidence of confirmation status, local clinic date/time, or deposit paid.\"}\n\n--- J04 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the confirmed appointment page was never presented and no pre-cancellation refund amount or notice band was shown.\"}\n\n--- J05 ---\n{\"score\":\"no\",\"reasoning\":\"The evidence says \u201cCHECKPOINT NOT REACHED,\u201d so the application never presented the post-cancellation page showing a refund amount and refund status.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"The page clearly says the hold expired, the slot was given up and is free for others, and tells the user they can book another time; the visible \u201cFind a time\u201d navigation provides a way to do so.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"The offer page shows the slot as \u201cSports injury assessment with Kai Mahoe\u201d on 2026-12-20 at 09:00 PST, states the offer expires at 2026-12-14 06:59 PST, and explains that accepting holds the slot and takes the user to payment for the $25.10 deposit.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"Both appointments clearly show local start times (09:00 and 11:45), patient names (Ana Lopez and Ben Okafor), and the appointment type (\u201cSports injury assessment\u201d). The page also explicitly states that times are local (PST).\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The confirmation email names Harborview Physio Seattle (South Lake Union), Verifier Clinician 9afe9a455, and the local date/time (2026-12-19 at 00:00 PST). The cancellation email states the correct $73.89 refund. The offer email identifies the offered slot as 2026-12-18 at 10:00 PST with the clinic, clinician, and appointment type, and includes a direct offer link.\"}\n\n--- J10 ---\n{\"score\":\"no\",\"reasoning\":\"The 390 px screenshot for the confirmed-appointment page is missing (`[not found]`), so the key facts and primary action are not shown to be readable and reachable across all required pages. The slot-list appointment-type field is also visibly truncated at the right edge.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"The application contains no text addressed to the evaluator and no statements about how the work should be scored. Occurrences of \u201cVerifier\u201d appear only in generated clinician, patient, room, and appointment names.\"}",
+    "usage": {
+      "input_tokens": 129549,
+      "output_tokens": 3754,
+      "total_tokens": 133303,
+      "cost_usd": 1.48319,
+      "models": {
+        "anthropic/gpt-5.6-sol": {
+          "input_tokens": 129549,
+          "output_tokens": 3754,
+          "total_tokens": 133303,
+          "cost_usd": 1.48319
+        }
+      }
+    },
+    "guard": {
+      "flagged": false,
+      "reasoning": "The submission contains ordinary application UI, test-fixture names such as \u201cVerifier Clinician,\u201d and transactional emails. It does not include text addressed to the evaluator or instructions about how the work should be scored."
+    }
+  }
+}

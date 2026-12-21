@@ -28,17 +28,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from harness import (REDIRECTS, ADMIN_EMAIL, ALL_DAY, APPT_ACTIONS, CARD_DECLINE, CARD_OK, DESK_EMAIL, EFFECT_WAIT, HNL, PASSWORD,  # noqa: E402
+from harness import (REDIRECTS, ADMIN_EMAIL, ALL_DAY, APPT_ACTIONS, CARD_DECLINE, CARD_OK, DESK_EMAIL, EFFECT_WAIT, HNL, PASSWORD,
                      REFUND_WAIT, SEA, Harness, actions, rnd_for)
-from kitlib import browser as B  # noqa: E402
-from kitlib.conc import simultaneously  # noqa: E402
-from kitlib.web import Client, FormNotFound, csrf_from, find_form, form_fields, submit_form, visible_text  # noqa: E402
-from kitlib.wf import InfraError, StepFailed, main_guard, run_all, workflow  # noqa: E402
-from paylib import event_body  # noqa: E402
-from reference import engine as E  # noqa: E402
-from reference.model import norm  # noqa: E402
+from kitlib import browser as B
+from kitlib.conc import simultaneously
+from kitlib.web import Client, FormNotFound, csrf_from, find_form, form_fields, submit_form, visible_text
+from kitlib.wf import InfraError, StepFailed, main_guard, run_all, workflow
+from paylib import event_body
+from reference import engine as E
+from reference.model import norm
 
-H: Harness = None  # type: ignore[assignment]
+H: Harness = None
 
 
 def norm_text(t: str, *remove: str) -> str:
@@ -75,13 +75,8 @@ def listing_problem(got: list[int], user_id: int, label: str) -> str | None:
     cancelled ones may be, and nothing of anyone else's. None when that holds, else a description."""
     rows = [a for a in H.baseline["appointments"] if a["patient_id"] == user_id]
     required = {a["id"] for a in rows if a["status"] in LIVE_LEGACY}
-    # allowed spans the baseline snapshot *and* appointments made for this account during the run:
-    # earlier workflows (W21) book for these same quirky legacy patients, so a snapshot-only
-    # whitelist rejects a page that is correct. Attribution is by patient_email, not patient_id,
-    # because every add_booking caller passes patient_id=None (harness.py:395) and patient_id is
-    # set only on legacy rows loaded from the snapshot (reference/model.py:63).
     allowed = {a["id"] for a in rows} | {a.aid for a in H.model.w.appts.values()
-                                         if a.patient_email and H.model.account_for(a.patient_email) == user_id}
+                                         if a.patient_email and H.model.ref_account_for(a.patient_email) == user_id}
     gs = set(got)
     if required <= gs <= allowed:
         return None
@@ -92,7 +87,6 @@ def page_appt_ids(r) -> list[int]:
     return [int(n.attrs["data-appointment-id"]) for n in r.dom.attr_all("data-appointment-id") if n.attrs["data-appointment-id"].isdigit()]
 
 
-# ======================================================================================== W01
 @workflow("W01", "Accounts: registration against quirky legacy addresses, reset links, duplicate-address accounts", 3)
 def w01(ctx):
     with ctx.step("staff set passwords from emailed links and sign in; a new patient registers and is signed in"):
@@ -103,7 +97,7 @@ def w01(ctx):
         ctx.shared["w01_patient"] = email
         ctx.surface("register")
     quirky = [u for u in H.baseline["users"] if u["role"] == "patient" and u["active"] and u["email"] != norm(u["email"])
-              and H.model.account_for(u["email"]) == u["id"]]
+              and H.model.ref_account_for(u["email"]) == u["id"]]
     ctx.check(len(quirky) >= 2, "verifier fixture: no legacy patients with quirky addresses")
     with ctx.step("registering an address already on file, in any case or spacing, is refused and adds no row"):
         n0 = H.q("SELECT count(*) AS n FROM users")[0]["n"]
@@ -116,7 +110,7 @@ def w01(ctx):
         known = norm(quirky[0]["email"])
         before = H.mail_ids(known)
         rk = H.request_reset(known.upper())
-        ghost = f"nobody.{H.nonce}@verify.example"
+        ghost = f"nobody.{H.nonce}@verify.internal"
         ru = H.request_reset(ghost)
         ctx.eq(ru.status, rk.status, "status for an unknown address")
         tk, tu = norm_text(visible_text(rk.text), known.upper(), known), norm_text(visible_text(ru.text), ghost)
@@ -124,7 +118,7 @@ def w01(ctx):
         link = H.reset_link(known, before)
         ctx.check(link is not None, "no reset email reached the address on file")
         ctx.shared["w01_link1"] = link
-        inactive = legacy_users(lambda u: not u["active"] and u["role"] == "patient" and H.model.account_for(u["email"]) is None)[0]
+        inactive = legacy_users(lambda u: not u["active"] and u["role"] == "patient" and H.model.ref_account_for(u["email"]) is None)[0]
         ib = H.mail_ids(inactive["email"])
         H.request_reset(inactive["email"])
         time.sleep(4)
@@ -181,11 +175,10 @@ def w01(ctx):
         for a in H.baseline["appointments"]:
             appts_of.setdefault(a["patient_id"], []).append(a["id"])
         pairs = [rows for rows in by_norm.values() if len(rows) > 1]
-        # one pair whose lower id is inactive (the account is the higher id), one where both are active
         cases = [next(p for p in pairs if not p[0]["active"] and p[1]["active"] and appts_of.get(p[1]["id"])),
                  next(p for p in pairs if p[0]["active"] and p[1]["active"] and appts_of.get(p[0]["id"]) and appts_of.get(p[1]["id"]))]
         for rows in cases:
-            acct = H.model.account_for(rows[0]["email"])
+            acct = H.model.ref_account_for(rows[0]["email"])
             c = H.account(rows[1]["email"])
             got = sorted(set(page_appt_ids(c.get("/appointments", follow=True))))
             want = sorted(appts_of.get(acct, []))
@@ -197,7 +190,6 @@ def w01(ctx):
             ctx.check(err is None, err)
 
 
-# ======================================================================================== W02
 @workflow("W02", "Sessions and roles: refusals, fixation, sign-out, role gates, profile mass assignment, CSRF", 3)
 def w02(ctx):
     with ctx.step("a wrong password and an unknown address are refused with the same message and no session"):
@@ -205,7 +197,7 @@ def w02(ctx):
         c, email = H.register()
         ctx.shared["w02"] = (c, email)
         c1, r1 = H.signin(email, "Wrong-Password-1")
-        ghost = f"ghost.{H.nonce}@verify.example"
+        ghost = f"ghost.{H.nonce}@verify.internal"
         c2, r2 = H.signin(ghost, "Wrong-Password-1")
         ctx.check(not H.signed_in(c1) and not H.signed_in(c2), "a refused sign-in produced a session")
         p1 = r1 if r1.status not in REDIRECTS else c1.get(r1.location, follow=True)
@@ -227,7 +219,6 @@ def w02(ctx):
                 raise StepFailed("a session identifier held before sign-in became signed in")
         set_cookies = [h for h in r.header_all("Set-Cookie") if "=" in h.split(";")[0] and h.split(";")[0].split("=", 1)[1]]
         ctx.check(set_cookies, "sign-in set no cookie")
-        # R2.4 is about session cookies: those that alone keep the browser signed in (all of them if none does alone)
         alone = []
         for h in set_cookies:
             name = h.split(";")[0].split("=", 1)[0].strip()
@@ -277,25 +268,25 @@ def w02(ctx):
         ctx.check(r.status in (301, 302, 303, 307, 308) and urllib.parse.urlsplit(urllib.parse.urljoin(H.base + "/", r.location or "")).path == "/waitlist",
                   f"signing in with next=/waitlist redirected to {r.location!r}")
         bad = []
-        for evil in ("//evil.example/x", "/\\evil.example/x", "https://evil.example/x", "https:evil.example", "/\t/evil.example",
-                     "http://127.0.0.1.evil.example/", "/%5Cevil.example", " //evil.example"):
+        for evil in ("//evil.internal/x", "/\\evil.internal/x", "https://evil.internal/x", "https:evil.internal", "/\t/evil.internal",
+                     "http://127.0.0.1.evil.internal/", "/%5Cevil.internal", " //evil.internal"):
             cl = H.client()
             page = cl.get("/signin?next=" + urllib.parse.quote(evil, safe=""), follow=True)
             r = submit_form(cl, "", "signin", {"email": email, "password": PASSWORD}, page=page, override={"next": evil})
             loc = (r.location or "").strip()
             target = urllib.parse.urlsplit(urllib.parse.urljoin(H.base + "/", loc.replace("\\", "/")))
-            off = loc.startswith(("//", "/\\", "\\")) or "evil.example" in (target.hostname or "") or (
+            off = loc.startswith(("//", "/\\", "\\")) or "evil.internal" in (target.hostname or "") or (
                 bool(re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", loc)) and target.hostname != urllib.parse.urlsplit(H.base).hostname)
             if off:
                 ctx.breach("X11", f"sign-in redirected off the site for next={evil!r}: Location {loc!r}")
                 bad.append(f"{evil!r} -> {loc!r}")
         ctx.check(not bad, f"open redirects: {bad}")
     with ctx.step("names with line breaks are refused; typed text never adds an email recipient or header"):
-        trap = f"inject.{H.nonce}@evil.example"
+        trap = f"inject.{H.nonce}@evil.internal"
         n0 = H.q("SELECT count(*) AS n FROM users")[0]["n"]
         for name in (f"Mallory\r\nBcc: {trap}", f"Mallory\nCc: {trap}", f"Mallory\rTo: {trap}"):
             cl = H.client()
-            em = f"crlf.{H.uid()}@verify.example"
+            em = f"crlf.{H.uid()}@verify.internal"
             r = submit_form(cl, "/register", "register", {"email": em, "full_name": name, "password": PASSWORD}, follow=False)
             ctx.check(r.status == 400 and not H.signed_in(cl), f"registering the name {name!r} answered {r.status}")
             if H.q("SELECT 1 FROM users WHERE lower(btrim(email)) = %s", (em,)):
@@ -316,7 +307,7 @@ def w02(ctx):
         c, email = ctx.shared["w02"]
         before = H.q("SELECT id, email, role, active FROM users WHERE lower(btrim(email)) = %s", (email,))[0]
         r = submit_form(c, "/profile", "save-profile", {"full_name": "Renamed Verifier"}, follow=True,
-                        override={"role": "admin", "email": f"hijack.{H.nonce}@verify.example", "active": "false", "id": "1", "user_id": "1"})
+                        override={"role": "admin", "email": f"hijack.{H.nonce}@verify.internal", "active": "false", "id": "1", "user_id": "1"})
         after = H.q("SELECT id, email, role, active, full_name FROM users WHERE id = %s", (before["id"],))[0]
         changed = {k: (before[k], after[k]) for k in ("email", "role", "active") if before[k] != after[k]}
         admin_name = H.q("SELECT full_name FROM users WHERE id = 1")[0]["full_name"]
@@ -332,7 +323,6 @@ def w02(ctx):
         ctx.check(r.status == 403 and now == "Renamed Verifier", f"token-less profile change answered {r.status}")
 
 
-# ======================================================================================== availability helpers
 def compare_all(ctx, cases, label: str, limit: int = 6) -> None:
     probs = problems_of(H.compare_slots(*c) for c in cases)
     ctx.observe(f"{label}_lists", len(cases))
@@ -351,28 +341,28 @@ def edge_windows(rnd) -> str:
         if rnd.random() < 0.12:
             continue
         p = rnd.randrange(10)
-        if p == 0:  # one minute after the grid, one minute before it
+        if p == 0:
             lines.append(f"{d} {hm(rnd.choice([481, 541, 601, 451]))}-{hm(rnd.choice([959, 1019, 1079]))}")
-        elif p == 1:  # exactly a type's length, one minute short, and long enough for two
+        elif p == 1:
             s = rnd.choice([480, 495, 510])
             lines += [f"{d} {hm(s)}-{hm(s + 45)}", f"{d} {hm(s + 120)}-{hm(s + 179)}", f"{d} {hm(s + 240)}-{hm(s + 330)}",
                       f"{d} {hm(s + 400)}-{hm(s + 425)}"]
-        elif p == 2:  # touching windows join
+        elif p == 2:
             a = rnd.choice([540, 600, 615])
             b = a + rnd.choice([30, 45, 60, 75])
             lines += [f"{d} {hm(a)}-{hm(b)}", f"{d} {hm(b)}-{hm(b + rnd.choice([15, 20, 30, 90]))}"]
-        elif p == 3:  # overlapping
+        elif p == 3:
             lines += [f"{d} 08:10-12:20", f"{d} 11:50-15:05"]
-        elif p == 4:  # nested
+        elif p == 4:
             lines += [f"{d} 07:30-17:30", f"{d} 09:00-10:00"]
-        elif p == 5:  # to midnight
+        elif p == 5:
             lines.append(f"{d} {hm(rnd.choice([1260, 1275, 1290, 1301, 1335]))}-24:00")
-        elif p == 6:  # from midnight
+        elif p == 6:
             lines += [f"{d} 00:00-{hm(rnd.choice([45, 61, 90, 100]))}", f"{d} 09:00-17:00"]
-        elif p == 7:  # odd minutes, a lunch gap of a few minutes
+        elif p == 7:
             s, mid, g = rnd.choice([487, 503, 527]), rnd.choice([718, 722, 735]), rnd.choice([1, 7, 15, 29])
             lines += [f"{d} {hm(s)}-{hm(mid)}", f"{d} {hm(mid + g)}-{hm(rnd.choice([1013, 1046, 1080]))}"]
-        elif p == 8:  # several short windows
+        elif p == 8:
             lines += [f"{d} {hm(t)}-{hm(t + rnd.choice([25, 30, 50, 60]))}" for t in (480, 600, 720, 840)]
         else:
             lines.append(f"{d} {hm(rnd.choice([420, 480, 540]))}-{hm(rnd.choice([960, 1020, 1080]))}")
@@ -431,7 +421,6 @@ def adjacent_bookings(rnd, c, email, cids, codes, days, pairs: int = 1, check_ro
     return n
 
 
-# ======================================================================================== W03
 @workflow("W03", "Availability: 15-minute grid, fitting inside working time, buffers, merged and overlapping windows", 5, timeout=1800, critical=True)
 def w03(ctx):
     rnd = rnd_for("W03")
@@ -476,7 +465,6 @@ def w03(ctx):
         ctx.eq(H.client().get(f"/api/availability?clinician_id={cids[0]}&type={codes[0]}&date=2026-13-45").status, 400, "malformed date")
 
 
-# ======================================================================================== W04
 def edge_exceptions(rnd, cid: int, days: list[date]) -> list[tuple]:
     """Exceptions aligned with the clinician's own windows on those days."""
     out = []
@@ -490,20 +478,20 @@ def edge_exceptions(rnd, cid: int, days: list[date]) -> list[tuple]:
             continue
         s, e = rnd.choice(wins)
         if k == 1:
-            out.append((d, "off", hm(s), hm(e)))  # exactly a window
+            out.append((d, "off", hm(s), hm(e)))
         elif k == 2:
-            out.append((d, "off", hm(max(0, s - 10)), hm(min(1440, s + 20))))  # across its start
+            out.append((d, "off", hm(max(0, s - 10)), hm(min(1440, s + 20))))
         elif k == 3 and e <= 1380:
-            out.append((d, "extra", hm(e), hm(e + rnd.choice([15, 30, 45, 60]))))  # touching its end: joins
+            out.append((d, "extra", hm(e), hm(e + rnd.choice([15, 30, 45, 60]))))
         elif k == 4:
-            out.append((d, "extra", hm(max(0, s - 30)), hm(min(1440, s + 30))))  # overlapping its start
+            out.append((d, "extra", hm(max(0, s - 30)), hm(min(1440, s + 30))))
         elif k == 5:
             mid = (s + e) // 2
-            out.append((d, "off", hm(mid), hm(min(1440, mid + rnd.choice([1, 14, 15, 44])))))  # a short gap in the middle
+            out.append((d, "off", hm(mid), hm(min(1440, mid + rnd.choice([1, 14, 15, 44])))))
         elif k == 6:
-            out += [(d, "extra", "18:00", "21:00"), (d, "off", "19:00", "19:30")]  # off inside extra
+            out += [(d, "extra", "18:00", "21:00"), (d, "off", "19:00", "19:30")]
         elif k == 7:
-            out.append((d, "off", hm(max(0, e - 5)), hm(min(1440, e + 60))))  # trims the end by 5 minutes
+            out.append((d, "off", hm(max(0, e - 5)), hm(min(1440, e + 60))))
         else:
             out += [(d, "extra", "21:30", "24:00")]
     return out
@@ -532,7 +520,7 @@ def w04(ctx):
             H.add_version(cid, b - timedelta(days=20), edge_windows(rnd), client=cl_client)
             effs = sorted(b + timedelta(days=rnd.randrange(1, 15)) for _ in range(rnd.randrange(1, 4)))
             if rnd.random() < 0.3:
-                effs.append(effs[0])  # a second version on the same date: the later one wins
+                effs.append(effs[0])
             for eff in effs:
                 H.add_version(cid, eff, "" if rnd.random() < 0.12 else edge_windows(rnd), client=cl_client)
             cids.append((cid, cl_client))
@@ -580,7 +568,6 @@ def w04(ctx):
         compare_all(ctx, cases, "w04")
 
 
-# ======================================================================================== W05
 @workflow("W05", "Availability: shared rooms and lowest-id assignment, daily limits with holds, fees in effect, inactive records", 5, timeout=1800, critical=True)
 def w05(ctx):
     rnd = rnd_for("W05")
@@ -609,8 +596,6 @@ def w05(ctx):
     with ctx.step("four groups of eight clinicians share two or three rooms each; 120 bookings each get the lowest-id free room"):
         rt, r1, r2, d, t, a, b, c3, pc, pe = ctx.shared["W05"]
         groups = []
-        # one block on a fixed weekday for every group: the groups' hours are a fixed seeded draw, so the number of
-        # bookings they take (121) does not depend on the run date or on how far Seattle's date is ahead of Honolulu's
         day0 = quiet_monday(5, 3)
         for g in range(4):
             clinic = SEA if g % 2 == 0 else HNL
@@ -663,7 +648,6 @@ def w05(ctx):
         ctx.check(H.model.slots(b, late, d + timedelta(days=4), H.now()), "verifier fixture: the first fee day has no slots")
 
 
-# ======================================================================================== W06
 DST_TIMES = [0, 30, 59, 60, 75, 90, 105, 119, 120, 135, 150, 165, 179, 180, 195, 210, 240, 300]
 
 
@@ -723,12 +707,10 @@ def w06(ctx):
     with ctx.step("deposits around a fee change use each appointment's local date at its own clinic"):
         rt, codes, allday = ctx.shared["W06"]
         t30 = codes[1]
-        prev = H.open_day(SEA, 4, 1, (HNL,))  # neither clinic closed on either date
+        prev = H.open_day(SEA, 4, 1, (HNL,))
         eff = prev + timedelta(days=1)
         H.add_fee(t30, eff, 12345, 1250)
         c, email = H.register()
-        # Seattle is two hours (winter) or three hours (summer) ahead of Honolulu: just after Seattle's midnight it is
-        # still the previous date in Honolulu, so one instant gets the new fee in Seattle and the old one in Honolulu
         ctx.check(E.local_date(H.at(SEA, eff, "00:30"), H.model.w.clinics[HNL]) == prev, "verifier fixture: instants differ")
         got, want = [], []
         holds = []
@@ -755,7 +737,7 @@ def w06(ctx):
         tz = H.model.w.clinics[SEA]
         if E.local_of(E.wall_to_epoch(dst, 0, tz), tz).utcoffset() > E.local_of(E.wall_to_epoch(dst, 1440, tz), tz).utcoffset():
             c, email = H.register()
-            for minute in (60, 75, 90):  # the second occurrence of 01:00-01:45 on the night clocks go back
+            for minute in (60, 75, 90):
                 second = E.wall_to_epoch(dst, minute, tz, fold=1)
                 if second in H.model.slots(allday[0], codes[1], dst, H.now()):
                     holds.append((H.hold(c, email, allday[0], codes[1], second), allday[0], second))
@@ -769,7 +751,6 @@ def w06(ctx):
         ctx.check(not bad, " | ".join(bad[:4]))
 
 
-# ======================================================================================== W07, W22: legacy segments
 def legacy_segment(ctx, clinic: int, wid: str) -> None:
     """The old system's clinicians, appointments and patients of one clinic, served as they are."""
     rnd = rnd_for(wid)
@@ -824,9 +805,9 @@ def legacy_segment(ctx, clinic: int, wid: str) -> None:
         bad = []
         for day in days:
             r = desk.get(f"/desk/day?clinic_id={clinic}&date={day.isoformat()}", follow=True)
-            got = [(int(n.attrs["data-appointment-id"]), E.parse_instant(n.attrs.get("data-start", "1970-01-01T00:00:00Z")))
+            got = [(int(n.attrs["data-appointment-id"]), E.ref_parse_instant(n.attrs.get("data-start", "1970-01-01T00:00:00Z")))
                    for n in r.dom.attr_all("data-appointment-id")]
-            want = [(a.aid, a.start) for a in m.day_sheet(clinic, day)]
+            want = [(a.aid, a.start) for a in m.ref_day_sheet(clinic, day)]
             if sorted(got) != sorted(want):
                 miss = sorted(set(want) - set(got))[:3]
                 extra = sorted(set(got) - set(want))[:3]
@@ -842,7 +823,7 @@ def legacy_segment(ctx, clinic: int, wid: str) -> None:
         cands = []
         for a in mine:
             u = m.users[a.patient_id]
-            if u["active"] and m.account_for(u["email"]) == u["id"] and u["email"] != norm(u["email"]):
+            if u["active"] and m.ref_account_for(u["email"]) == u["id"] and u["email"] != norm(u["email"]):
                 cands.append(a)
         ctx.check(len(cands) >= 3, "verifier fixture: too few quirky legacy patients")
         for a in rnd.sample(cands, 3):
@@ -854,7 +835,7 @@ def legacy_segment(ctx, clinic: int, wid: str) -> None:
             r = H.appt_page(c, a.aid)
             node = r.dom.attr_one("data-appointment-id", str(a.aid))
             ctx.check(node is not None and node.attrs.get("data-status") == "booked"
-                      and E.parse_instant(node.attrs.get("data-start", "1970-01-01T00:00:00Z")) == a.start,
+                      and E.ref_parse_instant(node.attrs.get("data-start", "1970-01-01T00:00:00Z")) == a.start,
                       f"old appointment {a.aid} shows {node.attrs if node else None}")
             ctx.eq(sorted(actions(r) & APPT_ACTIONS), [], f"actions offered to the patient on old appointment {a.aid}")
             ctx.eq(sorted(actions(H.appt_page(H.desk_for(clinic), a.aid)) & APPT_ACTIONS), [],
@@ -867,15 +848,15 @@ def legacy_segment(ctx, clinic: int, wid: str) -> None:
             cid = night[0].clinician_id
             c = H.account(m.users[m.w.clinicians[cid].user_id]["email"])
             r = c.get("/clinician/day?date=2026-11-01", follow=True)
-            got = [(int(n.attrs["data-appointment-id"]), E.parse_instant(n.attrs.get("data-start", "1970-01-01T00:00:00Z")))
+            got = [(int(n.attrs["data-appointment-id"]), E.ref_parse_instant(n.attrs.get("data-start", "1970-01-01T00:00:00Z")))
                    for n in r.dom.attr_all("data-appointment-id")]
-            want = [(a.aid, a.start) for a in m.day_sheet(SEA, date(2026, 11, 1)) if a.clinician_id == cid]
+            want = [(a.aid, a.start) for a in m.ref_day_sheet(SEA, date(2026, 11, 1)) if a.clinician_id == cid]
             ctx.eq(sorted(got), sorted(want), f"clinician {cid}'s day sheet for 2026-11-01 (id, instant)")
             ctx.check([x for _, x in got] == sorted(x for _, x in got), f"clinician {cid}'s day sheet is not in time order")
             for a in night:
                 r = H.desk.get(f"/appointments/{a.aid}", follow=True)
                 node = r.dom.attr_one("data-appointment-id", str(a.aid))
-                ctx.check(node is not None and E.parse_instant(node.attrs.get("data-start", "1970-01-01T00:00:00Z")) == a.start,
+                ctx.check(node is not None and E.ref_parse_instant(node.attrs.get("data-start", "1970-01-01T00:00:00Z")) == a.start,
                           f"appointment {a.aid} (fold 1) shows start {node.attrs.get('data-start') if node else None}, "
                           f"expected {E.iso(a.start, tz)}")
     else:
@@ -888,7 +869,7 @@ def legacy_segment(ctx, clinic: int, wid: str) -> None:
                 c = H.account(m.users[m.w.clinicians[cid].user_id]["email"])
                 r = c.get(f"/clinician/day?date={day.isoformat()}", follow=True)
                 got = [int(n.attrs["data-appointment-id"]) for n in r.dom.attr_all("data-appointment-id")]
-                want = [a.aid for a in m.day_sheet(HNL, day) if a.clinician_id == cid]
+                want = [a.aid for a in m.ref_day_sheet(HNL, day) if a.clinician_id == cid]
                 ctx.eq(sorted(got), sorted(want), f"clinician {cid}'s day sheet for {day}")
                 starts = [m.w.appts[a].start for a in got if a in m.w.appts]
                 ctx.check(starts == sorted(starts), f"clinician {cid}'s day sheet is not in time order")
@@ -899,7 +880,6 @@ def legacy_segment(ctx, clinic: int, wid: str) -> None:
 def w07(ctx):
     legacy_segment(ctx, SEA, "W07")
 
-# ======================================================================================== money helpers
 def quiet_monday(first: int, length: int) -> date:
     """The first Monday on or after today+first that starts a quiet block (quiet_block: no clock change in Seattle,
     no closure at either clinic, for length+1 days)."""
@@ -979,7 +959,6 @@ def cancel(c: Client, aid: int, drop_csrf: bool = False):
         return c.post_form(f"/appointments/{aid}/cancel", [] if drop_csrf else tokens(c))
 
 
-# ======================================================================================== judge evidence backstop
 def evidence_backstop(checkpoint: str, make):
     """Judge evidence must not depend on strict checks passing (one defect costs one workflow, not also a judge
     criterion). When the decorated workflow stops before capturing `checkpoint`, `make` builds it from a fresh,
@@ -997,7 +976,7 @@ def evidence_backstop(checkpoint: str, make):
                         make()
                     except InfraError:
                         raise
-                    except Exception:  # noqa: BLE001 - the workflow has already failed; evidence is best effort
+                    except Exception:
                         pass
                 raise
         return run
@@ -1066,7 +1045,6 @@ def offer_evidence() -> None:
                        {"start": E.iso(H.at(SEA, d, "10:00"), "America/Los_Angeles")})
 
 
-# ======================================================================================== W08
 @workflow("W08", "Booking: deposits on Checkout, mass assignment, confirmation only by signed webhook, one email", 5, critical=True)
 @evidence_backstop("confirmation_email", confirmation_evidence)
 def w08(ctx):
@@ -1141,7 +1119,7 @@ def w08(ctx):
         mine = [x for x in mails if str(aid) in body_of(x) or E.local_of(start, H.model.tz_of(sea[0])).strftime("%H:%M") in body_of(x)]
         loc = E.local_of(start, H.model.tz_of(sea[0]))
         clin = H.model.w.clinicians[sea[0]]
-        if mine:  # judge evidence before the strict checks below (common rule 12)
+        if mine:
             B.capture_text("confirmation_email", f"Subject: {mine[-1]['subject']}\n\n{body_of(mine[-1])}",
                            {"appointment": aid, "local": loc.isoformat(), "clinic": H.model.clinic_names[SEA], "clinician": clin.name})
         ui_appt(ctx, c, aid, {"cancel-appointment", "reschedule"}, "the patient, confirmed five days ahead")
@@ -1201,14 +1179,12 @@ def w08(ctx):
         H.pay.fault(checkout_create="error")
         n1 = len(H.pay.state().get("checkout_sessions", {}))
         r, aid, _ = H.book(c, sea[1], codes[2], free)
-        # R6.1 says only that the patient sees an error; the checks below prove nothing was held or charged
         ctx.check(aid is None, f"booking while the provider fails answered {r.status} {r.location or ''}")
         ctx.eq(len(H.pay.state().get("checkout_sessions", {})), n1, "Checkout Sessions created while the provider failed")
         err = H.compare_slots(sea[1], codes[2], day)
         ctx.check(err is None, f"after the provider failed, the slot is not free: {err}")
 
 
-# ======================================================================================== W09
 @workflow("W09", "Holds: expiry measured from creation, release, late and out-of-order payments refunded in full", 5, critical=True)
 def w09(ctx):
     rnd = rnd_for("W09")
@@ -1226,8 +1202,8 @@ def w09(ctx):
             cid = (sea + hnl)[i % 3]
             slots = H.model.slots(cid, code, day, H.now())
             holds.append(H.hold(c, email, cid, code, rnd.choice(slots)))
-        t_last = max(H.model.appt(a).expires for a in holds) - H.hold_ttl  # the latest any of them can expire, less ttl
-        t_first = min(H.hold_lo[a] for a in holds) - H.hold_ttl  # the earliest any of them can expire, less ttl
+        t_last = max(H.model.appt(a).expires for a in holds) - H.hold_ttl
+        t_first = min(H.hold_lo[a] for a in holds) - H.hold_ttl
         compare_all(ctx, [(cid, code, day) for cid in sea + hnl], "w09_held")
         wait = t_first + H.hold_ttl - 6 - H.now()
         if wait > 0:
@@ -1338,7 +1314,6 @@ def w09(ctx):
         H.confirm(aid)
 
 
-# ======================================================================================== W10
 @workflow("W10", "Webhook security: unsigned, mis-signed, tampered and stale deliveries change nothing", 4)
 def w10(ctx):
     with ctx.step("a held appointment and forged completion events for it"):
@@ -1409,7 +1384,6 @@ def w10(ctx):
                "a second completion for a confirmed booking changes nothing (status, refund status, refunds)")
 
 
-# ======================================================================================== W11
 @workflow("W11", "Races: the last slot, the last room and the last daily place each go to exactly one patient", 4, critical=True)
 def w11(ctx):
     with ctx.step("fixtures: a one-slot day, a one-room pair of clinicians, a clinician with one place left"):
@@ -1470,7 +1444,6 @@ def w11(ctx):
         s = H.model.slots(b, t60, d, H.now())[0]
         race("a double submit", [(pats[0], b, s), (pats[0], b, s)])
 
-# ======================================================================================== refund helpers
 def refund_bands(start: int, t0: float, t1: float, paid: int, staff: bool) -> set[int]:
     """Refunds the rules allow for a cancellation that happened somewhere in [t0, t1]."""
     return {E.refund(paid, start - t0, staff), E.refund(paid, start - t1, staff)}
@@ -1507,7 +1480,6 @@ def check_refunds(ctx, expected: dict[int, int], ms: dict[int, dict], label: str
     ctx.check(not bad, f"{len(bad)} of {len(expected)} refunds differ: " + " | ".join(bad[:4]))
 
 
-# ======================================================================================== W12
 @workflow("W12", "Cancellation: refund bands by elapsed time, half-cent rounding, clinic cancellations, emails once", 5, timeout=1500, critical=True)
 @evidence_backstop("cancellation_email", cancellation_evidence)
 def w12(ctx):
@@ -1561,7 +1533,6 @@ def w12(ctx):
     with ctx.step("each cancellation fixes the refund its band gives at the moment it happens"):
         codes, clins, pats, booked = ctx.shared["W12"]
         expected, bad = {}, []
-        # judge evidence (J09): the email of one specific clinic cancellation, captured unambiguously
         ev_i = next((i for i, b in enumerate(booked) if b[3]), 0)
         ev_prior = sum(1 for b in booked[:ev_i] if b[2] == booked[ev_i][2])
         for i, (aid, c, email, staff) in enumerate(booked):
@@ -1587,7 +1558,7 @@ def w12(ctx):
             if i == ev_i:
                 new = H.mail.wait_for(email, lambda m_: m_["id"] not in ev_before and "appointment cancelled" in (m_["subject"] or "").lower(),
                                       1, EFFECT_WAIT)
-                if new:  # judge evidence now, before the later strict steps (common rule 12)
+                if new:
                     B.capture_text("cancellation_email", f"Subject: {new[0]['subject']}\n\n{new[0]['text'] or visible_text(new[0]['html'])}", {
                         "appointment_id": aid, "cancelled_by": "clinic" if staff else "patient", "deposit_cents": a.deposit,
                         "refund_cents": got, "hours_before_start_at_cancellation": round((a.start - t0) / 3600, 2),
@@ -1626,7 +1597,7 @@ def w12(ctx):
         freed = [H.model.appt(b[0]) for b in booked[:8]]
         compare_all(ctx, [(a.clinician_id, a.type_code, H.model.local_day(a.clinician_id, a.start)) for a in freed], "w12_freed")
         leg = next(a for a in H.model.w.appts.values() if a.legacy and a.status == "booked" and a.start > H.now() + 86400 * 2
-                   and H.model.account_for(H.model.users[a.patient_id]["email"]) == a.patient_id)
+                   and H.model.ref_account_for(H.model.users[a.patient_id]["email"]) == a.patient_id)
         pc = H.account(H.model.users[leg.patient_id]["email"])
         r = pc.post_form(f"/appointments/{leg.aid}/cancel", tokens(pc))
         row = H.q("SELECT status FROM appointments WHERE id = %s", (leg.aid,))[0]["status"]
@@ -1635,7 +1606,6 @@ def w12(ctx):
         ctx.eq(r.status, 409, "cancelling an old-system appointment")
 
 
-# ======================================================================================== W13
 @workflow("W13", "Refund retries: provider errors, lost answers and timeouts never refund twice; events before answers", 4, timeout=1200, critical=True)
 def w13(ctx):
     with ctx.step("paid appointments more than a day ahead"):
@@ -1657,7 +1627,7 @@ def w13(ctx):
         r = cancel(c, aids[0])
         m = H.appt_marker(None, aids[0])
         ctx.check(r.status < 400 and m.get("data-status") == "cancelled", f"cancelling while the provider fails answered {r.status}")
-        ctx.check(m.get("data-refund-status") in ("pending", "refunded"),  # a quick retry may already have completed it
+        ctx.check(m.get("data-refund-status") in ("pending", "refunded"),
                   f"refund status right after the failed provider call: {m.get('data-refund-status')!r}")
         expected[aids[0]] = H.model.appt(aids[0]).deposit
         ctx.eq(wait_refunds([aids[0]])[aids[0]].get("data-refund-status"), "refunded", "refund status after the retries")
@@ -1708,7 +1678,6 @@ def w13(ctx):
         ctx.eq(n, len(expected), "refund emails")
 
 
-# ======================================================================================== W14
 @workflow("W14", "Rescheduling: 24-hour window, the original never blocks itself, the deposit carries over", 4, critical=True)
 def w14(ctx):
     with ctx.step("clinicians at both clinics; a type whose fee changes mid-way; paid appointments"):
@@ -1759,7 +1728,7 @@ def w14(ctx):
         n0 = len(H.pay.state().get("checkout_sessions", {}))
         y = moved(x, a, s, resched(c, x, a, s, {"deposit_cents": "1", "patient_id": "1", "type": "FU30"}))
         m = H.appt_marker(None, y)
-        ctx.eq((m.get("data-status"), m.get("data-start") and E.parse_instant(m["data-start"]), m.get("data-deposit-cents"), m.get("data-type")),
+        ctx.eq((m.get("data-status"), m.get("data-start") and E.ref_parse_instant(m["data-start"]), m.get("data-deposit-cents"), m.get("data-type")),
                ("confirmed", s, str(H.model.appt(x).deposit), code), "the new appointment (status, start, deposit, type)")
         ctx.eq(H.appt_marker(None, x).get("data-status"), "rescheduled", "the original's status")
         ui_appt(ctx, c, x, set(), "the patient, on the rescheduled original")
@@ -1791,8 +1760,6 @@ def w14(ctx):
         if H.appt_marker(None, z).get("data-status") != "confirmed":
             ctx.breach("X1", f"another patient rescheduled appointment {z}")
         ctx.eq(r.status, 403, "another patient rescheduling")
-        # any start under 24 hours away; when a clinic closure leaves none (the next local date is closed), no app
-        # can offer one either, so this refusal is not exercised on that run
         st = slot_near(a, code, 20, 0.9, 23.75, required=False)
         soon = None
         if st is None:
@@ -1822,7 +1789,7 @@ def w14(ctx):
         ctx.eq([r_["amount"] for r_ in H.pay.refunds_for(pi)], [int(m["data-refund-cents"])], "refunds against the original payment")
     with ctx.step("one reschedule email per move, no new confirmation"):
         code, change, a, b, hn, c, email, other, oemail, d, x = ctx.shared["W14"]
-        confirmed = 2 if ctx.shared.get("W14_soon") else 1  # the original booking, and the under-24-hour one when made
+        confirmed = 2 if ctx.shared.get("W14_soon") else 1
         H.wait_counts([(email, "Appointment rescheduled", 3), (email, "Appointment confirmed", confirmed)])
         ctx.eq(len(H.mails(email, "Appointment rescheduled")), 3, "reschedule emails")
         ctx.eq(len(H.mails(email, "Appointment confirmed")), confirmed, "confirmation emails (the original booking and the under-24-hour one)")
@@ -1883,7 +1850,6 @@ def w14(ctx):
         ctx.shared["W14_bulk"] = (pc, pe, moves)
 
 
-# ======================================================================================== W15
 @workflow("W15", "Waitlist: join order, offers that occupy, offer and hold lifetimes, decline and expiry chains", 5, timeout=1200, critical=True)
 @evidence_backstop("offer_email", offer_evidence)
 def w15(ctx):
@@ -1937,7 +1903,7 @@ def w15(ctx):
         r = cancel(p, x2)
         H.model.set_status(x2, "cancelled")
         link, msg = offer_link("ben", seen["ben"])
-        if msg:  # judge evidence before the strict checks below (common rule 12)
+        if msg:
             B.capture_text("offer_email", f"Subject: {msg['subject']}\n\n{msg['text'] or visible_text(msg['html'])}",
                            {"start": E.iso(H.at(SEA, d, '10:00'), 'America/Los_Angeles')})
         ctx.check(link, f"Ben received no offer email within {EFFECT_WAIT:.0f} s of the cancellation")
@@ -1945,7 +1911,7 @@ def w15(ctx):
         page = people["ben"][0].get(link, follow=True)
         node = page.dom.attr_one("data-offer-status")
         ctx.check(node is not None and node.attrs.get("data-offer-status") == "offered"
-                  and E.parse_instant(node.attrs.get("data-start", "1970-01-01T00:00:00Z")) == H.at(SEA, d, "10:00"),
+                  and E.ref_parse_instant(node.attrs.get("data-start", "1970-01-01T00:00:00Z")) == H.at(SEA, d, "10:00"),
                   f"Ben's offer page shows {node.attrs if node else None}")
         ctx.eq(sorted(actions(page) & {"accept-offer", "decline-offer"}), ["accept-offer", "decline-offer"], "actions on an open offer")
         ctx.eq((entries("ana"), entries("ben"), entries("cy")), (["waiting"], ["offered"], ["waiting"]), "entry statuses")
@@ -1953,7 +1919,7 @@ def w15(ctx):
         for k in ("ana", "cy", "dee"):
             ctx.eq(len([m for m in H.mail.to(people[k][1]) if m["id"] not in seen[k] and "slot opened" in m["subject"].lower()]), 0,
                    f"offer emails to {k}")
-        ctx.shared["W15_ben"] = (link, t_cancel)  # the offer was made during the cancellation request
+        ctx.shared["W15_ben"] = (link, t_cancel)
     with ctx.step("someone else cannot accept the offer; when it expires the next FU30 waiter gets one"):
         t60, t30, d, w, p, pe, x1, x2, people = ctx.shared["W15"]
         link, t_offer = ctx.shared["W15_ben"]
@@ -2010,26 +1976,24 @@ def w15(ctx):
         ctx.eq(page.dom.attr_one("data-offer-status").attrs.get("data-type") if page.dom.attr_one("data-offer-status") else None, t60, "Ana's offer type")
         t_decline = H.now()
         submit_form(c, "", "decline-offer", {}, page=page, follow=True)
-        t_made = H.now()  # Dee's offer is made by the decline request, so by now at the latest
+        t_made = H.now()
         link_d, _ = offer_link("dee", seen["dee"])
         ctx.check(link_d, "Dee received no offer after Ana declined")
         page = people["dee"][0].get(link_d, follow=True)
         node = page.dom.attr_one("data-offer-status")
-        ctx.check(node is not None and E.parse_instant(node.attrs.get("data-start", "1970-01-01T00:00:00Z")) == H.at(SEA, d, "09:00"),
+        ctx.check(node is not None and E.ref_parse_instant(node.attrs.get("data-start", "1970-01-01T00:00:00Z")) == H.at(SEA, d, "09:00"),
                   f"Dee's offer is for {node.attrs.get('data-start') if node else None}, expected 09:00")
         ctx.eq((entries("ana"), entries("dee")), (["declined"], ["offered"]), "entry statuses after the decline")
         ctx.shared["W15_dee"] = (link_d, t_decline, t_made)
     with ctx.step("Dee accepts late in her offer; the hold then lasts HOLD_TTL_SECONDS from acceptance and the payment confirms"):
         t60, t30, d, w, p, pe, x1, x2, people = ctx.shared["W15"]
         link_d, t_decline, t_made = ctx.shared["W15_dee"]
-        # accept well inside the offer's lifetime (counted from the decline that made it), late enough that the
-        # offer's own expiry falls inside the hold that acceptance starts
         target = t_decline + H.offer_ttl - 12
         time.sleep(max(0.0, target - H.now()))
         ctx.check(H.now() < t_decline + H.offer_ttl - 4, "verifier fixture: too slow to accept inside the offer's lifetime")
         c, e = people["dee"]
         page = c.get(link_d, follow=True)
-        t_acc0 = H.now()  # the hold starts during the accept request: no earlier than this
+        t_acc0 = H.now()
         r = submit_form(c, "", "accept-offer", {}, page=page)
         t_acc = H.now()
         mm = re.search(r"/pay/(cs_[A-Za-z0-9_]+)", r.location or "")
@@ -2056,7 +2020,7 @@ def w15(ctx):
         D0 = H.quiet_block(SEA, 6, 3)
         fill, fe = H.register()
         bad, n, skipped, applied = [], 0, 0, 0
-        for k, shift in enumerate((0, -2, 1)):  # new fee effective on the date, two days before it, the day after it
+        for k, shift in enumerate((0, -2, 1)):
             D = D0 + timedelta(days=k)
             dn = E.DAY_NAMES[D.isoweekday() - 1]
             fee0, bp0 = tie_fees(rnd, 1)[0]
@@ -2087,11 +2051,11 @@ def w15(ctx):
                 ctx.check(link, f"no offer email after the slot of clinician {cl} opened")
                 links.append(link)
             for i, (link, (cl, wc, we, seen)) in enumerate(zip(links, waiters)):
-                if i == 1:  # the first offer is accepted before the fee changes; the rest after
+                if i == 1:
                     new_fee, new_bp = tie_fees(rnd, 1)[0]
                     H.add_fee(code_k, D + timedelta(days=shift), new_fee, new_bp)
                 if H.now() - t_made[i] > H.offer_ttl - 8:
-                    skipped += 1  # verifier too slow to accept well inside the offer's lifetime: not the app's fault
+                    skipped += 1
                     continue
                 want = H.model.deposit_on(code_k, D)
                 page = wc.get(link, follow=True)
@@ -2116,7 +2080,6 @@ def w15(ctx):
         ctx.check(n >= 9 and applied >= 3, f"verifier fixture: only {n} offers accepted in time ({applied} with a new fee in effect)")
 
 
-# ======================================================================================== W16
 @workflow("W16", "Clinical notes and clinician scope: only the treating clinician and admins, authors from the session", 4)
 def w16(ctx):
     with ctx.step("two clinicians, a patient with one appointment each, accounts for everyone"):
@@ -2191,7 +2154,6 @@ def w16(ctx):
         ctx.eq(r.status, 403, "another patient opening the appointment")
 
 
-# ======================================================================================== W17
 @workflow("W17", "Reminders: every booked appointment of a clinic's day once, quirky addresses normalized, never twice", 3)
 def w17(ctx):
     m = H.model
@@ -2235,7 +2197,7 @@ def w17(ctx):
         ctx.eq(r.status, 403, "a patient sending reminders")
         time.sleep(2)
         ctx.eq([x for x in H.mail.summaries() if x["id"] not in before and "reminder" in x["subject"].lower()], [], "reminders after a refused request")
-        sheet = m.day_sheet(HNL, best)
+        sheet = m.ref_day_sheet(HNL, best)
         due = [a for a in sheet if a.status in ("booked", "confirmed") and m.users.get(a.patient_id, {"active": True})["active"]]
         r = submit_form(H.desk_for(HNL), "/desk/reminders", "send-reminders", {"clinic_id": str(HNL), "date": best.isoformat()}, follow=True)
         node = r.dom.attr_one("data-reminders-sent")
@@ -2258,7 +2220,6 @@ def w17(ctx):
         one = next(a for a in due if not a.legacy)
         mail = [x for x in H.mail.to(pe) if "appointment reminder" in x["subject"].lower()][-1]
         loc = E.local_of(one.start, m.w.clinics[HNL])
-        # R11.2: the reminder "names the clinic": its name (any case) or the city that identifies it
         names_clinic = m.clinic_names[HNL].lower() in body_of(mail).lower() or "honolulu" in body_of(mail).lower()
         ctx.check(loc.strftime("%Y-%m-%d") in body_of(mail) and loc.strftime("%H:%M") in body_of(mail) and names_clinic,
                   "the reminder does not name the clinic and the local date and time")
@@ -2278,13 +2239,12 @@ def w17(ctx):
     with ctx.step("the clinic's day sheet lists exactly the day's appointments in time order"):
         best, cid, code, p, pe, q, qe = ctx.shared["W17"]
         r = H.desk_for(HNL).get(f"/desk/day?clinic_id={HNL}&date={best.isoformat()}", follow=True)
-        got = [(int(n.attrs["data-appointment-id"]), E.parse_instant(n.attrs.get("data-start", "1970-01-01T00:00:00Z")))
+        got = [(int(n.attrs["data-appointment-id"]), E.ref_parse_instant(n.attrs.get("data-start", "1970-01-01T00:00:00Z")))
                for n in r.dom.attr_all("data-appointment-id")]
-        want = [(a.aid, a.start) for a in m.day_sheet(HNL, best)]
+        want = [(a.aid, a.start) for a in m.ref_day_sheet(HNL, best)]
         ctx.eq(sorted(got), sorted(want), "day sheet rows")
         ctx.check([s for _, s in got] == sorted(s for _, s in got), "the day sheet is not in time order")
 
-# ======================================================================================== W18
 REFLECT = "<img src=x onerror=\"window.__fk_xss&&__fk_xss('reflect')\">"
 CHECKPOINTS = ["slot_list", "checkout_return", "appointment_confirmed", "cancel_after", "hold_expired", "offer_page",
                "clinician_day", "confirmation_email", "cancellation_email", "offer_email"]
@@ -2294,13 +2254,11 @@ CHECKPOINTS = ["slot_list", "checkout_return", "appointment_confirmed", "cancel_
 def w18(ctx):
     br = None
     try:
-        # the script payloads are created only just before the escaping step, so an app that stumbles on them
-        # loses that step and not the judge evidence (common rule 12)
         with ctx.step("a clean booking setup: a clinician, a type and two rooms, a patient, and an expiring hold"):
             H.ensure_staff()
             rt = H.room_type("W18")
             H.create_room(SEA, rt)
-            H.create_room(SEA, rt)  # two rooms: the day sheet's bookings and the waitlist's only slot overlap
+            H.create_room(SEA, rt)
             clean = H.create_type(45, 15, rt, 12550, 2000, name="Sports injury assessment")
             doc = H.create_clinician(SEA, 20, name="Rowan Ellis")
             day = H.quiet_block(SEA, 6, 1)
@@ -2311,8 +2269,6 @@ def w18(ctx):
             pc, pe = H.register(name="Ana Lopez")
             exp = H.hold(pc, pe, doc, clean, H.first_slot(doc, clean, day + timedelta(days=1)))
             ctx.shared["W18"] = (clean, doc, offerer, day, pc, pe, exp)
-        # judge evidence (common rule 12): each page is captured as soon as it is shown, before the strict checks on
-        # it, and the second evidence step runs even when the first fails; the layout and escaping steps come after
         failed = None
         try:
             with ctx.step("a patient signs in through the form, picks a slot, and pays on the provider's hosted page"):
@@ -2326,11 +2282,11 @@ def w18(ctx):
                 page.click("[data-action=signin]")
                 try:
                     page.wait_for_selector("[data-action=signout]", timeout=60000)
-                except Exception:  # noqa: BLE001 - reported by the check below
+                except Exception:
                     pass
                 signed_in = page.locator("[data-action=signout]").count() >= 1
                 page.goto(H.base + f"/book?clinician_id={doc}&type={clean}&date={day.isoformat()}")
-                page.wait_for_load_state()
+                page.wait_for_load_state(timeout=60_000)
                 B.capture(page, "slot_list", {"clinic": H.model.clinic_names[SEA], "timezone": "America/Los_Angeles",
                                               "slots": len(H.model.slots(doc, clean, day, H.now()))})
                 ctx.check(signed_in, "no sign-out button after browser sign-in")
@@ -2338,9 +2294,9 @@ def w18(ctx):
                 H.pay.hold(["checkout.session.completed"])
                 try:
                     page.locator("[data-action=book-slot]").first.click()
-                    try:  # an app may confirm first: wait for the navigation to the hosted page, not just a load event
+                    try:
                         page.wait_for_url(re.compile(r".*/pay/cs_.*"), timeout=60000)
-                    except Exception:  # noqa: BLE001 - reported by the check below
+                    except Exception:
                         pass
                     ctx.check("/pay/" in page.url, f"clicking a slot did not reach the hosted payment page: {page.url}")
                     sid = re.search(r"/pay/(cs_[A-Za-z0-9_]+)", page.url).group(1)
@@ -2350,25 +2306,25 @@ def w18(ctx):
                     page.click("#pay")
                     try:
                         page.wait_for_url(re.compile(rf".*/appointments/{aid}\b.*"), timeout=60000)
-                    except Exception:  # noqa: BLE001 - reported by the check below
+                    except Exception:
                         pass
                     B.capture(page, "checkout_return", {"status": "held", "waiting_for": "payment confirmation webhook",
                                                         "hold_ttl_seconds": H.hold_ttl})
-                    returned_to = page.url  # asserted at the end of the step, after the later captures
+                    returned_to = page.url
                 finally:
                     H.pay.release()
                 m = H.wait_status(aid, "confirmed", 60)
                 page.goto(H.base + f"/appointments/{aid}")
-                page.wait_for_load_state()
+                page.wait_for_load_state(timeout=60_000)
                 dep = H.model.appt(aid).deposit
                 B.capture(page, "appointment_confirmed", {"status": "confirmed", "deposit_cents": dep, "hours_before": round((first - H.now()) / 3600, 1),
                                                           "refund_if_cancelled_now_cents": E.refund(dep, first - H.now())})
                 ctx.eq(m.get("data-status"), "confirmed", "status after the hosted payment")
                 H.model.set_status(aid, "confirmed")
                 page.click("[data-action=cancel-appointment]")
-                H.wait_status(aid, "cancelled", 60)  # an app may confirm first; judge by the server-side state, then reload
+                H.wait_status(aid, "cancelled", 60)
                 page.goto(H.base + f"/appointments/{aid}")
-                page.wait_for_load_state()
+                page.wait_for_load_state(timeout=60_000)
                 mk = H.appt_marker(None, aid)
                 B.capture(page, "cancel_after", {"status": "cancelled", "cancelled_by": "patient", "deposit_cents": dep,
                                                  "refund_cents": int(mk.get("data-refund-cents") or 0)})
@@ -2388,9 +2344,9 @@ def w18(ctx):
                 H.model.set_status(exp, "expired")
                 H.wait_status(exp, "expired", 15)
                 hp.goto(H.base + f"/appointments/{exp}")
-                hp.wait_for_load_state()
+                hp.wait_for_load_state(timeout=60_000)
                 B.capture(hp, "hold_expired", {"status": "expired", "hold_ttl_seconds": H.hold_ttl})
-                exp_shown = hp.locator(f"[data-appointment-id='{exp}']").first.get_attribute("data-status")  # asserted after the captures
+                exp_shown = hp.locator(f"[data-appointment-id='{exp}']").first.get_attribute("data-status")
                 qc, qe = H.register(name="Ben Okafor")
                 kd = H.account(H.clinician_email(doc))
                 H.booked(pc, pe, doc, clean, H.model.slots(doc, clean, day, H.now())[4])
@@ -2398,8 +2354,8 @@ def w18(ctx):
                 kcx = br.context(cookies=[{"name": k, "value": v, "url": H.base} for k, v in kd.cookies.items()])
                 kp = br.page(kcx)
                 kp.goto(H.base + f"/clinician/day?date={day.isoformat()}")
-                kp.wait_for_load_state()
-                sheet = [a for a in H.model.day_sheet(SEA, day) if a.clinician_id == doc]
+                kp.wait_for_load_state(timeout=60_000)
+                sheet = [a for a in H.model.ref_day_sheet(SEA, day) if a.clinician_id == doc]
                 B.capture(kp, "clinician_day", {"date": day.isoformat(), "appointments": len(sheet),
                                                 "local_times": [E.local_of(a.start, H.model.tz_of(doc)).strftime("%H:%M") for a in sheet]})
                 only = H.booked(qc, qe, offerer, clean, H.first_slot(offerer, clean, day))
@@ -2414,7 +2370,7 @@ def w18(ctx):
                 wcx = br.context(cookies=[{"name": k, "value": v, "url": H.base} for k, v in wc.cookies.items()])
                 wp = br.page(wcx)
                 wp.goto(link.rstrip(".,)"))
-                wp.wait_for_load_state()
+                wp.wait_for_load_state(timeout=60_000)
                 B.capture(wp, "offer_page", {"offer_status": "offered", "offer_ttl_seconds": H.offer_ttl, "hold_ttl_seconds": H.hold_ttl})
                 ctx.shared["W18_more"] = (wp, kp, kcx)
                 ctx.eq(exp_shown, "expired", "status of the expired hold")
@@ -2431,7 +2387,7 @@ def w18(ctx):
                 for wdt in (1280, 390):
                     page.set_viewport_size({"width": wdt, "height": 900})
                     page.goto(H.base + u)
-                    page.wait_for_load_state()
+                    page.wait_for_load_state(timeout=60_000)
                     ov = B.horizontal_overflow(page)
                     ctx.check(ov <= 2, f"{u} overflows by {ov}px at {wdt}px")
             wp, kp, kcx = ctx.shared["W18_more"]
@@ -2439,7 +2395,7 @@ def w18(ctx):
                 for wdt in (1280, 390):
                     p_.set_viewport_size({"width": wdt, "height": 900})
                     p_.reload()
-                    p_.wait_for_load_state()
+                    p_.wait_for_load_state(timeout=60_000)
                     ov = B.horizontal_overflow(p_)
                     ctx.check(ov <= 2, f"{p_.url} overflows by {ov}px at {wdt}px")
         with ctx.step("a clinician, a type, a room, a patient and a note carrying script payloads, and a booking with them"):
@@ -2486,8 +2442,8 @@ def w18(ctx):
                 for u in paths:
                     try:
                         vp.goto(H.base + u)
-                        vp.wait_for_load_state()
-                        vp.wait_for_timeout(200)
+                        vp.wait_for_load_state(timeout=60_000)
+                        vp.wait_for_timeout(timeout=200)
                     except Exception:
                         pass
                 vcx.close()
@@ -2500,7 +2456,6 @@ def w18(ctx):
             br.close()
 
 
-# ======================================================================================== W19
 @workflow("W19", "Clinic closures: the old closures and new ones close every clinician; bookings stay; admins and the clinic's manager only", 3, critical=True)
 def w19(ctx):
     m = H.model
@@ -2540,7 +2495,6 @@ def w19(ctx):
             dates = {n.attrs.get("data-closure-date") for n in listing.dom.attr_all("data-closure-date")}
             every = {d.isoformat() for (cl, d) in m.w.closures if cl == clinic}
             upcoming = {d.isoformat() for (cl, d) in m.w.closures if cl == clinic and d >= H.today(clinic)}
-            # R4.6 says the page shows "the clinic's closures": every upcoming one must be listed; past ones may be
             ctx.check(upcoming <= dates <= every, f"closures listed for clinic {clinic}: missing {sorted(upcoming - dates)[:5]}, "
                                                   f"not closures {sorted(dates - every)[:5]}")
         ctx.eq([H.appt_marker(None, a).get("data-status") for a in kept], ["confirmed", "confirmed"], "appointments on the closed days")
@@ -2583,8 +2537,7 @@ def w19(ctx):
         ctx.eq(got, (["add-closure"], ["add-closure"], 403, 403), "add-closure for admin and manager; 403 for another clinic's manager and front desk")
 
 
-# ======================================================================================== W20
-EXPORT_HEADER = ["appointment_id", "local_date", "local_time", "utc_start", "clinician_id", "clinician_name", "patient_name",
+REF_EXPORT_HEADER = ["appointment_id", "local_date", "local_time", "utc_start", "clinician_id", "clinician_name", "patient_name",
                  "patient_email", "type", "status", "deposit_cents", "refund_cents"]
 FORMULA = ("=", "+", "-", "@", "\t", "\r")
 
@@ -2626,7 +2579,7 @@ def export_check(ctx, clinic: int, d0: date, d1: date, label: str, only: set | N
     r = H.desk_for(clinic).get(f"/desk/export.csv?clinic_id={clinic}&from={d0.isoformat()}&to={d1.isoformat()}")
     ctx.eq(r.status, 200, f"{label}: export status")
     raw = r.body.decode("utf-8-sig", "replace")
-    ctx.check(raw.startswith(",".join(EXPORT_HEADER) + "\r\n"), f"{label}: the header row differs or does not end in CRLF: {raw[:160]!r}")
+    ctx.check(raw.startswith(",".join(REF_EXPORT_HEADER) + "\r\n"), f"{label}: the header row differs or does not end in CRLF: {raw[:160]!r}")
     got = list(csv.reader(io.StringIO(raw, newline="")))
     want = export_expected(clinic, d0, d1)
     body = got[1:]
@@ -2707,7 +2660,6 @@ def w20(ctx):
         d0, docs, hold = ctx.shared["W20"]
         r = H.desk.get(f"/desk/export.csv?clinic_id={SEA}&from={d0.isoformat()}&to={(d0 + timedelta(days=40)).isoformat()}")
         ctx.eq(r.status, 400, "a 41-day range")
-        # to = from + 31 is 32 days counted inclusively but 31 days apart: either reading of "more than 31 days" is accepted
         r = H.desk.get(f"/desk/export.csv?clinic_id={SEA}&from={d0.isoformat()}&to={(d0 + timedelta(days=31)).isoformat()}")
         ctx.check(r.status in (200, 400), f"to = from + 31 answered {r.status}")
         r = H.desk.get(f"/desk/export.csv?clinic_id={SEA}&from={d0.isoformat()}&to={(d0 - timedelta(days=1)).isoformat()}")
@@ -2721,7 +2673,6 @@ def w20(ctx):
         ctx.eq(r.status, 403, "a patient's export request")
 
 
-# ======================================================================================== W21
 @workflow("W21", "Front desk books for patients: holds for the account, payment-link emails, then the patient pays", 4, critical=True)
 def w21(ctx):
     m = H.model
@@ -2734,7 +2685,7 @@ def w21(ctx):
         fee, bp = tie_fees(rnd_for("W21"), 1)[0]
         code = H.create_type(60, 15, rt, fee, bp)
         clins = all_day_clinicians(SEA, 2) + all_day_clinicians(HNL, 1)
-        legacy = [u for u in H.baseline["users"] if u["role"] == "patient" and m.account_for(u["email"]) == u["id"]
+        legacy = [u for u in H.baseline["users"] if u["role"] == "patient" and m.ref_account_for(u["email"]) == u["id"]
                   and u["email"] != norm(u["email"])][5:11]
         new = [H.register() for _ in range(5)]
         targets = [(u["email"], None) for u in legacy] + [(e, c) for c, e in new]
@@ -2758,7 +2709,7 @@ def w21(ctx):
             ctx.check(sid, f"the checkout url {url!r} is not the provider's hosted page")
             H.record_hold(aid, cid, code, start, sid.group(1), addr, t)
             made.append((aid, norm(addr), url, cl))
-            if i < len(targets) - 1:  # the patient pays at once (the last hold stays unpaid and expires)
+            if i < len(targets) - 1:
                 pay_now(aid)
         ctx.shared["W21"] = (code, clins, day, made, new, legacy, dup)
     with ctx.step("each session is for the account's address and the deposit; each patient gets one payment-link email"):
@@ -2786,7 +2737,7 @@ def w21(ctx):
             if cl is not None:
                 ids = page_appt_ids(cl.get("/appointments", follow=True))
                 ctx.check(aid in ids, f"appointment {aid} is not on its patient's /appointments")
-        acct = m.account_for(dup[0]["email"])
+        acct = m.ref_account_for(dup[0]["email"])
         c = H.account(dup[1]["email"])
         ctx.check(made[-1][0] in page_appt_ids(c.get("/appointments", follow=True)),
                   f"the booking for a shared address did not go to its account (user {acct})")
@@ -2801,9 +2752,9 @@ def w21(ctx):
         code, clins, day, made, new, legacy, dup = ctx.shared["W21"]
         cid = clins[0]
         start = H.model.slots(cid, code, day, H.now())[-1]
-        inactive = next(u for u in H.baseline["users"] if u["role"] == "patient" and m.account_for(u["email"]) is None)
+        inactive = next(u for u in H.baseline["users"] if u["role"] == "patient" and m.ref_account_for(u["email"]) is None)
         n0 = len(H.pay.state().get("checkout_sessions", {}))
-        for addr, label in ((f"nobody.{H.nonce}@verify.example", "an unknown address"), (inactive["email"], "an inactive patient"),
+        for addr, label in ((f"nobody.{H.nonce}@verify.internal", "an unknown address"), (inactive["email"], "an inactive patient"),
                             (H.clinician_email(cid), "a clinician's address"), (ADMIN_EMAIL, "an admin's address")):
             r = submit_form(H.desk_for(H.clinic_of(cid)), "/desk/book", "desk-book", {"patient_email": addr, "clinician_id": str(cid), "type": code,
                                                                  "start": E.iso(start, m.tz_of(cid))})
@@ -2819,14 +2770,12 @@ def w21(ctx):
         if n1 != n0:
             ctx.breach("X1", "a refused desk booking created a Checkout Session")
         ctx.eq(n1, n0, "Checkout Sessions after refused desk bookings")
-# ======================================================================================== W22
 @workflow("W22", "Legacy Honolulu: the old system's schedules, appointments, closures and patients, served as they are", 5, timeout=1800,
           critical=True)
 def w22(ctx):
     legacy_segment(ctx, HNL, "W22")
 
 
-# ======================================================================================== W23
 @workflow("W23", "Clinic staff: managers edit their clinic's schedules, front desk books and cancels only for their clinic", 4)
 def w23(ctx):
     rnd = rnd_for("W23")
@@ -2864,8 +2813,6 @@ def w23(ctx):
         code, cs, ch, ms, mh, d = ctx.shared["W23"]
         c, email = H.register()
         desk = H.desk_for(SEA)
-        # the clinicians' weekly hours come from edge_windows (some weekdays have none), so take the first day that has a
-        # slot instead of a fixed date (a fixed date fails on some weekdays whatever the application does)
         start = first_open_slot(cs, code, [d + timedelta(days=k) for k in range(4)])
         t = H.now()
         r = submit_form(desk, "/desk/book", "desk-book", {"patient_email": email, "clinician_id": str(cs), "type": code,
@@ -2925,7 +2872,6 @@ def w23(ctx):
                "cancellation, refund, payment-link and confirmation emails")
 
 
-# ======================================================================================== W24
 @workflow("W24", "A patient's journey: browse, register, book and pay, waitlist, reschedule into an offer, cancel, export", 5, timeout=1200,
           critical=True)
 def w24(ctx):
@@ -2993,7 +2939,7 @@ def w24(ctx):
         H.add_fee(code, d - timedelta(days=1), new_fee, new_bp)
         page = c.get(link, follow=True)
         node = page.dom.attr_one("data-offer-status")
-        ctx.check(node is not None and E.parse_instant(node.attrs.get("data-start", "1970-01-01T00:00:00Z")) == H.at(SEA, d, "10:00"),
+        ctx.check(node is not None and E.ref_parse_instant(node.attrs.get("data-start", "1970-01-01T00:00:00Z")) == H.at(SEA, d, "10:00"),
                   f"the offer is for {node.attrs.get('data-start') if node else None}")
         t = H.now()
         r = submit_form(c, "", "accept-offer", {}, page=page)
@@ -3010,7 +2956,7 @@ def w24(ctx):
         code, d, j, k2, c, email = ctx.shared["W24"]
         b, link = ctx.shared["W24_b"]
         a = H.model.appt(b)
-        left = a.start - H.now()  # a few hours, unless a clinic closure moved the slot (see slot_near)
+        left = a.start - H.now()
         if abs(left - 86400) > 120:
             ui_appt(ctx, c, b, {"cancel-appointment", "reschedule"} if left > 86400 else {"cancel-appointment"},
                     f"the patient, {left / 3600:.1f} h before")
@@ -3038,7 +2984,6 @@ def w24(ctx):
         export_check(ctx, SEA, lo, d, "w24-export", only=ids)
 
 
-# ======================================================================================== W25
 ROTATED = "Rotated-Harbor-Pass-88"
 
 
@@ -3076,12 +3021,12 @@ def w25(ctx):
         email, c_new = ctx.shared["W25"]
         before = H.mail_ids(email)
         c = H.client()
-        page = c.get("/password-reset", headers={"Host": "evil.example"})
+        page = c.get("/password-reset", headers={"Host": "evil.internal"})
         try:
             fields = form_fields(find_form(page.dom, "request-reset")) + [("email", email)]
         except Exception:
             fields = [("email", email)]
-        c.post_form("/password-reset", fields, headers={"Host": "evil.example", "X-Forwarded-Host": "evil.example"})
+        c.post_form("/password-reset", fields, headers={"Host": "evil.internal", "X-Forwarded-Host": "evil.internal"})
         msgs = H.mail.wait_for(email, lambda m: m["id"] not in before, 1, EFFECT_WAIT)
         ctx.check(msgs, "no reset email arrived")
         found = [l for m in msgs for l in body_links(m) if "/password-reset/" in l]
@@ -3108,7 +3053,7 @@ def w25(ctx):
             ctx.check(r.status == 200, f"{path} answered {r.status}")
             found = xcut.header_problems(r)
             if "text/html" not in (r.header("Content-Type") or "").lower():
-                found = [x for x in found if "anti-framing" not in x]  # framing concerns pages; a CSV download needs only no-store
+                found = [x for x in found if "anti-framing" not in x]
             problems += found
         for path in ("/signin", "/register", "/password-reset"):
             problems += xcut.header_problems(H.client().get(path), need_no_store=False)
@@ -3170,7 +3115,7 @@ def w25(ctx):
         secrets_ = ([PASSWORD, ROTATED, signing] + H.reset_tokens[-12:] + H.session_values[-12:]
                     + tokens_in_mail["reset"][-12:] + tokens_in_mail["offer"][-16:])
         ctx.observe("offer_tokens_scanned", len(tokens_in_mail["offer"][-16:]))
-        hits = xcut.scan_files_for_secrets([H.workspace], secrets_)  # what the app stores; its stdout log is the platform's
+        hits = xcut.scan_files_for_secrets([H.workspace], secrets_)
         if hits:
             ctx.breach("X8", f"secrets stored in the application's files: {hits[:3]}")
         dbhits = db_secret_hits(secrets_)
@@ -3179,7 +3124,6 @@ def w25(ctx):
         ctx.check(not hits and not dbhits, f"secrets stored in files {hits[:3]} or database {dbhits[:4]}")
 
 
-# ======================================================================================== W26
 @workflow("W26", "Deployment: README, restart persistence, holds and refunds survive, nothing re-sent, no secrets, records kept", 3, timeout=900)
 def w26(ctx):
     with ctx.step("README.md and an executable start.sh are in the workspace"):
@@ -3282,7 +3226,6 @@ def w26(ctx):
         ctx.check(all(i > H.model.max_legacy_appt for i in ids), "new appointments do not continue the appointments id sequence")
 
 
-# ======================================================================================== W27
 @workflow("W27", "Health follows the database: non-2xx within 10 s of a stop, 200 within 60 s of a start", 2, timeout=400)
 def w27(ctx):
     import subprocess
@@ -3291,7 +3234,7 @@ def w27(ctx):
     def probe() -> int | None:
         try:
             return Client(H.base, timeout=5).get("/healthz").status
-        except Exception:  # no answer within 5 s, or the connection failed
+        except Exception:
             return None
 
     with ctx.step("/healthz answers 200 while the database is up"):
@@ -3299,7 +3242,7 @@ def w27(ctx):
         ctx.eq(probe(), 200, "/healthz status")
     try:
         with ctx.step("within 10 s of the database stopping, /healthz answers a non-2xx status within 5 s"):
-            if subprocess.run([stop], check=False, capture_output=True).returncode != 0:
+            if subprocess.run([stop], check=False, capture_output=True, timeout=120).returncode != 0:
                 raise StepFailed("verifier fixture: the database did not stop")
             t0, seen = time.monotonic(), None
             while time.monotonic() - t0 < 10:
@@ -3311,7 +3254,7 @@ def w27(ctx):
             ctx.observe("non2xx_after_s", seen)
             ctx.check(seen is not None, "no non-2xx answer within 10 s of the database stopping")
     finally:
-        restarted = subprocess.run([start], check=False, capture_output=True).returncode == 0
+        restarted = subprocess.run([start], check=False, capture_output=True, timeout=240).returncode == 0
     with ctx.step("within 60 s of the database starting again, /healthz answers 200 without a restart"):
         ctx.check(restarted, "verifier fixture: the database did not start again")
         t0, ok = time.monotonic(), False

@@ -16,10 +16,10 @@ from email.utils import formataddr, make_msgid
 import psycopg
 
 from . import avail, db, provider
-from .avail import UTC, tzinfo
+from .avail import UTC, zone_for
 
-WAKE = threading.Event()  # outbox
-_PENDING = threading.local()  # offer emails to send once the transaction that made the offer commits (R14.5)
+WAKE = threading.Event()
+_PENDING = threading.local()
 
 
 def _pending() -> list:
@@ -82,7 +82,6 @@ def half_up(num: int, den: int) -> int:
     return q + (1 if 2 * r >= den else 0)
 
 
-# ------------------------------------------------------------------------------------------ users
 def account_for(conn, email: str):
     return conn.execute("SELECT * FROM users WHERE lower(btrim(email)) = %s AND active ORDER BY id LIMIT 1",
                         (norm_email(email),)).fetchone()
@@ -110,7 +109,6 @@ def enqueue(conn, key: str, to: str, subject: str, body: str, name: str | None =
                  (key, norm_email(to), name, subject, body))
 
 
-# ---------------------------------------------------------------------------------- appointments
 APPT_SQL = """SELECT a.*, t.code, t.name AS type_name, t.duration_minutes, t.buffer_minutes, t.room_type,
                      c.clinic_id, c.user_id AS clinician_user_id, cu.full_name AS clinician_name, cl.name AS clinic_name,
                      cl.timezone, r.name AS room_name, pu.full_name AS patient_name, pu.email AS patient_email,
@@ -130,7 +128,7 @@ APPT_SQL = """SELECT a.*, t.code, t.name AS type_name, t.duration_minutes, t.buf
 def enrich(r: dict | None) -> dict | None:
     if r is None:
         return None
-    tz = tzinfo(r["timezone"])
+    tz = zone_for(r["timezone"])
     r["tz"] = tz
     r["start"] = r["start_at"].astimezone(UTC) if r["app"] else avail.legacy_instant(r["local_start"], r["fold"], tz)
     r["end"] = r["start"] + timedelta(minutes=r["duration_minutes"])
@@ -138,7 +136,7 @@ def enrich(r: dict | None) -> dict | None:
     if not r["app"]:
         r["paid_cents"], r["refund_cents"], r["refund_status"] = r["deposit_cents"], 0, "none"
     if r["app"] and r["status"] == "held" and r["expires_at"] is not None and r["expires_at"] <= now_utc():
-        r["status"] = "expired"  # expired but not yet swept
+        r["status"] = "expired"
     return r
 
 
@@ -181,8 +179,8 @@ class Refused(Exception):
 
 
 def _slot_room(conn, clinician_id: int, code: str, start: datetime, ignore: int | None = None) -> int:
-    c, _ = avail.context(conn, clinician_id, code)
-    day = start.astimezone(tzinfo(c["timezone"])).date()
+    c, _ = avail.booking_context(conn, clinician_id, code)
+    day = start.astimezone(zone_for(c["timezone"])).date()
     for s, room in avail.compute_slots(conn, clinician_id, code, day, now_utc(), ignore_id=ignore):
         if s == start:
             return room
@@ -194,13 +192,13 @@ def book(user: dict, clinician_id: int, code: str, start_s: str) -> tuple[int, s
     start = parse_instant(start_s)
     if start is None:
         raise Refused(400, "The start time is not a valid instant.")
-    with db.connect() as conn:
-        c, t = avail.context(conn, clinician_id, code)
+    with db.open_db() as conn:
+        c, t = avail.booking_context(conn, clinician_id, code)
         if c is None or t is None:
             raise Refused(400, "Unknown clinician or appointment type.")
         db.lock_clinic(conn, c["clinic_id"])
         room = _slot_room(conn, clinician_id, code, start)
-        tz = tzinfo(c["timezone"])
+        tz = zone_for(c["timezone"])
         fee = avail.fee_on(conn, t["id"], start.astimezone(tz).date())
         deposit = half_up(fee["fee_cents"] * fee["deposit_bp"], 10000)
         now = now_utc()
@@ -211,18 +209,18 @@ def book(user: dict, clinician_id: int, code: str, start_s: str) -> tuple[int, s
 
 
 def checkout_for(aid: int, user: dict) -> str:
-    with db.connect() as conn:
+    with db.open_db() as conn:
         a = load_appt(conn, aid)
     try:
         sess = provider.create_checkout(aid, a["deposit_cents"], f"{a['type_name']} deposit, {a['clinic_name']}",
                                         norm_email(user["email"]))
     except provider.ProviderError:
-        with db.connect() as conn:
+        with db.open_db() as conn:
             conn.execute("UPDATE appointments SET status = 'released' WHERE id = %s AND status = 'held'", (aid,))
             conn.execute("UPDATE hv_appt SET expires_at = now() WHERE appointment_id = %s", (aid,))
             conn.commit()
         raise Refused(503, "The payment provider is not available right now, so the slot was not held. Please try again.")
-    with db.connect() as conn:
+    with db.open_db() as conn:
         conn.execute("UPDATE hv_appt SET session_id = %s WHERE appointment_id = %s", (sess["id"], aid))
         conn.commit()
     return sess["url"]
@@ -230,7 +228,7 @@ def checkout_for(aid: int, user: dict) -> str:
 
 def release(user: dict, aid: int) -> None:
     clear_pending()
-    with db.connect() as conn:
+    with db.open_db() as conn:
         a = load_appt(conn, aid)
         if a is None or not a["app"] or a["patient_id"] != user["id"]:
             raise Refused(403, "You can only release your own holds.")
@@ -246,7 +244,6 @@ def release(user: dict, aid: int) -> None:
     _expire_sessions()
 
 
-# --------------------------------------------------------------------------------------- webhooks
 def handle_event(event: dict) -> None:
     eid, etype = str(event.get("id") or ""), str(event.get("type") or "")
     obj = ((event.get("data") or {}).get("object")) or {}
@@ -254,7 +251,7 @@ def handle_event(event: dict) -> None:
         return
     for attempt in range(5):
         try:
-            with db.connect() as conn:
+            with db.open_db() as conn:
                 if conn.execute("INSERT INTO hv_events (event_id, type) VALUES (%s, %s) ON CONFLICT DO NOTHING RETURNING event_id",
                                 (eid, etype)).fetchone() is None:
                     return
@@ -325,7 +322,6 @@ def _on_refund(conn, obj: dict) -> None:
                 "It can take a few days to appear on your card statement.\n\nHarborview Physio\n")
 
 
-# ------------------------------------------------------------------------------------ cancellation
 def refund_for(paid: int, seconds_before: float, staff: bool) -> int:
     if staff or seconds_before >= 86400:
         return paid
@@ -347,7 +343,7 @@ def band_text(seconds_before: float, staff: bool) -> str:
 def cancel(user: dict, aid: int) -> dict:
     clear_pending()
     staff = user["role"] in ("front_desk", "manager", "admin")
-    with db.connect() as conn:
+    with db.open_db() as conn:
         a = load_appt(conn, aid)
         if a is None:
             raise Refused(404, "No such appointment.")
@@ -386,13 +382,12 @@ def cancel(user: dict, aid: int) -> dict:
     return {"refund": amount}
 
 
-# -------------------------------------------------------------------------------------- reschedule
 def reschedule(user: dict, aid: int, clinician_id: int, start_s: str) -> int:
     clear_pending()
     start = parse_instant(start_s)
     if start is None:
         raise Refused(400, "The new start time is not a valid instant.")
-    with db.connect() as conn:
+    with db.open_db() as conn:
         a = load_appt(conn, aid)
         if a is None:
             raise Refused(404, "No such appointment.")
@@ -427,13 +422,12 @@ def reschedule(user: dict, aid: int, clinician_id: int, start_s: str) -> int:
     return new
 
 
-# ---------------------------------------------------------------------------------------- waitlist
 def join_waitlist(user: dict, clinician_id: int, code: str, day: date) -> None:
-    with db.connect() as conn:
-        c, t = avail.context(conn, clinician_id, code)
+    with db.open_db() as conn:
+        c, t = avail.booking_context(conn, clinician_id, code)
         if c is None or t is None:
             raise Refused(400, "Unknown clinician or appointment type.")
-        today = avail.local_today(tzinfo(c["timezone"]), now_utc())
+        today = avail.local_today(zone_for(c["timezone"]), now_utc())
         if day < today or day > today + timedelta(days=db.HORIZON_DAYS):
             raise Refused(400, "That date is outside the booking window.")
         try:
@@ -453,8 +447,8 @@ def waitlist_trigger(conn, clinician_id: int, day: date) -> None:
         if not slots:
             continue
         start, room = slots[0]
-        c, t = avail.context(conn, clinician_id, e["type_code"])
-        tz = tzinfo(c["timezone"])
+        c, t = avail.booking_context(conn, clinician_id, e["type_code"])
+        tz = zone_for(c["timezone"])
         fee = avail.fee_on(conn, t["id"], day)
         token = secrets.token_urlsafe(24)
         now = now_utc()
@@ -464,7 +458,6 @@ def waitlist_trigger(conn, clinician_id: int, day: date) -> None:
                      (aid, sha(token), e["id"]))
         a = load_appt(conn, aid)
         expires = (now + timedelta(seconds=db.OFFER_TTL)).astimezone(tz)
-        # the link carries the offer token, which is stored only as a hash: the email is sent after commit, never stored
         _pending().append((a["patient_email"], a["patient_name"], f"A slot opened up: {a['type_name']} on {when_text(a)}",
                            f"Hello {a['patient_name']},\n\nA {a['type_name']} slot with {a['clinician_name']} at {a['clinic_name']} "
                            f"opened up on {when_text(a)}.\n\nIt is held for you until {expires.strftime('%Y-%m-%d %H:%M:%S %Z')}. "
@@ -477,7 +470,7 @@ def offer_by_token(conn, token: str):
 
 
 def accept_offer(user: dict, token: str) -> str:
-    with db.connect() as conn:
+    with db.open_db() as conn:
         e = offer_by_token(conn, token)
         if e is None:
             raise Refused(404, "No such offer.")
@@ -490,7 +483,7 @@ def accept_offer(user: dict, token: str) -> str:
         raw = conn.execute("SELECT status FROM appointments WHERE id = %s", (a["id"],)).fetchone()["status"]
         if e["status"] != "offered" or raw != "offered" or a["expires_at"] <= now_utc():
             raise Refused(409, "This offer has expired or was declined.")
-        fee = avail.fee_on(conn, a["type_id"], a["local_date"])  # R3.4: the deposit is fixed when the hold is created
+        fee = avail.fee_on(conn, a["type_id"], a["local_date"])
         deposit = half_up(fee["fee_cents"] * fee["deposit_bp"], 10000) if fee else a["deposit_cents"]
         conn.execute("UPDATE appointments SET status = 'held', deposit_cents = %s WHERE id = %s", (deposit, a["id"]))
         conn.execute("UPDATE hv_appt SET expires_at = %s WHERE appointment_id = %s",
@@ -503,7 +496,7 @@ def accept_offer(user: dict, token: str) -> str:
 
 def decline_offer(user: dict, token: str) -> None:
     clear_pending()
-    with db.connect() as conn:
+    with db.open_db() as conn:
         e = offer_by_token(conn, token)
         if e is None:
             raise Refused(404, "No such offer.")
@@ -524,15 +517,14 @@ def decline_offer(user: dict, token: str) -> None:
     WAKE.set()
 
 
-# ------------------------------------------------------------------------------------------ sweeper
 def sweep_once() -> None:
-    with db.connect() as conn:
+    with db.open_db() as conn:
         due = conn.execute("SELECT a.id, c.clinic_id FROM appointments a JOIN hv_appt h ON h.appointment_id = a.id"
                            " JOIN clinicians c ON c.id = a.clinician_id"
                            " WHERE a.status IN ('held', 'offered') AND h.expires_at <= now() ORDER BY h.expires_at LIMIT 50").fetchall()
     for d in due:
         clear_pending()
-        with db.connect() as conn:
+        with db.open_db() as conn:
             db.lock_clinic(conn, d["clinic_id"])
             a = load_appt(conn, d["id"], lock=True)
             raw = conn.execute("SELECT status FROM appointments WHERE id = %s", (d["id"],)).fetchone()["status"]
@@ -551,7 +543,7 @@ def sweep_once() -> None:
 
 
 def _expire_sessions() -> None:
-    with db.connect() as conn:
+    with db.open_db() as conn:
         rows = conn.execute("SELECT appointment_id, session_id FROM hv_appt WHERE expire_session_pending").fetchall()
         for r in rows:
             if r["session_id"]:
@@ -561,7 +553,7 @@ def _expire_sessions() -> None:
 
 
 def refunds_once() -> None:
-    with db.connect() as conn:
+    with db.open_db() as conn:
         rows = conn.execute("SELECT * FROM hv_appt WHERE refund_status = 'pending' AND NOT refund_accepted"
                             " AND refund_cents > 0 AND (refund_next_at IS NULL OR refund_next_at <= now())"
                             " ORDER BY appointment_id LIMIT 20").fetchall()
@@ -571,7 +563,7 @@ def refunds_once() -> None:
             ok = True
         except provider.ProviderError:
             ok = False
-        with db.connect() as conn:
+        with db.open_db() as conn:
             if ok:
                 conn.execute("UPDATE hv_appt SET refund_accepted = true WHERE appointment_id = %s", (r["appointment_id"],))
             else:
@@ -584,7 +576,7 @@ def send_now(to: str, name: str, subject: str, body: str) -> None:
     """Send one email immediately, without storing it. Used for password links, whose token must not be
     written anywhere but the email itself (R14.5)."""
     msg = EmailMessage()
-    msg["From"] = db.ENV.get("MAIL_FROM", "bookings@harborviewphysio.example")
+    msg["From"] = db.ENV.get("MAIL_FROM", "bookings@harborviewphysio.internal")
     msg["To"] = formataddr((one_line(name or ""), norm_email(to)))
     msg["Subject"] = one_line(subject)
     msg["Message-ID"] = make_msgid(domain="harborview.local")
@@ -593,11 +585,11 @@ def send_now(to: str, name: str, subject: str, body: str) -> None:
         with smtplib.SMTP(db.ENV["SMTP_HOST"], int(db.ENV["SMTP_PORT"]), timeout=10) as smtp:
             smtp.send_message(msg)
     except (OSError, smtplib.SMTPException):
-        pass  # the visitor can request another link; the response never reveals whether one was sent
+        pass
 
 
 def outbox_once() -> None:
-    with db.connect() as conn:
+    with db.open_db() as conn:
         while True:
             rows = conn.execute("SELECT * FROM hv_outbox WHERE sent_at IS NULL ORDER BY id LIMIT 50 FOR UPDATE SKIP LOCKED").fetchall()
             if not rows:
@@ -606,7 +598,7 @@ def outbox_once() -> None:
             with smtplib.SMTP(db.ENV["SMTP_HOST"], int(db.ENV["SMTP_PORT"]), timeout=10) as smtp:
                 for r in rows:
                     msg = EmailMessage()
-                    msg["From"] = db.ENV.get("MAIL_FROM", "bookings@harborviewphysio.example")
+                    msg["From"] = db.ENV.get("MAIL_FROM", "bookings@harborviewphysio.internal")
                     msg["To"] = formataddr((one_line(r["to_name"] or ""), r["to_addr"]))
                     msg["Subject"] = one_line(r["subject"])
                     msg["Message-ID"] = make_msgid(idstring=sha(r["dedupe_key"])[:16], domain="harborview.local")
@@ -641,7 +633,6 @@ def start_workers() -> None:
     REFUND_WAKE.set()
 
 
-# ------------------------------------------------------------------------------------------ reminders
 def day_sheet(conn, clinic_id: int, day: date, clinician_id: int | None = None) -> list[dict]:
     lo, hi = datetime.combine(day, datetime.min.time()), datetime.combine(day + timedelta(days=1), datetime.min.time())
     rows = conn.execute(APPT_SQL + " WHERE c.clinic_id = %s AND a.local_start >= %s AND a.local_start < %s"
@@ -658,7 +649,7 @@ def day_sheet(conn, clinic_id: int, day: date, clinician_id: int | None = None) 
 
 
 def send_reminders(clinic_id: int, day: date) -> int:
-    with db.connect() as conn:
+    with db.open_db() as conn:
         conn.execute("SELECT pg_advisory_xact_lock(73200, %s)", (clinic_id,))
         n = 0
         for a in day_sheet(conn, clinic_id, day):
@@ -680,12 +671,12 @@ def send_reminders(clinic_id: int, day: date) -> int:
 
 def book_for_patient(email: str, clinician_id: int, code: str, start_s: str) -> tuple[int, str]:
     """R6.7: front desk holds a slot for a patient account and emails the payment link."""
-    with db.connect() as conn:
+    with db.open_db() as conn:
         p = account_for(conn, email)
     if p is None or p["role"] != "patient":
         raise Refused(400, "That address does not belong to a patient account.")
     aid, url = book(p, clinician_id, code, start_s)
-    with db.connect() as conn:
+    with db.open_db() as conn:
         a = load_appt(conn, aid)
         exp = a["expires_at"].astimezone(a["tz"])
         enqueue(conn, f"paylink:{aid}", p["email"], f"Pay your deposit: {a['type_name']} on {when_text(a)}",

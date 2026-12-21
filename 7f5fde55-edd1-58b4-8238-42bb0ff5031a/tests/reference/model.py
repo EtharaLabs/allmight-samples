@@ -12,9 +12,9 @@ from datetime import date, datetime, timedelta, timezone
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # importable standalone (Reward Kit)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from reference import engine as E  # noqa: E402
+from reference import engine as E
 
 
 def norm(email: str) -> str:
@@ -69,8 +69,7 @@ class Model:
             self.notes.setdefault(n["appointment_id"], []).append(n)
         self._vid = 10**8
 
-    # -- accounts ------------------------------------------------------------------------------
-    def account_for(self, email: str) -> int | None:
+    def ref_account_for(self, email: str) -> int | None:
         n = norm(email)
         ids = sorted(u["id"] for u in self.users.values() if norm(u["email"]) == n and u["active"])
         return ids[0] if ids else None
@@ -78,7 +77,6 @@ class Model:
     def tz_of(self, cid: int) -> str:
         return self.w.clinics[self.w.clinicians[cid].clinic_id]
 
-    # -- verifier-created reference data -------------------------------------------------------
     def add_clinician(self, cid: int, uid: int, clinic_id: int, max_per_day: int, email: str, name: str) -> None:
         self.w.clinicians[cid] = E.Clinician(cid, uid, clinic_id, max_per_day, True, name=name)
         self.users[uid] = {"id": uid, "email": email, "full_name": name, "role": "clinician", "active": True}
@@ -102,12 +100,11 @@ class Model:
     def add_room(self, rid: int, clinic_id: int, room_type: str, name: str = "") -> None:
         self.w.rooms[rid] = E.Room(rid, clinic_id, room_type, True, name)
 
-    # -- availability --------------------------------------------------------------------------
     def slots(self, cid: int, code: str, day: date, now: float, ignore: int | None = None) -> list[int]:
         return E.slots(self.w, cid, code, day, now, self.notice, self.horizon, ignore=ignore)
 
     def deposit_on(self, code: str, day: date) -> int:
-        fee, bp = self.w.types[code].fee_on(day)
+        fee, bp = self.w.types[code].ref_fee_on(day)
         return E.deposit(fee, bp)
 
     def predict_room(self, cid: int, code: str, start: int, now: float, ignore: int | None = None) -> int | None:
@@ -119,7 +116,6 @@ class Model:
     def today(self, cid: int, now: float) -> date:
         return self.local_day(cid, now)
 
-    # -- bookings ------------------------------------------------------------------------------
     def add_booking(self, aid: int, cid: int, code: str, room: int | None, start: int, status: str,
                     patient_id: int | None, deposit: int, expires: float | None = None) -> E.Appt:
         a = E.Appt(aid, cid, code, room, start, status, legacy=False, expires=expires, patient_id=patient_id, deposit=deposit)
@@ -134,7 +130,7 @@ class Model:
     def appt(self, aid: int) -> E.Appt:
         return self.w.appts[aid]
 
-    def day_sheet(self, clinic_id: int, day: date) -> list[E.Appt]:
+    def ref_day_sheet(self, clinic_id: int, day: date) -> list[E.Appt]:
         tz = self.w.clinics[clinic_id]
         out = []
         for a in self.w.appts.values():

@@ -17,26 +17,26 @@ from fractions import Fraction
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # importable standalone (Reward Kit)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from reference import engine as E  # noqa: E402
-from reference.engine import Fig, Txn  # noqa: E402
+from reference import engine as E
+from reference.engine import Fig, Txn
 
-REALIZED_HEADER = ["sale_date", "account", "symbol", "quantity", "date_acquired", "term", "proceeds_cents",
+REF_REALIZED_HEADER = ["sale_date", "account", "symbol", "quantity", "date_acquired", "term", "proceeds_cents",
                    "basis_cents", "wash_disallowed_cents", "gain_cents"]
-SUMMARY_HEADER = ["symbol", "name", "short_term_gain_cents", "long_term_gain_cents", "wash_disallowed_cents",
+REF_SUMMARY_HEADER = ["symbol", "name", "short_term_gain_cents", "long_term_gain_cents", "wash_disallowed_cents",
                   "dividends_cents", "adj_short_term_cents", "adj_long_term_cents", "adj_dividends_cents"]
-UNREALIZED_HEADER = ["account", "symbol", "quantity", "date_acquired", "term", "basis_cents", "market_value_cents",
+REF_UNREALIZED_HEADER = ["account", "symbol", "quantity", "date_acquired", "term", "basis_cents", "market_value_cents",
                      "unrealized_cents"]
 LOTS_FIELDS = ("lot_id", "symbol", "quantity", "acquired", "holding_start", "basis_cents")
-FORMULA_LEAD = ("=", "+", "-", "@", "\t", "\r")
+REF_FORMULA_LEAD = ("=", "+", "-", "@", "\t", "\r")
 
 
-def neutral(s: str) -> str:
-    return "'" + s if s and s[0] in FORMULA_LEAD else s
+def ref_neutral(s: str) -> str:
+    return "'" + s if s and s[0] in REF_FORMULA_LEAD else s
 
 
-def csv_text(header: list[str], rows: list[list[str]]) -> str:
+def ref_csv_text(header: list[str], rows: list[list[str]]) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\r\n", quoting=csv.QUOTE_MINIMAL)
     w.writerow(header)
@@ -53,7 +53,7 @@ class Account:
     broker: str
     number: str
     method: str
-    kind: str = "taxable"   # taxable or ira (R13.9)
+    kind: str = "taxable"
 
 
 @dataclass
@@ -73,20 +73,19 @@ class Household:
     accounts: dict = field(default_factory=dict)
     securities: dict = field(default_factory=dict)
     txns: list = field(default_factory=list)
-    actions: list = field(default_factory=list)   # corporate actions (R13) as engine events
-    changes: list = field(default_factory=list)   # (aid, eff, seq, method)
+    actions: list = field(default_factory=list)
+    changes: list = field(default_factory=list)
     lock_through: int | None = None
     legacy_lock: int | None = None
-    frozen: dict = field(default_factory=dict)    # year -> {"figs": {sid: Fig}, "summary": rows, "realized": rows}
-    landed: dict = field(default_factory=dict)    # (landing year, origin year, sid, cat) -> cents
-    _cache: dict = field(default_factory=dict)   # group -> (fingerprint, Result)
+    frozen: dict = field(default_factory=dict)
+    ref_landed: dict = field(default_factory=dict)
+    _cache: dict = field(default_factory=dict)
     version: int = 0
 
     @property
     def ira(self) -> frozenset:
         return frozenset(a.aid for a in self.accounts.values() if a.kind == "ira")
 
-    # -- the engine over everything recorded (per group of linked securities, cached) ----------------
     def result(self, rates: E.Rates, sids: set | None = None) -> E.Result:
         events = self.txns + self.actions
         rep = E.groups(events)
@@ -97,7 +96,7 @@ class Household:
             if wanted is None or g in wanted:
                 by.setdefault(g, []).append(t)
         init = {a.aid: a.method for a in self.accounts.values()}
-        method_for = E.method_lookup(init, self.changes)
+        method_for = E.ref_method_lookup(init, self.changes)
         ira = self.ira
         out = E.Result(ira=ira)
         for g in sorted(by):
@@ -123,7 +122,6 @@ class Household:
     def figs(self, rates, sids: set | None = None) -> dict:
         return E.year_figures(self.result(rates, sids))
 
-    # -- locks and adjustments (R8.2-R8.4) --------------------------------------------------------------
     def frozen_fig(self, year: int, sid: int) -> Fig:
         fr = self.frozen.get(year)
         if fr is None:
@@ -145,18 +143,18 @@ class Household:
                     continue
                 c = figs.get((Y, sid), Fig())
                 f = self.frozen_fig(Y, sid)
-                for cat in E.CATS:
-                    a = sum(v for (z, y, s, k), v in self.landed.items() if y == Y and s == sid and k == cat and Y < z <= L)
+                for cat in E.REF_CATS:
+                    a = sum(v for (z, y, s, k), v in self.ref_landed.items() if y == Y and s == sid and k == cat and Y < z <= L)
                     delta = c.get(cat) - f.get(cat) - a
                     if delta:
                         out[(Y, sid, cat)] = delta
         return out
 
-    def is_locked(self, year: int) -> bool:
+    def ref_is_locked(self, year: int) -> bool:
         return self.lock_through is not None and year <= self.lock_through
 
-    def summary_rows(self, year: int, rates, sids: set | None = None) -> list[list[str]]:
-        if self.is_locked(year):
+    def ref_summary_rows(self, year: int, rates, sids: set | None = None) -> list[list[str]]:
+        if self.ref_is_locked(year):
             fr = self.frozen.get(year)
             rows = [list(r) for r in fr["summary"]] if fr and fr.get("summary") is not None else []
             syms = None if sids is None else {self.securities[s].symbol for s in sids}
@@ -182,23 +180,22 @@ class Household:
         return rows
 
     def realized_rows(self, year: int, rates, raw: bool = False, sids: set | None = None) -> list[list[str]]:
-        if self.is_locked(year) and not raw:
+        if self.ref_is_locked(year) and not raw:
             fr = self.frozen.get(year)
             if fr and fr.get("realized") is not None:
                 syms = None if sids is None else {self.securities[s].symbol for s in sids}
                 return [list(r) for r in fr["realized"] if syms is None or r[2] in syms]
-            if fr is None:  # locked while it had no data (R8.3 freezes every earlier year at the first lock): stays empty
+            if fr is None:
                 return []
-            # the old tool's lock (realized None): realized.csv shows what the rules give (R9.2)
         res = self.result(rates, sids)
         ps = sorted((p for p in res.portions if p.day.year == year and not p.ira and (sids is None or p.security in sids)),
                     key=lambda p: p.order)
         return [self.realized_row(p) for p in ps]
 
-    def realized_row(self, p: E.Portion) -> list[str]:
+    def realized_row(self, p: E.RefPortion) -> list[str]:
         acct = self.accounts[p.account]
         sec = self.securities[p.security]
-        return [p.day.isoformat(), acct.name, sec.symbol, E.qty_str(p.qty), p.holding.isoformat(), p.term,
+        return [p.day.isoformat(), acct.name, sec.symbol, E.ref_qty_str(p.qty), p.holding.isoformat(), p.term,
                 str(p.proceeds), str(p.basis), str(p.disallowed), str(p.gain)]
 
     def lock(self, year: int, rates) -> None:
@@ -206,12 +203,12 @@ class Household:
         adj = self.adjustments(rates)
         years = [year] if self.lock_through is not None else sorted({y for (y, _s) in figs if y < year} | {year})
         for Y in years:
-            summary = self.summary_rows(Y, rates)
+            summary = self.ref_summary_rows(Y, rates)
             realized = self.realized_rows(Y, rates, raw=True)
             self.frozen[Y] = {"figs": {s: f for (y, s), f in figs.items() if y == Y}, "summary": summary,
                               "realized": realized}
         for (origin, sid, cat), v in adj.items():
-            self.landed[(year, origin, sid, cat)] = v
+            self.ref_landed[(year, origin, sid, cat)] = v
         self.lock_through = year
 
     def totals(self, rows: list[list[str]]) -> dict[str, int]:
@@ -224,7 +221,6 @@ class Household:
             t["adjustments"] += int(r[6]) + int(r[7]) + int(r[8])
         return t
 
-    # -- open lots and unrealized gains ---------------------------------------------------------------
     def open_lots(self, rates, aid: int | None = None, sids: set | None = None) -> list[E.Lot]:
         res = self.result(rates, sids)
         out = [l for l in res.lots if (aid is None or l.account == aid) and (sids is None or l.security in sids)]
@@ -232,7 +228,7 @@ class Household:
 
     def lot_tuple(self, l: E.Lot, app_tid_of=None) -> tuple:
         lid = app_tid_of(l.acq) if app_tid_of else l.acq
-        return (str(lid), self.securities[l.security].symbol, E.qty_str(l.qty), l.acquired.isoformat(),
+        return (str(lid), self.securities[l.security].symbol, E.ref_qty_str(l.qty), l.acquired.isoformat(),
                 l.holding.isoformat(), str(l.basis))
 
     def unrealized_rows(self, rates, prices: dict[int, tuple[date, Fraction]], sids: set | None = None) -> list[list[str]]:
@@ -244,14 +240,14 @@ class Household:
             sec = self.securities[l.security]
             r = rates.rate(sec.currency, pday)
             mv = E.rhu(l.qty * close * r * 100)
-            rows.append([self.accounts[l.account].name, sec.symbol, E.qty_str(l.qty), l.holding.isoformat(),
-                         E.term_of(l.holding, pday), str(l.basis), str(mv), str(mv - l.basis)])
+            rows.append([self.accounts[l.account].name, sec.symbol, E.ref_qty_str(l.qty), l.holding.isoformat(),
+                         E.ref_term_of(l.holding, pday), str(l.basis), str(mv), str(mv - l.basis)])
         return rows
 
 
-def render(rows: list[list[str]], text_cols: tuple[int, ...]) -> list[list[str]]:
+def ref_render(rows: list[list[str]], text_cols: tuple[int, ...]) -> list[list[str]]:
     """Expected CSV cell values after the spreadsheet-safety rule (R9.5)."""
-    return [[neutral(c) if i in text_cols else c for i, c in enumerate(r)] for r in rows]
+    return [[ref_neutral(c) if i in text_cols else c for i, c in enumerate(r)] for r in rows]
 
 
 REALIZED_TEXT = (1, 2)
@@ -265,7 +261,6 @@ def money(cents: int) -> str:
     return f"{sign}${c // 100:,}.{c % 100:02d}"
 
 
-# ---- legacy rows -> transactions ---------------------------------------------------------------------------
 def legacy_txn(r: dict) -> Txn:
     kind = r["kind"].strip().lower()
     q = Fraction(str(r["quantity"])) if r.get("quantity") is not None else None
@@ -284,9 +279,9 @@ def legacy_txn(r: dict) -> Txn:
     return t
 
 
-def action_txn(r: dict) -> Txn:
+def ref_action_txn(r: dict) -> Txn:
     """A corporate action (legacy row, or one the verifier recorded) as an engine event (R13)."""
-    num = lambda v: None if v is None or v == "" else Fraction(str(v))  # noqa: E731
+    num = lambda v: None if v is None or v == "" else Fraction(str(v))
     k = r["kind"]
     if k == "spinoff":
         params = {"new_security": int(r["new_security_id"]), "ratio": num(r.get("ratio")), "parent_fmv": num(r.get("parent_fmv")),

@@ -95,7 +95,7 @@ class Ctx:
             raise
         except (InfraError, WorkflowTimeout):
             raise
-        except Exception as e:  # an application misbehaviour surfaced as an exception
+        except Exception as e:
             entry["detail"] = f"{type(e).__name__}: {e}"[:2000]
             raise StepFailed(entry["detail"]) from e
         finally:
@@ -129,10 +129,6 @@ def _alarm(signum, frame):
 def run_all(out_path: str, shared: dict, only: set[str] | None = None) -> Results:
     results = Results()
     signal.signal(signal.SIGALRM, _alarm)
-    # FK_BUDGET_SECONDS (set by test.sh from the verifier timeout, minus time kept for scoring) bounds the
-    # whole run: each workflow's alarm is clamped to what is left, and workflows that cannot start are
-    # recorded as failed, so a slow application keeps every workflow it finished instead of the verifier
-    # being killed and the run scoring the fail-closed zero.
     budget = float(os.environ.get("FK_BUDGET_SECONDS") or 0)
     run_start = time.monotonic()
     for wf in sorted(REGISTRY, key=lambda w: w.order):
@@ -161,7 +157,7 @@ def run_all(out_path: str, shared: dict, only: set[str] | None = None) -> Result
             signal.alarm(0)
             _write(out_path, results)
             raise
-        except Exception as e:  # noqa: BLE001 - verifier bug or app-induced crash outside a step
+        except Exception as e:
             ctx.record["error"] = f"{type(e).__name__}: {e}"[:2000]
             ctx.record["traceback"] = traceback.format_exc()[-4000:]
         finally:

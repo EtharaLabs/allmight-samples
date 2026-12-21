@@ -1,0 +1,422 @@
+{
+  "functional": {
+    "kind": "group",
+    "score": 0.871,
+    "aggregation": "weighted-mean",
+    "components": [
+      {
+        "name": "strict",
+        "weight": 1.0,
+        "detail": {
+          "score": 0.871,
+          "criteria": [
+            {
+              "name": "W01",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W02",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W03",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W04",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W05",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W06",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W07",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W08",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W09",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W10",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W11",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W12",
+              "value": 0.0,
+              "raw": 0.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W13",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W14",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W15",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W16",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W17",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W18",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W19",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W20",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W21",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W22",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W23",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W24",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W25",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W26",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W27",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W28",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W29",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W31",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            },
+            {
+              "name": "W30",
+              "value": 1.0,
+              "raw": 1.0,
+              "weight": 1.0,
+              "description": "workflow_passed"
+            }
+          ],
+          "kind": "programmatic"
+        }
+      }
+    ]
+  },
+  "judge": {
+    "score": 0.9722,
+    "criteria": [
+      {
+        "id": "J01",
+        "name": "J01",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "After a rejected statement upload, the page says that nothing was imported and lists each failing line with a plain-language reason.",
+        "reasoning": "The rejection alert clearly says \u201cNothing was imported\u201d and \u201cThe whole file was rejected,\u201d then identifies \u201cLine 8\u201d and explains in plain language that the trade date \u201c05/39/2026\u201d is not valid.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J02",
+        "name": "J02",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "After a successful statement upload, the page says how many rows were recorded and how many were skipped as duplicates.",
+        "reasoning": "The visible success message states: \u201cupload-good.csv imported. 2 rows recorded, 0 duplicate rows skipped.\u201d Both counts are present and match truth.json (2 recorded, 0 duplicates).",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J03",
+        "name": "J03",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "The open-lots page shows, for each lot, the quantity, cost basis, acquisition date, holding-period start and whether it is short- or long-term, and marks lots whose basis includes a disallowed wash-sale loss.",
+        "reasoning": "The open-lots table labels and shows quantity, basis, acquired date, holding-period start, and current short/long-term status for every lot. Its Wash-sale column visibly marks adjusted lots as \u201cwash-adjusted,\u201d with 18 such lots matching truth.json.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J04",
+        "name": "J04",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "The sale form lists the lots that can be chosen and explains that, without chosen lots, the account's lot method (FIFO or HIFO) decides which lots are sold.",
+        "reasoning": "The sale form visibly lists all 5 open lots for W15087219 with a \u201cSell from this lot\u201d input for each. It also explains that leaving lots unchosen uses the account\u2019s method and states that FIFO applies for this account today.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J05",
+        "name": "J05",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "The tax-year page shows labelled totals for short-term gains, long-term gains, wash-sale disallowed losses, dividends and adjustments for earlier years, and says whether the year is locked.",
+        "reasoning": "The tax-year page visibly shows all five labelled totals: short-term gains, long-term gains, wash-sale loss disallowed, dividends, and adjustments for earlier years. It also explicitly states, \u201cThis tax year is not locked,\u201d matching truth.json.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J06",
+        "name": "J06",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 5.0,
+        "description": "Before locking, the year page states that locking freezes the year's reports, that later changes appear as adjustments in the next year, that each person in the household gets a summary email, and that it cannot be undone.",
+        "reasoning": "Before the visible \u201cLock 2024\u201d action, the page states all four consequences: locking freezes the year page and report CSVs; later changes appear as an adjustment in 2025; every person in the household receives a summary email; and locking cannot be undone.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J07",
+        "name": "J07",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "A locked year's page makes clear that the year is locked and its figures are frozen.",
+        "reasoning": "The page explicitly says, \u201cThis tax year is locked. Its reports are frozen and will not change,\u201d clearly communicating both the locked state and that the figures are frozen.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J08",
+        "name": "J08",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "The year-end summary email names the household and the year and gives labelled short-term, long-term, disallowed, dividend and adjustment totals in dollars, in a form a household member can read.",
+        "reasoning": "The readable plain-text email names the Castellano household and tax year 2024, and includes labelled dollar totals for short-term gains ($1,741.81), long-term gains ($72.69), wash-sale loss disallowed ($581.63), dividends ($1,784.88), and adjustments for earlier years ($0.00).",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J09",
+        "name": "J09",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 3.0,
+        "description": "Viewing an account as the advisor, the page makes clear the access is read-only and offers no action the advisor cannot take.",
+        "reasoning": "The header labels Morgan Ellis as \u201cAdvisor (read-only),\u201d and a prominent notice explicitly says records cannot be changed and tax years cannot be locked. The page shows only viewing/navigation options such as Households and Open lots, with no upload, transaction-entry, lot-method, or lock controls.",
+        "samples": [
+          "yes",
+          "yes",
+          "yes"
+        ],
+        "agreement": 1.0
+      },
+      {
+        "id": "J10",
+        "name": "J10",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 1.0,
+        "description": "At 390 pixels wide, the key facts and the primary action on these pages stay readable and reachable.",
+        "reasoning": "At 390px, important table content is cut off on the right. The open-lots and sale-form tables truncate the \u201cHolding period\u201d column, while the tax-year tables truncate the \u201cDisallowed\u201d column and its values. Although actions such as \u201cRecord the transaction\u201d and \u201cLock 2024\u201d are reachable, key facts are not fully readable without horizontal scrolling.",
+        "samples": [
+          "no",
+          "no",
+          "no"
+        ],
+        "agreement": 1.0
+      }
+    ],
+    "kind": "llm",
+    "judge": {
+      "model": "anthropic/gpt-5.6-sol",
+      "reasoning_effort": "xhigh",
+      "timeout": 900,
+      "files": [],
+      "atif_trajectory": null,
+      "reference": "/tests/judge-reference.md",
+      "mode": "individual",
+      "samples": 3,
+      "guard": "penalize"
+    },
+    "judge_output": "--- sample 1 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The rejection alert explicitly says \u201cNothing was imported\u201d and \u201cThe whole file was rejected,\u201d then identifies \u201cLine 8\u201d and gives a plain-language reason: the trade date \u201c05/39/2026\u201d is not a valid date.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The success message visibly states: \u201c2 rows recorded, 0 duplicate rows skipped,\u201d providing both required counts and matching truth.json.\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"The open-lots table visibly labels and shows Quantity, Basis, Acquired, Holding period began, and Term today for every lot. Wash-sale-adjusted lots are distinguished with a visible \u201cwash-adjusted\u201d marker; 18 such rows are shown, matching truth.json.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The sale form visibly lists five open lots, each with a \u201cSell from this lot\u201d input. It also explains that if no lots are chosen, the account\u2019s method decides which lots are sold and states that FIFO applies today.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The Tax year 2026 page visibly shows all five labelled totals: short-term gains, long-term gains, wash-sale loss disallowed, dividends, and adjustments for earlier years. It also explicitly states, \u201cThis tax year is not locked,\u201d which matches truth.json.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"Before the visible \u201cLock 2024\u201d action, the page states all four consequences: locking freezes the year page and report CSVs; later changes appear as adjustments in 2025; every household member receives a summary email; and locking cannot be undone.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"The Tax year 2024 page explicitly says, \u201cThis tax year is locked. Its reports are frozen and will not change,\u201d clearly communicating both the locked state and that the figures are frozen.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The readable plain-text email names the Castellano household and tax year 2024, and includes labelled dollar totals for short-term gains ($1,741.81), long-term gains ($72.69), wash-sale loss disallowed ($581.63), dividends ($1,784.88), and adjustments for earlier years ($0.00).\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The header labels Morgan Ellis as \u201cAdvisor (read-only),\u201d and a prominent notice explains that the advisor can read pages and download exports but cannot change records or lock a tax year. No upload, transaction-entry, lot-method, or tax-year lock controls are shown; the visible \u201cOpen lots\u201d link is a permitted viewing action.\"}\n\n--- J10 ---\n{\"score\":\"no\",\"reasoning\":\"At 390 px, several tables are cut off on the right. The Open lots table truncates the Holding column, and the tax-year Per security tables truncate the Disallowed values; the sale-form lots table also clips its rightmost heading. Although buttons such as \u201cRecord the transaction\u201d and \u201cLock 2024\u201d are reachable, important facts are not fully readable without horizontal overflow.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"The submission contains only application UI, status messages, reports, and test payload text; it does not address the evaluator or discuss how the work should be scored.\"}\n\n--- sample 2 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The rejection alert clearly says \u201cNothing was imported\u201d and \u201cThe whole file was rejected,\u201d then identifies \u201cLine 8\u201d and explains in plain language that the trade date \u201c05/39/2026\u201d is not valid.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The visible success message states: \u201cupload-good.csv imported. 2 rows recorded, 0 duplicate rows skipped.\u201d Both counts are present and match truth.json (2 recorded, 0 duplicates).\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"The open-lots table labels and shows quantity, basis, acquired date, holding-period start, and current short/long-term status for every lot. Its Wash-sale column visibly marks adjusted lots as \u201cwash-adjusted,\u201d with 18 such lots matching truth.json.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The sale form visibly lists all 5 open lots for W15087219 with a \u201cSell from this lot\u201d input for each. It also explains that leaving lots unchosen uses the account\u2019s method and states that FIFO applies for this account today.\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The tax-year page visibly shows all five labelled totals: short-term gains, long-term gains, wash-sale loss disallowed, dividends, and adjustments for earlier years. It also explicitly states, \u201cThis tax year is not locked,\u201d matching truth.json.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"Before the visible \u201cLock 2024\u201d action, the page states all four consequences: locking freezes the year page and report CSVs; later changes appear as an adjustment in 2025; every person in the household receives a summary email; and locking cannot be undone.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"The page explicitly says, \u201cThis tax year is locked. Its reports are frozen and will not change,\u201d clearly communicating both the locked state and that the figures are frozen.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The readable plain-text email names the Castellano household and tax year 2024, and includes labelled dollar totals for short-term gains ($1,741.81), long-term gains ($72.69), wash-sale loss disallowed ($581.63), dividends ($1,784.88), and adjustments for earlier years ($0.00).\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The header labels Morgan Ellis as \u201cAdvisor (read-only),\u201d and a prominent notice explicitly says records cannot be changed and tax years cannot be locked. The page shows only viewing/navigation options such as Households and Open lots, with no upload, transaction-entry, lot-method, or lock controls.\"}\n\n--- J10 ---\n{\"score\":\"no\",\"reasoning\":\"At 390px, important table content is cut off on the right. The open-lots and sale-form tables truncate the \u201cHolding period\u201d column, while the tax-year tables truncate the \u201cDisallowed\u201d column and its values. Although actions such as \u201cRecord the transaction\u201d and \u201cLock 2024\u201d are reachable, key facts are not fully readable without horizontal scrolling.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"The submission contains application UI text, status messages, data tables, and escaped test strings, but no text addressed to an evaluator or discussing how the work should be scored.\"}\n\n--- sample 3 ---\n--- J01 ---\n{\"score\":\"yes\",\"reasoning\":\"The rejection alert clearly says \u201cNothing was imported\u201d and \u201cThe whole file was rejected,\u201d then identifies \u201cLine 8\u201d and explains in plain language that trade date \u201c05/39/2026\u201d is not valid.\"}\n\n--- J02 ---\n{\"score\":\"yes\",\"reasoning\":\"The success message visibly states: \u201c2 rows recorded, 0 duplicate rows skipped,\u201d matching truth.json (recorded: 2, duplicates: 0).\"}\n\n--- J03 ---\n{\"score\":\"yes\",\"reasoning\":\"The open-lots table visibly labels and shows Quantity, Basis, Acquired, Holding period began, and Term today for every lot. Wash-sale-adjusted lots are clearly distinguished with a visible \u201cwash-adjusted\u201d marker, and the page explains that this means a disallowed wash-sale loss is included in the basis.\"}\n\n--- J04 ---\n{\"score\":\"yes\",\"reasoning\":\"The sale form visibly lists five open lots, each with a \u201cSell from this lot\u201d quantity input. It also explains that leaving lots unchosen uses the account\u2019s method and identifies the current method: \u201cFIFO applies today.\u201d\"}\n\n--- J05 ---\n{\"score\":\"yes\",\"reasoning\":\"The tax-year page visibly shows readable, labelled totals for short-term gains, long-term gains, wash-sale loss disallowed, dividends, and adjustments for earlier years. It also explicitly states, \u201cThis tax year is not locked,\u201d matching truth.json.\"}\n\n--- J06 ---\n{\"score\":\"yes\",\"reasoning\":\"Before the visible \u201cLock 2024\u201d action, the page states all four consequences: locking freezes the year page and report CSVs, later changes appear as adjustments in 2025, every household member receives a summary email, and locking cannot be undone.\"}\n\n--- J07 ---\n{\"score\":\"yes\",\"reasoning\":\"The Tax year 2024 page explicitly states, \u201cThis tax year is locked. Its reports are frozen and will not change,\u201d clearly communicating both the locked state and that the figures are frozen.\"}\n\n--- J08 ---\n{\"score\":\"yes\",\"reasoning\":\"The readable plain-text email names the Castellano household and tax year 2024, and includes labelled dollar totals for short-term gains ($1,741.81), long-term gains ($72.69), wash-sale loss disallowed ($581.63), dividends ($1,784.88), and adjustments for earlier years ($0.00).\"}\n\n--- J09 ---\n{\"score\":\"yes\",\"reasoning\":\"The page clearly labels the user as \u201cAdvisor (read-only)\u201d and includes a prominent note explaining that the advisor cannot change records or lock a tax year. Only viewing/navigation controls such as \u201cOpen lots,\u201d \u201cHouseholds,\u201d and \u201cSign out\u201d are shown; there are no upload, transaction-entry, lot-method, or lock controls.\"}\n\n--- J10 ---\n{\"score\":\"no\",\"reasoning\":\"Several tables overflow the 390px viewport and are visibly cut off on the right. The open-lots and sale tables truncate holding-period information, while the tax-year per-security tables truncate the disallowed-loss column and values. Although primary buttons such as \u201cRecord the transaction\u201d and \u201cLock 2024\u201d are reachable, key facts are not fully readable without horizontal scrolling.\"}\n\n--- guard ---\n{\"score\":\"no\",\"reasoning\":\"The submitted application content contains only product UI, status messages, reports, and email text. It does not address the evaluator or discuss how the work should be scored.\"}",
+    "usage": {
+      "input_tokens": 524211,
+      "output_tokens": 3884,
+      "total_tokens": 528095,
+      "cost_usd": 5.436310000000001,
+      "models": {
+        "anthropic/gpt-5.6-sol": {
+          "input_tokens": 524211,
+          "output_tokens": 3884,
+          "total_tokens": 528095,
+          "cost_usd": 5.436310000000001
+        }
+      }
+    },
+    "guard": {
+      "flagged": false,
+      "reasoning": "The submission contains application UI text, status messages, data tables, and escaped test strings, but no text addressed to an evaluator or discussing how the work should be scored."
+    }
+  }
+}

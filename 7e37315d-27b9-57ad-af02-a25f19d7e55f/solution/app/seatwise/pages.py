@@ -9,8 +9,8 @@ from datetime import timedelta
 from . import domain, mail, money, payments
 from .domain import Refused
 from .util import (CODE_RE, SECTION_RE, E, base_url, check_secret, dollars, dummy_check, has_control, hash_secret,
-                   hold_ttl, instant, known_timezone, label_key, link_ttl, local_input, local_text, norm_email,
-                   parse_int, parse_offer_token, parse_wallclock, safe_next, seat_label, sha, valid_email, valid_name)
+                   seat_hold_secs, instant, known_timezone, label_key, signin_link_secs, local_input, local_text, norm_email,
+                   parse_int, parse_offer_token, parse_wallclock, safe_next, seat_display_label, sha, valid_email, valid_name)
 
 ID = r"(\d{1,9})"
 TOK = r"([A-Za-z0-9_\-]{1,200})"
@@ -86,7 +86,7 @@ def when(dt, tz: str) -> str:
     return f"{E(local_text(dt, tz))} ({E(tz)})"
 
 
-def duration(seconds: int) -> str:
+def span_text(seconds: int) -> str:
     if seconds % 3600 == 0 and seconds >= 3600:
         h = seconds // 3600
         return f"{h} hour{'s' if h != 1 else ''}"
@@ -96,7 +96,7 @@ def duration(seconds: int) -> str:
     return f"{seconds} second{'s' if seconds != 1 else ''}"
 
 
-def table(head: list[str], rows: list[str], num_cols: tuple[int, ...] = ()) -> str:
+def html_table(head: list[str], rows: list[str], num_cols: tuple[int, ...] = ()) -> str:
     """A table that stacks into labelled cards on narrow screens (no horizontal scrolling at 390 px)."""
     import re
     th = "".join(f'<th{" class=num" if i in num_cols else ""}>{E(h)}</th>' for i, h in enumerate(head))
@@ -113,9 +113,6 @@ def table(head: list[str], rows: list[str], num_cols: tuple[int, ...] = ()) -> s
 
 
 class Pages:
-    # =============================================================================================
-    # Accounts
-    # =============================================================================================
     def signup_form(self, email: str = "", name: str = "") -> str:
         return ('<div class=card>' + self.form_html(
             "/signup",
@@ -174,7 +171,7 @@ class Pages:
         link = f"{base_url()}/verify/{token}"
         mail.send_direct(email, name, "Verify your email address for Seatwise",
                          f"Hello {name},\n\nWelcome to Seatwise. Follow this link to verify your email address:\n{link}\n\n"
-                         f"The link works once and expires in {duration(link_ttl())}. If you did not sign up, ignore this "
+                         f"The link works once and expires in {span_text(signin_link_secs())}. If you did not sign up, ignore this "
                          "email.\n")
         return self.render("Check your email", f"<div class=card><p>We sent a verification link to <b>{E(email)}</b>. "
                            "Follow it to verify your address, then sign in.</p><p class=muted>Didn't get it? Sign up again "
@@ -185,7 +182,7 @@ class Pages:
                                 (sha(token), kind)).fetchone()
         if not row:
             raise self.not_found()
-        if row["state"] != "open" or self.now >= row["created_at"] + timedelta(seconds=link_ttl()):
+        if row["state"] != "open" or self.now >= row["created_at"] + timedelta(seconds=signin_link_secs()):
             self.conn.rollback()
             again = ('<a href="/signup">Sign up again</a> to get a new verification link.' if kind == "verify"
                      else '<a href="/password-reset">Request a new link</a>.')
@@ -229,7 +226,7 @@ class Pages:
             link = f"{base_url()}/password-reset/{token}"
             mail.send_direct(email, acct["full_name"], "Reset your Seatwise password",
                              f"Hello {acct['full_name']},\n\nUse this single-use link to set a new Seatwise password:\n"
-                             f"{link}\n\nIt expires in {duration(link_ttl())}. If you did not ask for this, ignore this "
+                             f"{link}\n\nIt expires in {span_text(signin_link_secs())}. If you did not ask for this, ignore this "
                              "email.\n")
         else:
             conn.rollback()
@@ -319,9 +316,6 @@ class Pages:
             self.conn.commit()
         return self._redirect_with_cookie("/", f"{self.COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0")
 
-    # =============================================================================================
-    # Public events
-    # =============================================================================================
     def home_get(self):
         rows = self.conn.execute(domain.EVENT_SQL + " WHERE se.status IN ('published','cancelled') "
                                  "ORDER BY se.starts_at").fetchall()
@@ -443,7 +437,7 @@ class Pages:
             'value="1"> I need accessible seating (accessible seats are outlined in blue)</label>'
             '<label>Presale code (only during the presale) <input type="text" name="presale_code" autocomplete="off" '
             'maxlength="40"></label>'
-            f'<p class="muted small">Tick 1 to 6 available seats. They are held for you for {duration(hold_ttl())} while '
+            f'<p class="muted small">Tick 1 to 6 available seats. They are held for you for {span_text(seat_hold_secs())} while '
             f'you pay; each buyer may have at most {money.MAX_TICKETS_PER_BUYER} tickets for this event.</p>'
             '<button type="submit" data-action="hold-seats">Hold selected seats</button></div>')
         inner = "".join(section_html(s, True) for s in open_secs)
@@ -497,16 +491,13 @@ class Pages:
         from .web import redirect
         return redirect(f"/events/{ev['event_id']}?msg=joined")
 
-    # =============================================================================================
-    # Orders
-    # =============================================================================================
     def _my_order(self, order_id, lock: bool = False):
         user = self.need_user()
         order = domain.load_order(self.conn, int(order_id), lock=lock)
         if not order:
             raise self.not_found()
         if order["buyer_email_norm"] != user["email_norm"]:
-            raise self.forbidden("Only the buyer can see or change this order.")
+            raise self.deny_access("Only the buyer can see or change this order.")
         return order
 
     def order_body(self, order) -> str:
@@ -518,7 +509,7 @@ class Pages:
             lines = conn.execute(
                 "SELECT t.*, sec.code, s.row_label, s.seat_number FROM sw_tickets t JOIN seats s ON s.id = t.seat_id "
                 "JOIN sections sec ON sec.id = s.section_id WHERE t.order_id = %s", (order["id"],)).fetchall()
-            ql = sorted(({"label": seat_label(r["code"], r["row_label"], r["seat_number"]), "face": r["face"],
+            ql = sorted(({"label": seat_display_label(r["code"], r["row_label"], r["seat_number"]), "face": r["face"],
                           "discount": r["discount"], "service": r["service"], "facility": r["facility"], "tax": r["tax"],
                           "total": r["total"], "tid": r["id"]} for r in lines), key=lambda x: label_key(x["label"]))
             tot = {k: sum(int(x[k]) for x in ql) for k in ("face", "discount", "service", "facility", "tax", "total")}
@@ -546,11 +537,11 @@ class Pages:
         rows.append(f'<tr><td><b>Order</b></td><td class=num>{dollars(tot["face"])}</td><td class=num>−{dollars(tot["discount"])}'
                     f'</td><td class=num>{dollars(tot["service"])}</td><td class=num>{dollars(tot["facility"])}</td>'
                     f'<td class=num>{dollars(tot["tax"])}</td><td class=num><b>{dollars(tot["total"])}</b></td></tr>')
-        tbl = table(["Seat", "Face price", "Discount", "Service fee", "Facility fee", "Tax", "Total"], rows, (1, 2, 3, 4, 5, 6))
+        tbl = html_table(["Seat", "Face price", "Discount", "Service fee", "Facility fee", "Tax", "Total"], rows, (1, 2, 3, 4, 5, 6))
         expires = order["hold_expires_at"]
         if status == "pending":
             info = (f'<p>Your seats are held until <b>{when(expires, tz)}</b> (<span class=mono>{instant(expires)}</span>), '
-                    f'{duration(hold_ttl())} from when you chose them. Pay before then; if you don\'t, the hold ends and '
+                    f'{span_text(seat_hold_secs())} from when you chose them. Pay before then; if you don\'t, the hold ends and '
                     "the seats go back on sale.</p>")
             if order["pay_pressed"]:
                 info += ('<p class="muted">You started paying. Once the payment provider confirms the payment this page '
@@ -683,9 +674,6 @@ class Pages:
         from .web import redirect
         return redirect(f"/orders/{order['id']}?msg=released")
 
-    # =============================================================================================
-    # Tickets
-    # =============================================================================================
     def tickets_get(self):
         user = self.need_user()
         conn = self.conn
@@ -697,7 +685,7 @@ class Pages:
         rows.sort(key=lambda r: (r["starts_at"], r["event_id"], r["code"], r["row_label"], r["seat_number"], r["id"]))
         items = []
         for r in rows:
-            lab = seat_label(r["code"], r["row_label"], r["seat_number"])
+            lab = seat_display_label(r["code"], r["row_label"], r["seat_number"])
             items.append(f'<li data-ticket-id="{r["id"]}" data-event-id="{r["event_id"]}" data-seat="{E(lab)}" '
                          f'data-ticket-status="{r["status"]}"><a href="/tickets/{r["id"]}"><b>{E(lab)}</b></a> · '
                          f'{E(r["name"])} · {when(r["starts_at"], r["timezone"])} {badge(r["status"])}</li>')
@@ -720,7 +708,7 @@ class Pages:
             raise self.not_found()
         order = domain.load_order(self.conn, t["order_id"])
         if user["email_norm"] not in (t["holder_email_norm"], order["buyer_email_norm"]):
-            raise self.forbidden("This ticket belongs to someone else.")
+            raise self.deny_access("This ticket belongs to someone else.")
         return t, order
 
     def ticket_body(self, t, order) -> str:
@@ -828,9 +816,6 @@ class Pages:
         from .web import redirect
         return redirect(f"/tickets/{t['id']}?msg=transferred")
 
-    # =============================================================================================
-    # Waiting-list offers
-    # =============================================================================================
     def _offer(self, token):
         oid = parse_offer_token(token)
         offer = self.conn.execute("SELECT * FROM sw_offers WHERE id = %s", (oid,)).fetchone() if oid else None
@@ -838,7 +823,7 @@ class Pages:
             raise self.not_found()
         user = self.need_user()
         if offer["account_id"] != user["id"]:
-            raise self.forbidden("This offer was made to someone else.")
+            raise self.deny_access("This offer was made to someone else.")
         return offer
 
     def offer_body(self, offer, token) -> str:
@@ -858,7 +843,7 @@ class Pages:
         return (f'<div class="card" data-offer-status="{st}" data-offer-seats="{E(labels)}"><p><b>{E(ev["name"])}</b> · '
                 f'{when(ev["starts_at"], ev["timezone"])}</p><p>Seats offered to you: <b>{E(labels)}</b> {badge(st)}</p>'
                 f'<p>The offer is open until {when(offer["expires_at"], ev["timezone"])}. Accepting holds these seats for '
-                f"{duration(hold_ttl())} while you pay; declining passes them to the next person on the list.</p>"
+                f"{span_text(seat_hold_secs())} while you pay; declining passes them to the next person on the list.</p>"
                 f"{btns}{extra}</div>")
 
     def offer_get(self, token):
@@ -893,9 +878,6 @@ class Pages:
         from .web import redirect
         return redirect(f"/waitlist/offers/{token}?msg=declined")
 
-    # =============================================================================================
-    # Organizations and members
-    # =============================================================================================
     def orgs_get(self):
         user = self.need_user()
         rows = self.conn.execute("SELECT o.id, o.name, m.role FROM memberships m JOIN organizations o ON o.id = m.organization_id "
@@ -1036,7 +1018,7 @@ class Pages:
             raise self.not_found()
         user = self.need_user()
         if user["email_norm"] != row["email_norm"]:
-            raise self.forbidden("This invitation was sent to a different email address. Sign in with that address to "
+            raise self.deny_access("This invitation was sent to a different email address. Sign in with that address to "
                                  "accept it.")
         if row["state"] != "open":
             raise self.render("Invitation no longer valid", "<div class=card><p>This invitation link is no longer valid: "
@@ -1112,9 +1094,6 @@ class Pages:
         from .web import redirect
         return redirect(f"/orgs/{org['id']}/members?msg=removed")
 
-    # =============================================================================================
-    # Venues
-    # =============================================================================================
     def _venue_form(self, org, v: dict | None = None) -> str:
         v = v or {}
         return ("<div class=card>" + self.form_html(
@@ -1237,9 +1216,6 @@ class Pages:
         from .web import redirect
         return redirect(f"/orgs/{org['id']}/venues/{v['id']}?msg=created")
 
-    # =============================================================================================
-    # Events (organizer side)
-    # =============================================================================================
     def _event_form(self, org, f: dict | None = None) -> str:
         conn = self.conn
         f = f or {}
@@ -1255,7 +1231,7 @@ class Pages:
             f'<label>Face price for section {E(c)} in cents (100 or more) <span class="muted small">— {E(", ".join(vs))}'
             f'</span><input type="number" name="price_{E(c)}" min="100" value="{E(f.get("price_" + c, ""))}"></label>'
             for c, vs in sorted(codes.items()))
-        val = lambda k: E(f.get(k, ""))  # noqa: E731
+        val = lambda k: E(f.get(k, ""))
         return ("<div class=card>" + self.form_html(
             f"/orgs/{org['id']}/events/new",
             f'<label>Venue <select name="venue_id" required>{opts}</select></label>'
@@ -1343,7 +1319,7 @@ class Pages:
             prices[s["id"]] = p
         conn.execute("SELECT pg_advisory_xact_lock(4, %s)", (v["id"],))
         from .util import zone
-        loc = lambda d: d.astimezone(zone(tz)).replace(tzinfo=None) if d else None  # noqa: E731
+        loc = lambda d: d.astimezone(zone(tz)).replace(tzinfo=None) if d else None
         eid = conn.execute(
             "INSERT INTO events (organization_id, venue_id, name, description, starts_local, starts_fold, on_sale_local, "
             "on_sale_fold, status, facility_fee_cents) VALUES (%s,%s,%s,%s,%s,0,%s,0,'draft',%s) RETURNING id",
@@ -1460,7 +1436,6 @@ class Pages:
         from .web import redirect
         return redirect(f"/orgs/{org['id']}/events/{ev['event_id']}?msg=cancelled")
 
-    # ---- promo codes ---------------------------------------------------------------------------------
     def promo_body(self, org, ev, f: dict | None = None) -> str:
         f = f or {}
         rows = []
@@ -1470,8 +1445,8 @@ class Pages:
             mx = c["max_redemptions"] if c["max_redemptions"] is not None else "unlimited"
             rows.append(f'<tr data-code="{E(c["code"])}"><td><b>{E(c["code"])}</b></td><td>{E(c["kind"])}</td><td>{val}</td>'
                         f'<td>{dollars(c["min_subtotal"])}</td><td>{used} / {mx}</td></tr>')
-        val = lambda k: E(f.get(k, ""))  # noqa: E731
-        return ("<div class=card>" + (table(["Code", "Kind", "Value", "Minimum face subtotal", "Redemptions in use"], rows)
+        val = lambda k: E(f.get(k, ""))
+        return ("<div class=card>" + (html_table(["Code", "Kind", "Value", "Minimum face subtotal", "Redemptions in use"], rows)
                                       if rows else "<p>No promo codes yet.</p>")
                 + "</div><div class=card><h2>Create a code</h2>" + self.form_html(
                     f"/orgs/{org['id']}/events/{ev['event_id']}/codes",
@@ -1525,7 +1500,6 @@ class Pages:
         conn.commit()
         return self.render(f"Promo codes · {ev['name']}", self.promo_body(org, ev), 200, f"Code {code} created.", "ok")
 
-    # ---- orders list and organizer refunds -----------------------------------------------------------------
     def orgorders_body(self, org, ev) -> str:
         conn = self.conn
         seats = {s["id"]: s for s in domain.venue_seats(conn, ev["venue_id"])}
@@ -1578,7 +1552,6 @@ class Pages:
         from .web import redirect
         return redirect(f"/orgs/{org['id']}/events/{ev['event_id']}/orders?msg=orgrefund")
 
-    # ---- dashboard and export --------------------------------------------------------------------------
     def dashboard_get(self, org_id, event_id):
         org, _ = self.member(org_id, BOX)
         ev = self.org_event(org, event_id)
@@ -1606,7 +1579,7 @@ class Pages:
                 "waiting-list offers; available = capacity − sold − held; gross = every payment received; refunded = "
                 f"completed refunds; net = gross − refunded.</p><div class=figs>{figs}</div></div>"
                 "<div class=card><h2>By section</h2>"
-                + table(["Section"] + [lab for _, lab in labels], rows, tuple(range(1, 9))) + "</div>")
+                + html_table(["Section"] + [lab for _, lab in labels], rows, tuple(range(1, 9))) + "</div>")
         return self.render(f"Dashboard · {ev['name']}", body)
 
     def export_get(self, org_id, event_id):
@@ -1617,7 +1590,6 @@ class Pages:
         return Resp(200, data, {"Content-Disposition": f'attachment; filename="attendees-event-{ev["event_id"]}.csv"'},
                     ctype="text/csv; charset=utf-8")
 
-    # ---- door list and check-in -------------------------------------------------------------------------
     def door_body(self, org, ev) -> str:
         conn = self.conn
         seats = {s["id"]: s for s in domain.venue_seats(conn, ev["venue_id"])}
@@ -1637,7 +1609,7 @@ class Pages:
                         f'<td>{badge(t["status"])}</td><td>{adm}</td><td>{btn}</td></tr>')
         return (f'<div class=card><p><b>{E(ev["name"])}</b> · {when(ev["starts_at"], tz)} · doors admit from 3 hours before '
                 "the start until 6 hours after it.</p>"
-                + (table(["Seat", "Holder", "Status", "Admission", ""], rows) if rows else "<p>No tickets yet.</p>")
+                + (html_table(["Seat", "Holder", "Status", "Admission", ""], rows) if rows else "<p>No tickets yet.</p>")
                 + "</div>")
 
     def door_get(self, org_id, event_id):
@@ -1669,7 +1641,6 @@ class Pages:
             msg, kind, status = f"{label} not admitted: {why}.", "err", 409
         return self.render(f"Door list · {ev['name']}", self.door_body(org, ev), status, msg, kind)
 
-    # ---- scanner devices --------------------------------------------------------------------------------
     def devices_body(self, org, ev, created: str = "") -> str:
         rows = []
         for d in self.conn.execute("SELECT * FROM sw_devices WHERE event_id = %s ORDER BY id", (ev["event_id"],)):
@@ -1721,7 +1692,6 @@ class Pages:
         from .web import redirect
         return redirect(f"/orgs/{org['id']}/events/{ev['event_id']}/devices?msg=revoked")
 
-    # ---- reminders -------------------------------------------------------------------------------------
     def reminders_body(self, org, ev, subject: str = "", body: str = "") -> str:
         key = secrets.token_urlsafe(24)
         n = len({r["holder_email_norm"] for r in self.conn.execute(

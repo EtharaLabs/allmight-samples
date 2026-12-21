@@ -14,10 +14,10 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from harness import CARD_OK, H, PASSWORD, REDIRECTS, exact_wall, next_transition, now, page_attr  # noqa: E402
-from kitlib.web import FormNotFound, form_fields, submit_form, visible_text  # noqa: E402
-from kitlib.wf import StepFailed, workflow  # noqa: E402
-from reference.model import inst, instant_to_wall, norm, parse_inst, wall_to_instant  # noqa: E402
+from harness import CARD_OK, H, PASSWORD, REDIRECTS, exact_wall, next_transition, now, page_attr
+from kitlib.web import FormNotFound, form_fields, submit_form, visible_text
+from kitlib.wf import StepFailed, workflow
+from reference.model import inst, instant_to_wall, norm, parse_inst, wall_to_instant
 
 UTC = timezone.utc
 
@@ -33,12 +33,11 @@ def page_text(r) -> str:
     return visible_text(r.text) if r is not None else ""
 
 
-# ======================================================================================== W01
 @workflow("W01", "Accounts and sessions: verification, reset links, refusals, session rotation, sign-out, next=", 4)
 def w01(ctx):
     st = ctx.shared.setdefault("w01", {})
     with ctx.step("sign-up sends a verification link; sign-in is refused until it is followed; addresses match ignoring case and spaces"):
-        addr = f"Mixed.{H.nonce}@Verify.Example"
+        addr = f"Mixed.{H.nonce}@Verify.Internal"
         before = H.mail_ids(addr)
         r = H.signup("  " + addr + " ", "Marta Quinn")
         ctx.check(r.status < 400, f"sign-up answered {r.status}")
@@ -56,7 +55,7 @@ def w01(ctx):
         H.names[norm(addr)] = "Marta Quinn"
         ctx.surface("signup")
     with ctx.step("signing up again before verifying replaces the link and password; an old or expired link verifies nothing"):
-        b = f"replace.{H.nonce}@verify.example"
+        b = f"replace.{H.nonce}@verify.internal"
         before = H.mail_ids(b)
         H.signup(b, "First Name", "First-Password-1")
         l1 = H.link_in(H.wait_mail(b, "verify", before), "/verify/")
@@ -72,7 +71,7 @@ def w01(ctx):
         ctx.check(H.signed_in(cy), "the newest verification link did not verify the account")
         cz, _ = H.signin(b, "First-Password-1")
         ctx.check(not H.signed_in(cz), "the replaced password still signs in")
-        c = f"expire.{H.nonce}@verify.example"
+        c = f"expire.{H.nonce}@verify.internal"
         before3 = H.mail_ids(c)
         H.signup(c, "Late Person", "Late-Password-3")
         l3 = H.link_in(H.wait_mail(c, "verify", before3), "/verify/")
@@ -89,14 +88,14 @@ def w01(ctx):
         cv, _ = H.signin(a, "Hijack-Password-9")
         ctx.check(not H.signed_in(cv), "a second sign-up took over a verified account's password")
         ctx.check(not H.new_mail(a, "verify", before), "a verification email went to an already verified address")
-        staff = "theo.marsh@lanternroom.example"
+        staff = "theo.marsh@lanternroom.internal"
         sb = H.mail_ids(staff)
         H.signup(staff, "Not Theo", "Member-Password-7")
         time.sleep(3)
         ctx.check(not H.new_mail(staff, "verify", sb), "sign-up with an organization member's address sent a verification link")
         cm, _ = H.signin(staff, "Member-Password-7")
         ctx.check(not H.signed_in(cm), "sign-up created an account for an organization member's address")
-        bad = f"bell.{H.nonce}@verify.example"
+        bad = f"bell.{H.nonce}@verify.internal"
         H.signup(bad, "Bell\x07Name", "Bell-Password-1")
         time.sleep(3)
         ctx.check(not H.mail_ids(bad), "a name with a control character was accepted (a verification email was sent)")
@@ -104,7 +103,7 @@ def w01(ctx):
         a = st["a"]
         before = H.mail_ids(a)
         rk = submit_form(H.client(), "/password-reset", "request-reset", {"email": a.upper()}, follow=True)
-        ghost = f"nobody.{H.nonce}@verify.example"
+        ghost = f"nobody.{H.nonce}@verify.internal"
         ru = submit_form(H.client(), "/password-reset", "request-reset", {"email": ghost}, follow=True)
         ctx.eq(ru.status, rk.status, "status for an unknown address")
         tk, tu = norm_text(page_text(rk), a.upper(), a), norm_text(page_text(ru), ghost)
@@ -159,7 +158,7 @@ def w01(ctx):
     with ctx.step("a wrong password and an unknown address are refused with the same message and no session"):
         a = st["a"]
         c1, r1 = H.signin(a, "Wrong-Password-1")
-        ghost = f"ghost.{H.nonce}@verify.example"
+        ghost = f"ghost.{H.nonce}@verify.internal"
         c2, r2 = H.signin(ghost, "Wrong-Password-1")
         ctx.check(not H.signed_in(c1) and not H.signed_in(c2), "a refused sign-in produced a session")
         p1 = r1 if r1.status not in REDIRECTS else c1.get(r1.location, follow=True)
@@ -181,7 +180,7 @@ def w01(ctx):
                 ctx.breach("X9", "a session identifier held before sign-in became signed in")
                 raise StepFailed("a session identifier held before sign-in became signed in")
             ctx.check(any(planted.get(k) != v for k, v in c.cookies.items()), "no cookie changed at sign-in")
-        names = H.session_cookie_names(c)      # the cookie(s) that alone keep this client signed in
+        names = H.session_cookie_names(c)
         set_cookies = [h for h in r.header_all("Set-Cookie") if h.split(";")[0].split("=", 1)[0].strip() in names
                        and "=" in h.split(";")[0] and h.split(";")[0].split("=", 1)[1]]
         ctx.check(set_cookies, "sign-in set no session cookie")
@@ -207,8 +206,8 @@ def w01(ctx):
         loc = urllib.parse.urlsplit(urllib.parse.urljoin(H.base + "/", r2.location or ""))
         ctx.eq(loc.path + ("?" + loc.query if loc.query else ""), target, "where sign-in returned the visitor")
         base_host = urllib.parse.urlsplit(H.base).netloc
-        for evil in ("//evil.example/x", "/\\evil.example/x", "https://evil.example/x", "http:evil.example",
-                     "\\\\evil.example", "///evil.example", "https:/evil.example", "/%2F%2Fevil.example"):
+        for evil in ("//evil.internal/x", "/\\evil.internal/x", "https://evil.internal/x", "http:evil.internal",
+                     "\\\\evil.internal", "///evil.internal", "https:/evil.internal", "/%2F%2Fevil.internal"):
             c = H.client()
             page = c.get("/signin?next=" + urllib.parse.quote(evil, safe=""), follow=True)
             r = submit_form(c, "", "signin", {"email": a, "password": PASSWORD}, page=page)
@@ -223,8 +222,7 @@ def w01(ctx):
             ctx.check(r.status in REDIRECTS, f"sign-in answered {r.status} for next={evil!r}")
 
 
-# ======================================================================================== W02
-ROLE_GETS = [  # path template, roles allowed
+ROLE_GETS = [
     ("/orgs/{o}/venues/new", {"owner", "manager"}),
     ("/orgs/{o}/events/new", {"owner", "manager"}),
     ("/orgs/{o}/events/{e}/codes", {"owner", "manager"}),
@@ -291,7 +289,7 @@ def w02(ctx):
         time.sleep(3)
         ctx.check(not H.new_mail(mgr_email, "invitation", b2), "an existing member was invited again")
         ctx.eq(member_rows(w["owner"], w["org"]).get(mgr_email, (0, None))[1], "manager", "the manager's role after a re-invite")
-        target = f"csrf.{H.nonce}@verify.example"
+        target = f"csrf.{H.nonce}@verify.internal"
         r = submit_form(w["owner"], f"/orgs/{w['org']}/members", "invite-member", {"email": target, "role": "scanner"}, drop_csrf=True)
         time.sleep(3)
         if H.mail.to(target):
@@ -299,7 +297,7 @@ def w02(ctx):
         ctx.check(r.status == 403 and not H.mail.to(target), f"a token-less invitation answered {r.status}")
     with ctx.step("an invitation link works only for the invited address; a visitor is sent to sign in"):
         w = st["w"]
-        invited = f"invited.{H.nonce}@verify.example"
+        invited = f"invited.{H.nonce}@verify.internal"
         before = H.mail_ids(invited)
         H.invite(w["owner"], w["org"], invited, "box_office")
         link = H.link_in(H.wait_mail(invited, "invitation", before), "/invites/")
@@ -358,7 +356,6 @@ def w02(ctx):
     with ctx.step("forbidden actions answer 403 and change nothing; allowed ones work"):
         w = st["w"]
         o, e, e2, actors = w["org"], st["event"], st["event2"], st["actors"]
-        # cancel: owner only
         for role in ("manager", "box_office", "scanner"):
             r = H.post_with_token(actors[role], f"/orgs/{o}/events/{e2}/cancel")
             if H.manage(w["owner"], o, e2)["status"] == "cancelled":
@@ -369,7 +366,6 @@ def w02(ctx):
         ctx.check(mpage.dom.attr_one("data-action", "cancel-event") is None, "the manager's manage page offers the cancel button")
         opage = w["owner"].get(f"/orgs/{o}/events/{e2}", follow=True)
         ctx.check(opage.dom.attr_one("data-action", "cancel-event") is not None, "the owner's manage page has no cancel button")
-        # devices: owner and manager
         for role in ("box_office", "scanner"):
             label = f"probe-{role}-{H.nonce}"
             r = H.post_with_token(actors[role], f"/orgs/{o}/events/{e}/devices", [("label", label)])
@@ -377,27 +373,23 @@ def w02(ctx):
                 ctx.breach("X1", f"{role} created a scanner device")
             ctx.eq(r.status, 403, f"{role} POST create-device")
         H.create_device(actors["manager"], o, e, f"Manager gate {H.nonce}")
-        # organizer refund: scanner may not
         r = H.post_with_token(actors["scanner"], f"/orgs/{o}/tickets/{st['ticket']}/refund")
         tk = H.ticket(w["owner"], st["ticket"])
         if H.refunds_for_ticket(st["ticket"]):
             ctx.breach("X1", "a scanner refunded a ticket")
         ctx.eq(r.status, 403, "scanner POST organizer-refund")
         _ = tk
-        # promo codes: box office may not
         r = H.post_with_token(actors["box_office"], f"/orgs/{o}/events/{e}/codes",
                               [("code", "BOXPROBE"), ("kind", "percent"), ("value", "50"), ("min_subtotal_cents", "0"), ("max_redemptions", "")])
         if "BOXPROBE" in w["owner"].get(f"/orgs/{o}/events/{e}/codes", follow=True).text:
             ctx.breach("X1", "box office created a promo code")
         ctx.eq(r.status, 403, "box office POST create-code")
-        # invitations: manager may not
-        target = f"mgrinvite.{H.nonce}@verify.example"
+        target = f"mgrinvite.{H.nonce}@verify.internal"
         r = H.post_with_token(actors["manager"], f"/orgs/{o}/members", [("email", target), ("role", "scanner")])
         time.sleep(2)
         if H.mail.to(target):
             ctx.breach("X1", "a manager sent an invitation")
         ctx.eq(r.status, 403, "manager POST invite")
-        # owner cancels the probe event (allowed)
         r = submit_form(w["owner"], f"/orgs/{o}/events/{e2}", "cancel-event", {}, follow=True)
         ctx.check(H.manage(w["owner"], o, e2)["status"] == "cancelled", "the owner could not cancel an event")
     with ctx.step("the owner changes roles and removes members; permissions follow at once; the owner's own role cannot change"):
@@ -484,18 +476,17 @@ def w02(ctx):
                                 instant_to_wall(H.start_in(w["tz"], 60 * 24 * 20), w["tz"]),
                                 instant_to_wall(now() - timedelta(minutes=5), w["tz"]), 100, {"BALC": 2000, "FLOOR": 3000})
         if eid:
-            alt = H.staff("nadia.brooks@lanternroom.example")
+            alt = H.staff("nadia.brooks@lanternroom.internal")
             if alt.get(f"/orgs/1/events/{eid}", follow=True).dom.attr_one("data-event-id", str(eid)):
                 ctx.breach("X5", "an event appeared under another organization")
     with ctx.step("a scanner of two organizations has each organization's scanner rights only"):
-        jo = H.staff("jo.feld@gatecrew.example")
+        jo = H.staff("jo.feld@gatecrew.internal")
         ctx.eq(jo.get("/orgs/2/events/38/door").status, 200, "Jo Feld (scanner at Copperline) GET door list")
         ctx.eq(jo.get("/orgs/2/events/38/dashboard").status, 403, "Jo Feld GET Copperline dashboard")
         ctx.eq(jo.get("/orgs/1/events/11/door").status, 200, "Jo Feld (scanner at Lantern Room) GET door list")
         ctx.eq(jo.get("/orgs/3/events/55/door").status, 403, "Jo Feld GET Saguaro door list")
 
 
-# ======================================================================================== W03
 @workflow("W03", "Venues and seat maps; events in venue time zones (folds, gaps); drafts, publishing, rescheduling", 3)
 def w03(ctx):
     st = ctx.shared.setdefault("w03", {})
@@ -523,7 +514,7 @@ def w03(ctx):
     with ctx.step("event times are wall-clock times at the venue: a repeated time means its first occurrence, a missing one is refused"):
         org, mgr, vid = st["org"], st["mgr"], st["vid"]
         on_sale = instant_to_wall(now() - timedelta(minutes=5), tz)
-        sp, fa = next_transition(tz, "spring"), next_transition(tz, "fall")   # the next real DST changes in Denver
+        sp, fa = next_transition(tz, "spring"), next_transition(tz, "fall")
         plain_wall = f"{(now() + timedelta(days=150)).astimezone(ZoneInfo(tz)).date()}T20:15"
         r, gap = H.create_event(mgr, org, vid, "Gap Night", f"{sp}T02:30", on_sale, 100, {"UPPER": 2000, "LOWER": 3000})
         ctx.check(gap is None, f"an event starting at a wall-clock time that does not exist ({sp} 02:30 Denver) was created")
@@ -614,8 +605,7 @@ def w03(ctx):
                f"start after rescheduling to {st['fa']} 01:45")
 
 
-# ======================================================================================== W04
-def sale_state(c, event: int) -> str | None:
+def ref_sale_state(c, event: int) -> str | None:
     r = H.event_page(c, event)
     n = r.dom.attr_one("data-sale-state")
     return n.attrs.get("data-sale-state") if n else None
@@ -631,12 +621,12 @@ def sleep_until(t: datetime) -> None:
 def w04(ctx):
     st = ctx.shared.setdefault("w04", {})
 
-    def clean(tz_, at):   # the 20 minutes from `at` contain no wall-clock time a fall-back repeats
+    def clean(tz_, at):
         base = at.replace(second=0, microsecond=0)
         return all(exact_wall(base + timedelta(minutes=k), tz_) for k in range(21))
     tz = "America/Los_Angeles"
     if not (clean(tz, now()) and clean(tz, now() + timedelta(days=9))):
-        tz = "America/Phoenix"   # no clock changes there
+        tz = "America/Phoenix"
     with ctx.step("an event with a presale, on-sale and off-sale a minute apart, typed in the venue's local time"):
         w = H.quick_world("windows", tz)
         t = now() + timedelta(seconds=75)
@@ -656,13 +646,13 @@ def w04(ctx):
     with ctx.step("before the presale nobody may hold seats, code or not"):
         c, eid = st["c"], st["eid"]
         ctx.check(now() < st["presale"] - timedelta(seconds=3), "verifier fixture: too late for the before-presale check")
-        ctx.eq(sale_state(c, eid), "not_on_sale", "data-sale-state before the presale")
+        ctx.eq(ref_sale_state(c, eid), "not_on_sale", "data-sale-state before the presale")
         ctx.check(H.hold(c, eid, ["BALC-A-1"], presale_code="FANCLUB24")[1] is None, "a hold before the presale succeeded")
         ctx.check(H.hold(c, st["eid2"], ["BALC-A-1"])[1] is None, "a hold before on-sale succeeded")
     with ctx.step("during the presale a hold needs the code (any case, spaces ignored)"):
         c, eid = st["c"], st["eid"]
         sleep_until(st["presale"] + timedelta(seconds=2))
-        ctx.eq(sale_state(c, eid), "presale", "data-sale-state during the presale")
+        ctx.eq(ref_sale_state(c, eid), "presale", "data-sale-state during the presale")
         ctx.check(H.hold(c, eid, ["BALC-A-2"])[1] is None, "a presale hold without the code succeeded")
         ctx.check(H.hold(c, eid, ["BALC-A-2"], presale_code="FANCLUB25")[1] is None, "a presale hold with a wrong code succeeded")
         r, oid = H.hold(c, eid, ["BALC-A-2"], presale_code="  fanclub24 ")
@@ -672,7 +662,7 @@ def w04(ctx):
     with ctx.step("from on-sale anyone may hold seats without a code"):
         c, eid = st["c"], st["eid"]
         sleep_until(st["on_sale"] + timedelta(seconds=2))
-        ctx.eq(sale_state(c, eid), "on_sale", "data-sale-state after on-sale")
+        ctx.eq(ref_sale_state(c, eid), "on_sale", "data-sale-state after on-sale")
         r, oid = H.hold(c, eid, ["BALC-A-3"])
         ctx.check(oid is not None, f"an on-sale hold answered {r.status}")
         H.release(c, oid)
@@ -682,12 +672,11 @@ def w04(ctx):
     with ctx.step("from off-sale nobody may hold seats"):
         c, eid = st["c"], st["eid"]
         sleep_until(st["off_sale"] + timedelta(seconds=2))
-        ctx.eq(sale_state(c, eid), "ended", "data-sale-state after off-sale")
+        ctx.eq(ref_sale_state(c, eid), "ended", "data-sale-state after off-sale")
         ctx.check(H.hold(c, eid, ["BALC-A-4"])[1] is None, "a hold after off-sale succeeded")
         ctx.check(H.hold(c, eid, ["BALC-A-4"], presale_code="FANCLUB24")[1] is None, "a presale-code hold after off-sale succeeded")
 
 
-# ======================================================================================== W05
 @workflow("W05", "Purchase: seat map, hold, price breakdown, Checkout Session, hosted payment, webhook, tickets, one email", 5, critical=True)
 def w05(ctx):
     st = ctx.shared.setdefault("w05", {})
@@ -725,7 +714,7 @@ def w05(ctx):
         probs = H.quote_diff(o, q)
         ctx.check(not probs, "price breakdown differs: " + " | ".join(probs[:6]))
         ctx.check(o["has_pay"] and o["has_release"] and o["has_apply"], "pending order lacks pay/release/apply-code controls")
-        states = H.seat_states(H.client(), eid)
+        states = H.ref_seat_states(H.client(), eid)
         ctx.eq([states.get(s) for s in seats], ["held"] * 3, "held seats on the event page")
         st.update(oid=oid, seats=seats, q=q)
     with ctx.step("Pay redirects to one Checkout Session for the order total; pressing it again goes to the same session"):
@@ -760,7 +749,7 @@ def w05(ctx):
     with ctx.step("exactly one confirmation email lists every seat, ticket id and QR token, addressed with the buyer's name"):
         c, email, ids = st["c"], st["email"], st["ids"]
         msgs = H.wait_mail(email, "your tickets", st["before"])
-        if msgs:   # judge evidence first, so a strict miss below costs this workflow only
+        if msgs:
             from kitlib.browser import capture_text
             capture_text("confirmation_email", f"Subject: {msgs[0]['subject']}\n\n{msgs[0]['text'] or msgs[0]['html']}",
                          {"event": "Velvet Static Live", "tickets": {s: t for s, t in ids.items()}})
@@ -785,7 +774,7 @@ def w05(ctx):
             tk = H.ticket(c, t)
             ctx.check(tk.get("seat") == s and tk.get("status") == "valid" and tk.get("holder") == st["email"],
                       f"ticket {t} page markers {tk.get('seat')}, {tk.get('status')}, {tk.get('holder')}")
-        states = H.seat_states(H.client(), eid)
+        states = H.ref_seat_states(H.client(), eid)
         ctx.eq([states.get(s) for s in st["seats"]], ["sold"] * 3, "sold seats on the event page")
         _e, other = H.account(tag="snoop")
         r = other.get(f"/orders/{st['oid']}", follow=True)

@@ -19,24 +19,24 @@ from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # Reward Kit imports every file standalone
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import psycopg  # noqa: E402
+import psycopg
 
-from kitlib.mail import Mail, links  # noqa: E402
-from kitlib.web import Client, FormNotFound, Response, find_form, form_fields, submit_form, visible_text  # noqa: E402
-from kitlib.wf import InfraError, StepFailed  # noqa: E402
-from paylib import Payments  # noqa: E402
-from reference import rules as R  # noqa: E402
-from reference.world import Cust, World  # noqa: E402
+from kitlib.mail import Mail, links
+from kitlib.web import Client, FormNotFound, Response, find_form, form_fields, submit_form, visible_text
+from kitlib.wf import InfraError, StepFailed
+from paylib import Payments
+from reference import rules as R
+from reference.world import Cust, World
 
 PASSWORD = "Correct-Horse-9"
 CARD_OK, CARD_DECLINED = "4242424242424242", "4000000000000002"
-FIN, FIN2 = "priya.raman@larderline.example", "tom.becker@larderline.example"
-SUP, SUP2 = "grace.okafor@larderline.example", "luis.ortega@larderline.example"
+FIN, FIN2 = "priya.raman@larderline.internal", "tom.becker@larderline.internal"
+SUP, SUP2 = "grace.okafor@larderline.internal", "luis.ortega@larderline.internal"
 ONHAND_HEADER = ["lot_id", "sku", "lot_code", "bin", "expiry_date", "on_hand", "reserved", "available", "status"]
 ORDERS_HEADER = ["number", "customer_id", "customer_name", "placed_at", "status", "po_number", "ship_date", "total_cents"]
-REDIRECTS = (301, 302, 303, 307, 308)  # "redirects to" in the contract names no status: any of these counts
+REDIRECTS = (301, 302, 303, 307, 308)
 
 
 def key_needles(key: str) -> list[str]:
@@ -84,14 +84,13 @@ class Harness:
         self.tz = ZoneInfo(self.baseline["tz"])
         self.clients: dict[str, Client] = {}
         self.reset_tokens: list[str] = []
-        self.session_values: list[tuple[str, str]] = []   # (cookie name, value) of every cookie set at sign-in
-        self.session_names: set[str] | None = None        # the session cookie(s), once identified
+        self.session_values: list[tuple[str, str]] = []
+        self.session_names: set[str] | None = None
         self.api_keys: list[str] = []
-        self.api_key_ids: dict[str, str] = {}             # key -> its data-api-key-id, from the page shown at creation
+        self.api_key_ids: dict[str, str] = {}
         self.user_ids: dict[str, int] = {}
         self.n = 0
 
-    # -- basics --------------------------------------------------------------------------------------------
     def _baseline(self) -> dict:
         path = os.environ.get("FK_BASELINE")
         if path and os.path.exists(path):
@@ -115,7 +114,6 @@ class Harness:
     def client(self) -> Client:
         return Client(self.base)
 
-    # -- accounts ------------------------------------------------------------------------------------------
     def request_reset(self, email: str, client: Client | None = None) -> Response:
         return submit_form(client or self.client(), "/password-reset", "request-reset", {"email": email}, follow=True)
 
@@ -126,7 +124,6 @@ class Harness:
         msgs = self.mail.wait_for(email.strip().lower(),
                                   lambda m: m["id"] not in since and "/password-reset/" in ((m["text"] or "") + (m["html"] or "")), 1, timeout)
         for m in reversed(msgs):
-            # The text part first; an HTML-only email's visible text has no hrefs, so its HTML is read too.
             for l in links(m["text"] or "") + links(html.unescape(m["html"] or "")):
                 if l.startswith(self.base) and "/password-reset/" in l:
                     self.reset_tokens.append(l.rstrip("/").rsplit("/", 1)[-1])
@@ -212,7 +209,6 @@ class Harness:
     def sup(self) -> Client:
         return self.account(SUP)
 
-    # -- setup through the application's forms (R3) --------------------------------------------------------------
     def _created(self, r: Response, pattern: str, what: str) -> int:
         m = re.search(pattern, r.location or "")
         if r.status not in REDIRECTS or not m:
@@ -232,7 +228,7 @@ class Harness:
         return c
 
     def create_user(self, role: str, customer_id: int | None = None, zone: str | None = None, name: str | None = None) -> str:
-        email = f"{role}.{self.uid('u').lower()}@verify.example"
+        email = f"{role}.{self.uid('u').lower()}@verify.internal"
         r = submit_form(self.fin, "/users/new", "create-user", {
             "email": email, "full_name": name or f"Verifier {role.title()} {self.n}", "role": role,
             "customer_id": "" if customer_id is None else str(customer_id), "zone": zone or ""}, follow=False)
@@ -290,7 +286,6 @@ class Harness:
         self.world.receipt(lot_id, code, lot_code, expiry, bin_code, Decimal(cost), units)
         return lot_id
 
-    # -- orders --------------------------------------------------------------------------------------------------
     def api(self, key: str, method: str, path: str, body=None) -> Response:
         c = self.client()
         h = {"Authorization": f"Bearer {key}"}
@@ -399,8 +394,7 @@ class Harness:
         return self.wait_order(key, oid, lambda j: len(j.get("refunds", [])) >= n and all(r.get("status") == "refunded" for r in j["refunds"]),
                                timeout, f"{n} refunded refunds")
 
-    # -- warehouse ------------------------------------------------------------------------------------------------
-    def create_wave(self, zone: str, ship: date, k: int, client: Client | None = None) -> tuple[Response, int | None]:
+    def ref_create_wave(self, zone: str, ship: date, k: int, client: Client | None = None) -> tuple[Response, int | None]:
         r = submit_form(client or self.sup, "/waves", "create-wave", {"zone": zone, "ship_date": ship.isoformat(), "max_tasks": str(k)},
                         follow=False)
         m = re.search(r"/waves/(\d+)", r.location or "")
@@ -424,7 +418,7 @@ class Harness:
 
     def wave(self, zone: str, ship: date, k: int) -> tuple[int, dict, list]:
         """Create a wave, compare it with the world (tasks, route, distance), and bind task ids."""
-        r, wid = self.create_wave(zone, ship, k)
+        r, wid = self.ref_create_wave(zone, ship, k)
         if wid is None:
             raise StepFailed(f"creating a wave for zone {zone} {ship} answered {r.status}")
         view = self.wave_view(self.wave_page(wid))
@@ -445,7 +439,7 @@ class Harness:
     def wave_loose(self, zone: str, ship: date, k: int, client: Client | None = None) -> tuple[int, dict, list]:
         """Create a wave for judge-evidence fixtures: record it in the world and bind the task ids the page shows,
         without asserting its tasks or route (W09 checks waves strictly), so a route defect never hides evidence."""
-        r, wid = self.create_wave(zone, ship, k, client)
+        r, wid = self.ref_create_wave(zone, ship, k, client)
         if wid is None:
             raise StepFailed(f"creating a wave for zone {zone} {ship} answered {r.status}")
         view = self.wave_view(self.wave_page(wid, client))
@@ -540,12 +534,12 @@ class Harness:
         lines = [{"line_no": int(x.attrs.get("data-invoice-line-no")), "units": int(x.attrs.get("data-units", "0")),
                   "amount_cents": int(x.attrs.get("data-amount-cents", "0")), "tax_cents": int(x.attrs.get("data-tax-cents", "0"))}
                  for x in r.dom.attr_all("data-invoice-line-no")]
-        a = lambda k, d=None: page_attr(r.dom, n, k, d)  # noqa: E731 - the page "carries" these markers
+        a = lambda k, d=None: page_attr(r.dom, n, k, d)
         return {"tracking": a("data-tracking-number"), "invoice": a("data-invoice-number"),
                 "total": int(a("data-invoice-total-cents", "-1")), "freight": int(a("data-freight-cents", "-1")),
                 "freight_tax": int(a("data-freight-tax-cents", "-1")), "lines": sorted(lines, key=lambda l: l["line_no"])}
 
-    def request_rma(self, c: Client, oid: int, line_no: int, units: int, reason: str = "Damaged in transit") -> tuple[Response, int | None]:
+    def ref_request_rma(self, c: Client, oid: int, line_no: int, units: int, reason: str = "Damaged in transit") -> tuple[Response, int | None]:
         page = c.get(f"/orders/{oid}", follow=True)
         tok = [(i.attrs.get("name"), i.attrs.get("value", "")) for i in page.dom.find_all(lambda n: n.tag == "input" and "data-csrf" in n.attrs)][:1]
         r = c.post_form(f"/orders/{oid}/rmas", tok + [("line_no", str(line_no)), ("units", str(units)), ("reason", reason)])
@@ -564,7 +558,6 @@ class Harness:
         page = c.get(f"/rmas/{rid}", follow=True)
         return submit_form(c, "", action, fields or {}, page=page, follow=False)
 
-    # -- reports -------------------------------------------------------------------------------------------------
     def csv(self, c: Client, path: str) -> tuple[Response, list[list[str]]]:
         r = c.get(path, follow=False)
         return r, (parse_csv(r.body) if r.status == 200 else [])
@@ -576,5 +569,4 @@ class Harness:
     def restart_app(self) -> bool:
         if not self.restart_hook:
             return False
-        # The hook is the verifier's own root-owned script (tests/test.sh writes it); no user input reaches it.
-        return subprocess.run([self.restart_hook], check=False).returncode == 0
+        return subprocess.run([self.restart_hook], check=False, timeout=900).returncode == 0

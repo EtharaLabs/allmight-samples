@@ -1,0 +1,95 @@
+Lotbook
+Elena Castellano · Owner
+Households
+Profile
+Sign out
+Tax year 2026
+
+Castellano household
+
+This tax year is not locked.
+
+SHORT-TERM GAINS
+$0.00
+LONG-TERM GAINS
+$0.00
+WASH-SALE LOSS DISALLOWED
+$0.00
+DIVIDENDS
+$0.00
+ADJUSTMENTS FOR EARLIER YEARS
+$1,067.77
+
+A tax year can be locked only once it has ended.
+
+Exports
+summary.csv — one row per security
+realized.csv — one row per sold lot
+Per security
+Symbol	Name	Short term	Long term	Disallowed	Dividends	Adj. short	Adj. long	Adj. dividends
+W21087201	W21 Holdings 1 USD	$0.00	$0.00	$0.00	$0.00	$0.00	$0.00	$32.85
+W21087202	W21 Holdings 2 EUR	$0.00	$0.00	$0.00	$0.00	$0.00	$0.00	$7.56
+W21087203	W21 Holdings 3 CAD	$0.00	$0.00	$0.00	$0.00	$0.00	$0.00	$29.45
+W21087204	W21 Holdings 4 USD	$0.00	$0.00	$0.00	$0.00	$36.55	$0.00	$0.00
+W21087210	W21 Holdings 10 USD	$0.00	$0.00	$0.00	$0.00	$36.55	$0.00	$0.00
+W21087213	W21 Holdings 13 USD	$0.00	$0.00	$0.00	$0.00	$91.36	-$0.01	$20.09
+W21087214	W21 Holdings 14 EUR	$0.00	$0.00	$0.00	$0.00	$0.00	$0.00	$33.29
+W21087215	W21 Holdings 15 CAD	$0.00	$0.00	$0.00	$0.00	$276.26	$42.33	$32.75
+W21087216	W21 Holdings 16 USD	$0.00	$0.00	$0.00	$0.00	$171.42	$41.13	$31.73
+W21087217	W21 Holdings 17 EUR	$0.00	$0.00	$0.00	$0.00	$0.00	$0.00	$10.75
+W21087218	W21 Holdings 18 CAD	$0.00	$0.00	$0.00	$0.00	$164.42	$5.40	$3.89
+Other years
+2026
+2025 · locked
+2024 · locked
+2023 · locked
+2022 · locked
+Lotbook — tax-lot tracker
+--- text around [data-year] ---
+Lotbook
+Elena Castellano · Owner
+Households
+Profile
+Sign out
+Tax year 2026
+
+Castellano household
+
+This tax year is not locked.
+
+SHORT-TERM GAINS
+$0.00
+LONG-TERM GAINS
+$0.00
+WASH-SALE LOSS DISALLOWED
+$0.00
+DIVIDENDS
+$0.00
+ADJUSTMENTS FOR EARLIER YEARS
+$1,067.77
+
+A tax year can be locked only once it has ended.
+
+Exports
+summary.csv — one row per security
+realized.csv — one row per sold lot
+Per security
+Symbol	Name	Short term	Long term	Disallowed	Dividends	Adj. short	Adj. long	Adj. dividends
+W21087201	W21 Holdings 1 USD	$0.00	$0.00	$0.00	$0.00	$0.00	$0.00	$32.85
+W21087202	W21 Holdings 2 EUR	$0.00	$0.00	$0.00	$0.00	$0.00	$0.00	$7.56
+W21087203	W21 Holdings 3 CAD	$0.00	$0.00	$0.00	$0.00	$0.00	$0.00	$29.45
+W21087204	W21 Holdings 4 USD	$0.00	$0.00	$0.00	$0.00	$36.55	$0.00	$0.00
+W21087210	W21 Holdings 10 USD	$0.00	$0.00	$0.00	$0.00	$36.55	$0.00	$0.00
+W21087213	W21 Holdings 13 USD	$0.00	$0.00	$0.00	$0.00	$91.36	-$0.01	$20.09
+W21087214	W21 Holdings 14 EUR	$0.00	$0.00	$0.00	$0.00	$0.00	$0.00	$33.29
+W21087215	W21 Holdings 15 CAD	$0.00	$0.00	$0.00	$0.00	$276.26	$42.33	$32.75
+W21087216	W21 Holdings 16 USD	$0.00	$0.00	$0.00	$0.00	$171.42	$41.13	$31.73
+W21087217	W21 Holdings 17 EUR	$0.00	$0.00	$0.00	$0.00	$0.00	$0.00	$10.75
+W21087218	W21 Holdings 18 CAD	$0.00	$0.00	$0.00	$0.00	$164.42	$5.40	$3.89
+Other years
+2026
+2025 · locked
+2024 · locked
+2023 · locked
+2022 · locked
+Lotbook — tax-lot tracker

@@ -1,0 +1,17 @@
+Subject: Appointment cancelled: 2026-12-14 07:15
+
+Hello Verifier Patient 9afe9a517,
+
+Your appointment has been cancelled.
+
+Clinic: Harborview Physio Honolulu (Kakaako)
+Clinician: Verifier Clinician 9afe9a510
+Appointment: Verifier visit 30+0 (V9AFE9A504)
+Date: 2026-12-14
+Time: 07:15 HST (local time at Harborview Physio Honolulu (Kakaako))
+
+Refund: $73.89 will be returned to the card you paid with.
+
+Harborview Physio
+http://127.0.0.1:20080
+

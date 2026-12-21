@@ -9,12 +9,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-SERVICE_FEE_PER_MILLE = 75          # 7.5 % of a ticket's face price
-TAX_PER_100K = 8875                 # 8.875 %
+SERVICE_FEE_PER_MILLE = 75
+TAX_PER_100K = 8875
 MAX_TICKETS_PER_BUYER = 6
 
 
-def half_up(num: int, den: int) -> int:
+def money_half_up(num: int, den: int) -> int:
     """round(num / den) with exact halves going up (num, den >= 0)."""
     if num < 0 or den <= 0:
         raise ValueError("half_up expects num >= 0 and den > 0")
@@ -22,7 +22,7 @@ def half_up(num: int, den: int) -> int:
 
 
 def service_fee(face: int) -> int:
-    return half_up(face * SERVICE_FEE_PER_MILLE, 1000)
+    return money_half_up(face * SERVICE_FEE_PER_MILLE, 1000)
 
 
 def allocate(total: int, weights: list[int]) -> list[int]:
@@ -41,17 +41,17 @@ def allocate(total: int, weights: list[int]) -> list[int]:
 
 
 @dataclass
-class Code:
+class DiscountCode:
     code: str
-    kind: str            # "percent" | "fixed"
-    value: int           # percent 1..100, or cents
+    kind: str
+    value: int
     min_subtotal: int = 0
     max_redemptions: int | None = None
 
 
 @dataclass
 class Line:
-    key: str             # seat label, e.g. "ORCH-C-12"
+    key: str
     face: int
     discount: int = 0
     service: int = 0
@@ -75,20 +75,20 @@ class Quote:
     codes: list[str] = field(default_factory=list)
 
 
-def quote(lines_in: list[tuple[str, int]], facility_fee: int, codes: list[Code] | tuple = ()) -> Quote:
+def quote(lines_in: list[tuple[str, int]], facility_fee: int, codes: list[DiscountCode] | tuple = ()) -> Quote:
     """lines_in: (seat label, face cents) in the order's seat order. codes: at most one percent and one fixed."""
     faces = [f for _, f in lines_in]
     sub = sum(faces)
     pct = [c for c in codes if c.kind == "percent"]
     fix = [c for c in codes if c.kind == "fixed"]
-    d1 = half_up(sub * pct[0].value, 100) if pct else 0
+    d1 = money_half_up(sub * pct[0].value, 100) if pct else 0
     d2 = min(fix[0].value, sub - d1) if fix else 0
     disc = d1 + d2
     d = allocate(disc, faces)
     s = [service_fee(f) for f in faces]
     base = [f - di + si for f, di, si in zip(faces, d, s)]
     taxable = sum(base)
-    tax = half_up(taxable * TAX_PER_100K, 100000)
+    tax = money_half_up(taxable * TAX_PER_100K, 100000)
     t = allocate(tax, base)
     lines = []
     for (key, f), di, si, ti in zip(lines_in, d, s, t):
@@ -101,10 +101,9 @@ def quote(lines_in: list[tuple[str, int]], facility_fee: int, codes: list[Code] 
 
 
 def refund_amount(ticket_total: int, percent: int) -> int:
-    return half_up(ticket_total * percent, 100)
+    return money_half_up(ticket_total * percent, 100)
 
 
-# ---- seat ordering ----------------------------------------------------------------------------------
 def seat_key(label: str) -> tuple:
     """'ORCH-C-12' -> ('ORCH', 'C', 12): section code, row letter, seat number (numeric)."""
     sec, row, num = label.rsplit("-", 2)
@@ -115,7 +114,6 @@ def sort_seats(labels):
     return sorted(labels, key=seat_key)
 
 
-# ---- approximate implementations (used only by gen_ties.py to pick discriminating cases) -------------
 def _approx_allocate(total: int, weights: list[int], mode: str) -> list[int]:
     import decimal
     import math
@@ -144,12 +142,12 @@ def approx_quote(lines_in, facility_fee, codes, mode: str) -> list[int]:
     sub = sum(faces)
     pct = [c for c in codes if c.kind == "percent"]
     fix = [c for c in codes if c.kind == "fixed"]
-    d1 = half_up(sub * pct[0].value, 100) if pct else 0
+    d1 = money_half_up(sub * pct[0].value, 100) if pct else 0
     d2 = min(fix[0].value, sub - d1) if fix else 0
     d = _approx_allocate(d1 + d2, faces, mode)
     s = [service_fee(f) for f in faces]
     base = [f - di + si for f, di, si in zip(faces, d, s)]
-    tax = half_up(sum(base) * TAX_PER_100K, 100000)
+    tax = money_half_up(sum(base) * TAX_PER_100K, 100000)
     t = _approx_allocate(tax, base, mode)
     return [f - di + si + facility_fee + ti for f, di, si, ti in zip(faces, d, s, t)]
 
@@ -172,15 +170,14 @@ def bankers_quote(lines_in, facility_fee, codes) -> list[int]:
 
 
 if __name__ == "__main__":
-    # The instruction's worked examples (R9 examples 1-4, R10 example 5).
     q = quote([("ORCH-C-11", 4000), ("ORCH-C-12", 2600)], 200)
     assert [l.total for l in q.lines] == [4882, 3243] and q.total == 8125, q
-    q = quote([("BALC-A-3", 3000), ("BALC-A-4", 3000), ("ORCH-B-7", 5000)], 150, [Code("SPRING20", "percent", 20)])
+    q = quote([("BALC-A-3", 3000), ("BALC-A-4", 3000), ("ORCH-B-7", 5000)], 150, [DiscountCode("SPRING20", "percent", 20)])
     assert [l.total for l in q.lines] == [3008, 3008, 4913] and q.total == 10929, q
     q = quote([("BALC-A-3", 3000), ("BALC-A-4", 3000), ("ORCH-B-7", 5000)], 150,
-              [Code("SPRING20", "percent", 20), Code("TAKE4", "fixed", 400)])
+              [DiscountCode("SPRING20", "percent", 20), DiscountCode("TAKE4", "fixed", 400)])
     assert [l.total for l in q.lines] == [2890, 2889, 4715] and q.total == 10494, q
     assert refund_amount(4715, 50) == 2358 and refund_amount(2890, 50) == 1445
-    q = quote([("FLOOR-A-1", 2000)], 100, [Code("BIG", "fixed", 2500)])
+    q = quote([("FLOOR-A-1", 2000)], 100, [DiscountCode("BIG", "fixed", 2500)])
     assert [(l.discount, l.service, l.tax, l.total) for l in q.lines] == [(2000, 150, 13, 263)], q
     print("worked examples reproduce")

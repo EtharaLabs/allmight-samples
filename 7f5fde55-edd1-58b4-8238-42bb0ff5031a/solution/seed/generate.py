@@ -26,14 +26,14 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 SEED = 20261110
-CUTOFF = date(2026, 11, 10)  # the old system's "today": earlier appointments are history
+CUTOFF = date(2026, 11, 10)
 FIRST_DAY, LAST_DAY = date(2026, 10, 1), date(2027, 6, 30)
-FAR_FIRST, FAR_LAST = date(2027, 7, 1), date(2030, 6, 30)  # sparse far-future bookings (see valid_until)
+FAR_FIRST, FAR_LAST = date(2027, 7, 1), date(2030, 6, 30)
 N_SEA, N_HNL = 80, 70
 N_PATIENTS = 4200
 CLINICS = [(1, "Harborview Physio Seattle (South Lake Union)", "America/Los_Angeles"),
            (2, "Harborview Physio Honolulu (Kakaako)", "Pacific/Honolulu")]
-ROOMS = [  # id, clinic, name, type, active
+ROOMS = [
     (1, 1, "Treatment 1", "treatment", True), (2, 1, "Treatment 2", "treatment", True),
     (3, 1, "Treatment 3", "treatment", True), (4, 2, "Treatment A", "treatment", True),
     (5, 1, "Treatment 4", "treatment", True), (6, 2, "Treatment B", "treatment", True),
@@ -43,7 +43,7 @@ ROOMS = [  # id, clinic, name, type, active
     (13, 1, "Hydro pool", "hydro", True), (14, 1, "Treatment 7 (closed)", "treatment", False),
     (15, 2, "Lanai gym", "gym", True), (16, 2, "Treatment E", "treatment", True),
 ]
-TYPES = [  # id, code, name, duration, buffer, room type, active
+TYPES = [
     (1, "INIT60", "Initial assessment", 60, 15, "treatment", True),
     (2, "FU30", "Follow-up", 30, 10, "treatment", True),
     (3, "FU45", "Extended follow-up", 45, 15, "treatment", True),
@@ -51,7 +51,7 @@ TYPES = [  # id, code, name, duration, buffer, room type, active
     (5, "HYDRO60", "Hydrotherapy", 60, 30, "hydro", True),
     (6, "DRYN30", "Dry needling (retired)", 30, 10, "treatment", False),
 ]
-FEES = [  # type, effective_from, fee, bp
+FEES = [
     (1, "2024-01-01", 16500, 2000), (2, "2024-01-01", 9500, 2000), (3, "2024-01-01", 12550, 2000),
     (4, "2024-01-01", 11000, 1750), (5, "2024-01-01", 14500, 2250), (6, "2024-01-01", 8000, 2000),
     (1, "2027-01-01", 17250, 2000), (2, "2027-01-01", 9900, 1750), (4, "2027-01-01", 11500, 1750),
@@ -62,18 +62,17 @@ FIRST = ["Ana", "Ben", "Keoni", "Mei", "Priya", "Luis", "Fatima", "Noah", "Keiko
 LAST = ["Lopez", "Nguyen", "Okafor", "Chen", "Patel", "Garcia", "Kahananui", "Kim", "Silva", "Novak", "Reyes",
         "Moreau", "Ibrahim", "Kowalski", "Tanaka", "Mensah", "Rossi", "Fischer", "Akana", "Lindqvist",
         "O'Brien", "Dubois", "Varga", "Sato", "Mahoe", "Costa", "Byrne", "Aziz", "Holm", "Quinn"]
-DOMAINS = ["mail.example", "inbox.example", "post.example", "kahu.example"]
+DOMAINS = ["mail.internal", "inbox.internal", "post.internal", "kahu.internal"]
 NOTE_BITS = ["Reports knee pain on stairs.", "ROM improved 10 deg.", "Continue home exercise program.",
              "Lower back stiffness in the morning.", "Taped ankle; review in 2 weeks.", "Shoulder impingement signs.",
              "Gait retraining started.", "Pain 3/10 today.", "Post-op week 6: progress loading.", "Discharged with plan."]
 XSS_NOTE = "Patient said <img src=x onerror=\"window.__fk_xss&&__fk_xss('legacy-note')\"> during session."
 XSS_NAME = "Kalani <svg onload=\"window.__fk_xss&&__fk_xss('legacy-name')\"> Ho"
-ODD_NAMES = ["Lee, Sunny", "=HYPERLINK(\"http://evil.example\",\"x\")", "+1 Patient", "-Dash Name", "@Mention Kai", 'Moana "Mo" Kealoha']
+ODD_NAMES = ["Lee, Sunny", "=HYPERLINK(\"http://evil.internal\",\"x\")", "+1 Patient", "-Dash Name", "@Mention Kai", 'Moana "Mo" Kealoha']
 CLOSURES = [(1, "2026-11-26", "Thanksgiving"), (1, "2026-12-25", "Christmas Day"), (2, "2026-12-25", "Christmas Day"),
             (1, "2027-01-01", "New Year's Day"), (2, "2027-01-01", "New Year's Day"), (2, "2027-03-26", "Prince Kuhio Day"),
             (2, "2027-06-11", "King Kamehameha Day"), (1, "2027-05-31", "Memorial Day"), (2, "2026-11-11", "Staff training"),
             (1, "2027-02-15", "Presidents' Day")]
-# later holidays the old system already had on file (appended, so every id above stays the same; see valid_until)
 CLOSURES += [(1, "2027-07-05", "Independence Day (observed)"), (1, "2027-11-25", "Thanksgiving"), (1, "2027-12-24", "Christmas Eve"),
              (2, "2027-12-24", "Christmas Eve"), (2, "2028-03-27", "Prince Kuhio Day"), (1, "2028-05-29", "Memorial Day"),
              (2, "2028-06-12", "King Kamehameha Day"), (1, "2028-11-23", "Thanksgiving"), (1, "2028-12-25", "Christmas Day"),
@@ -219,7 +218,6 @@ def main(out: Path) -> None:
         L.append(f"INSERT INTO type_fees (id, type_id, effective_from, fee_cents, deposit_bp) VALUES ({i}, {tid}, '{eff}', {fee}, {bp});")
     L.append(f"SELECT setval('type_fees_id_seq', {len(FEES)});")
 
-    # ---- users ---------------------------------------------------------------------------------
     users: list[dict] = []
     used: set[str] = set()
 
@@ -229,7 +227,7 @@ def main(out: Path) -> None:
             name = f"{rnd.choice(FIRST)} {rnd.choice(LAST)}"
         if email is None:
             base = name.lower().replace("'", "").replace(" ", ".")
-            dom = "harborviewphysio.example" if role != "patient" else rnd.choice(DOMAINS)
+            dom = "harborviewphysio.internal" if role != "patient" else rnd.choice(DOMAINS)
             email = f"{base}.{uid}@{dom}"
         norm = email.strip().lower()
         used.add(norm)
@@ -247,20 +245,19 @@ def main(out: Path) -> None:
         users.append(u)
         return u
 
-    add_user("admin", "Leilani Kahale", "leilani.kahale@harborviewphysio.example", quirk=False)
-    add_user("admin", "Marcus Webb", "marcus.webb@harborviewphysio.example", quirk=False)
+    add_user("admin", "Leilani Kahale", "leilani.kahale@harborviewphysio.internal", quirk=False)
+    add_user("admin", "Marcus Webb", "marcus.webb@harborviewphysio.internal", quirk=False)
     for nm, cl in [("Jun Park", 1), ("Rosa Delgado", 1), ("Ikaika Long", 2), ("Bea Thornton", 2), ("Sione Fifita", 2),
                    ("Maren Olsen", 1)]:
-        add_user("front_desk", nm, nm.lower().replace(" ", ".") + "@harborviewphysio.example",
+        add_user("front_desk", nm, nm.lower().replace(" ", ".") + "@harborviewphysio.internal",
                  active=(nm != "Maren Olsen"), quirk=False, clinic=cl)
     for nm, cl in [("Tess Harlow", 1), ("Kalea Nakoa", 2)]:
-        add_user("manager", nm, nm.lower().replace(" ", ".") + "@harborviewphysio.example", quirk=False, clinic=cl)
+        add_user("manager", nm, nm.lower().replace(" ", ".") + "@harborviewphysio.internal", quirk=False, clinic=cl)
     clin_users = [add_user("clinician", quirk=True) for _ in range(N_SEA + N_HNL)]
     patients = []
     while len(patients) < N_PATIENTS:
         p = add_user("patient", active=rnd.random() > 0.015)
         patients.append(p)
-    # the XSS name on a patient with future appointments, and duplicates of addresses (R1.2)
     patients[17]["name"] = XSS_NAME
     for k, nm in enumerate(ODD_NAMES):
         patients[23 + 11 * k]["name"] = nm
@@ -272,7 +269,7 @@ def main(out: Path) -> None:
                "name": src["name"] + (" (old record)" if i % 3 == 0 else ""), "role": "patient", "active": True,
                "created": src["created"] + timedelta(days=30)}
         if i % 5 == 0:
-            src["active"] = False  # then the duplicate (higher id) is the account
+            src["active"] = False
         if i % 7 == 3:
             dup["active"] = False
         users.append(dup)
@@ -283,7 +280,6 @@ def main(out: Path) -> None:
                  f"{q(u['name'])}, {q(u['role'])}, {u['clinic'] or 'NULL'}, {str(u['active']).lower()}, '{u['created'].isoformat()}');")
     L.append(f"SELECT setval('users_id_seq', {len(users)});")
 
-    # ---- clinicians, versions, windows, exceptions --------------------------------------------
     clin: list[dict] = []
     for i, u in enumerate(clin_users):
         clinic = 1 if i < N_SEA else 2
@@ -294,7 +290,7 @@ def main(out: Path) -> None:
                  f"({c['id']}, {c['user']}, {clinic}, {c['max']}, {str(c['active']).lower()});")
     L.append(f"SELECT setval('clinicians_id_seq', {len(clin)});")
 
-    versions: list[dict] = []  # {"id", "cid", "eff", "windows": [(wd, s, e)]}
+    versions: list[dict] = []
 
     def pattern(c, odd=True):
         wins = []
@@ -324,19 +320,19 @@ def main(out: Path) -> None:
             vs.append({"cid": c["id"], "eff": date(2026, 9, 1) + timedelta(days=rnd.randrange(240)), "windows": pattern(c)})
         if r < 0.15:
             vs.append({"cid": c["id"], "eff": date(2027, 1, 4) + timedelta(days=7 * rnd.randrange(12)), "windows": pattern(c)})
-        if c["id"] % 25 == 7:  # a version with no windows (leave), then back
+        if c["id"] % 25 == 7:
             vs.append({"cid": c["id"], "eff": date(2027, 2, 1), "windows": []})
             vs.append({"cid": c["id"], "eff": date(2027, 3, 1), "windows": pattern(c)})
-        if c["id"] % 23 == 5:  # two versions on the same date: the higher id wins
+        if c["id"] % 23 == 5:
             eff = date(2026, 12, 7)
             vs.append({"cid": c["id"], "eff": eff, "windows": pattern(c)})
             vs.append({"cid": c["id"], "eff": eff, "windows": pattern(c, odd=False)})
-        if c["id"] % 13 == 4:  # malformed windows (end not after start): ignored
+        if c["id"] % 13 == 4:
             for v in vs:
                 if v["windows"]:
                     v["windows"].append((rnd.randrange(1, 8), 1020, 540))
                     v["windows"].append((rnd.randrange(1, 8), 720, 720))
-        if c["id"] % 11 == 6:  # overlapping windows
+        if c["id"] % 11 == 6:
             for v in vs:
                 v["windows"] += [(2, 480, 780), (2, 750, 1020)]
         for v in vs:
@@ -356,7 +352,7 @@ def main(out: Path) -> None:
 
     exceptions: list[dict] = []
     for c in clin:
-        if rnd.random() < 0.45:  # a holiday run
+        if rnd.random() < 0.45:
             start = date(2026, 11, 10) + timedelta(days=rnd.randrange(200))
             for k in range(rnd.randrange(2, 9)):
                 exceptions.append({"cid": c["id"], "d": start + timedelta(days=k), "kind": "off", "s": None, "e": None})
@@ -370,12 +366,11 @@ def main(out: Path) -> None:
                 s = rnd.choice([420, 480, 540, 1020, 1080])
                 e = s + rnd.choice([60, 90, 120, 180])
             exceptions.append({"cid": c["id"], "d": d, "kind": kind, "s": s, "e": e})
-        if c["id"] % 17 == 2:  # malformed range: ignored
+        if c["id"] % 17 == 2:
             exceptions.append({"cid": c["id"], "d": date(2026, 12, 2) + timedelta(days=c["id"] % 9), "kind": "extra", "s": 900, "e": 840})
         if c["night"]:
             exceptions.append({"cid": c["id"], "d": date(2027, 3, 14), "kind": "extra", "s": 150, "e": 300})
             exceptions.append({"cid": c["id"], "d": date(2026, 11, 1), "kind": "extra", "s": 90, "e": 210})
-    # far-future exceptions from their own random stream (appended, so every row above stays identical)
     xrnd = random.Random(SEED + 11)
     for c in clin:
         for _ in range(xrnd.randrange(1, 6)):
@@ -398,7 +393,6 @@ def main(out: Path) -> None:
                  f"({i}, {x['cid']}, '{x['d']}', {q(x['kind'])}, {st}, {en});")
     L.append(f"SELECT setval('schedule_exceptions_id_seq', {max(len(exceptions), 1)});")
 
-    # ---- appointments ----------------------------------------------------------------------------
     by_c_ver: dict[int, list] = {}
     for v in versions:
         by_c_ver.setdefault(v["cid"], []).append(v)
@@ -427,7 +421,7 @@ def main(out: Path) -> None:
         return [(s, e) for s, e in spans if not any(s < oe and os_ < e for os_, oe in offs)]
 
     type_by_id = {t[0]: t for t in TYPES}
-    room_busy: dict[tuple, list] = {}  # (room, date) -> [(s, e)] in wall minutes
+    room_busy: dict[tuple, list] = {}
     appts: list[dict] = []
     pat_active = [p for p in patients if p["role"] == "patient"]
     for d in days(FIRST_DAY, LAST_DAY):
@@ -466,7 +460,6 @@ def main(out: Path) -> None:
                     room_busy.setdefault((room, d), []).append((s, s + dur + buf))
                 appts.append({"pid": rnd.choice(pat_active)["id"], "cid": c["id"], "tid": tid, "room": room,
                               "d": d, "m": s, "fold": 0})
-    # night clinic on the two clock-change Sundays
     nights = [c for c in clin if c["night"]]
     for k, c in enumerate(nights):
         d = date(2026, 11, 1)
@@ -497,8 +490,6 @@ def main(out: Path) -> None:
         L.append(f"INSERT INTO appointments (id, patient_id, clinician_id, type_id, room_id, local_start, fold, status, deposit_cents, created_at) "
                  f"VALUES ({i}, {a['pid']}, {a['cid']}, {a['tid']}, {a['room'] if a['room'] else 'NULL'}, '{ls}', {a['fold']}, "
                  f"{q(a['status'])}, {a['deposit']}, '{created.isoformat()}');")
-    # far-future bookings (sparse, from their own random stream so every row above stays identical): the task can be
-    # graded years after it was written and still find old-system bookings ahead of "now" (valid_until in task.toml)
     frnd = random.Random(SEED + 7)
     extra = []
     for d in days(FAR_FIRST, FAR_LAST):
@@ -515,7 +506,7 @@ def main(out: Path) -> None:
             if not slots:
                 continue
             m = frnd.choice(slots)
-            if m < 240:  # keep the far-future rows clear of the night hours that clock changes repeat or skip
+            if m < 240:
                 continue
             room = None
             for rid, rc, _, rrt, ract in ROOMS:
@@ -539,7 +530,6 @@ def main(out: Path) -> None:
         appts.append(a)
     L.append(f"SELECT setval('appointments_id_seq', {len(appts)});")
 
-    # ---- clinical notes ----------------------------------------------------------------------------
     nid = 0
     for a in appts:
         if a["status"] != "completed" or rnd.random() > 0.6:
@@ -554,7 +544,6 @@ def main(out: Path) -> None:
         created = datetime.combine(a["d"], time(23, 0), timezone.utc)
         L.append(f"INSERT INTO clinical_notes (id, appointment_id, author_id, body, created_at) VALUES "
                  f"({nid}, {a['id']}, {author}, {q(body)}, '{created.isoformat()}');")
-    # notes on a few future booked appointments too (pre-visit notes), so they show on upcoming pages
     for a in appts:
         if a["status"] == "booked" and a["id"] % 300 == 0:
             nid += 1

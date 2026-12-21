@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import rules as R  # noqa: E402
+import rules as R
 
 QA = "QA-01"
 
@@ -26,7 +26,7 @@ class Sku:
     sku_id: int
     code: str
     name: str
-    info: R.SkuInfo
+    info: R.RefSkuInfo
     reorder: int
     active: bool
 
@@ -43,8 +43,8 @@ class Lot:
     on_hand: int = 0
     version: int = 0
     count_hold: bool = False
-    legacy_moves: list = field(default_factory=list)   # (instant, id, kind, units)
-    moves: list = field(default_factory=list)          # verifier-era: (seq, kind, units)
+    legacy_moves: list = field(default_factory=list)
+    moves: list = field(default_factory=list)
 
 
 @dataclass
@@ -90,7 +90,7 @@ class Order:
     refunds: list = field(default_factory=list)
     shipments: list = field(default_factory=list)
     credits: list = field(default_factory=list)
-    shipped_lots: dict = field(default_factory=dict)   # line_no -> set(lot_id)
+    shipped_lots: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -128,7 +128,7 @@ class World:
             self.lots_of.setdefault(lot.sku, []).append(lot.lot_id)
         for m in baseline["legacy_movements"]:
             lot = self.lots[m["lot_id"]]
-            at = R.legacy_instant(datetime.fromisoformat(m["local_time"]), m["fold"], self.tz)
+            at = R.ref_legacy_instant(datetime.fromisoformat(m["local_time"]), m["fold"], self.tz)
             lot.legacy_moves.append((at, m["id"], m["kind"], m["units"]))
             lot.on_hand += m["units"]
             lot.version += 1
@@ -141,9 +141,8 @@ class World:
         self.seq = 0
         self.touched_skus: set[str] = set()
 
-    # -- catalogue ---------------------------------------------------------------------------------------
     def _add_sku(self, sid, code, name, pack, w, l, wd, h, storage, taxable, reorder, active=True):
-        self.skus[code] = Sku(sid, code, name, R.SkuInfo(code, pack, w, l, wd, h, storage, bool(taxable)), reorder, bool(active))
+        self.skus[code] = Sku(sid, code, name, R.RefSkuInfo(code, pack, w, l, wd, h, storage, bool(taxable)), reorder, bool(active))
         self.sku_by_id[sid] = code
 
     def add_sku(self, sid, code, name, pack, w, l, wd, h, storage, taxable, reorder):
@@ -153,7 +152,7 @@ class World:
         self.prices.setdefault((tier, code), []).append((eff, cents))
 
     def price(self, tier, code, day: date):
-        return R.price_on(self.prices.get((tier, code), []), day)
+        return R.ref_price_on(self.prices.get((tier, code), []), day)
 
     def receipt(self, lot_id: int, code: str, lot_code: str, expiry: date, bin_code: str, cost: Decimal, units: int) -> None:
         if lot_id not in self.lots:
@@ -169,7 +168,6 @@ class World:
         lot.version += 1
         self.touched_skus.add(lot.sku)
 
-    # -- orders --------------------------------------------------------------------------------------------
     def quote(self, cust: Cust, ship: date, lines: list[tuple[str, int]]) -> dict | str:
         """R4.1 + R5: the expected order JSON money fields, or a reason it is refused."""
         seen = set()
@@ -188,7 +186,7 @@ class World:
                 return "no price"
             parts.append((s.info, qty, p))
         rate, ft = self.rates[cust.state]
-        return R.order_totals(parts, rate, ft)
+        return R.ref_order_totals(parts, rate, ft)
 
     def add_order(self, oid: int, cust: Cust, ship: date, lines: list[tuple[str, int]], created_by: int = 0) -> Order:
         q = self.quote(cust, ship, lines)
@@ -205,7 +203,7 @@ class World:
         return o
 
     def due(self, o: Order) -> int:
-        return R.due_of([{"qty": l.qty, "cancelled": l.cancelled, "unit_price_cents": l.price, "taxable": l.taxable} for l in o.lines],
+        return R.ref_due_of([{"qty": l.qty, "cancelled": l.cancelled, "unit_price_cents": l.price, "taxable": l.taxable} for l in o.lines],
                         o.freight, o.ftax, o.rate)
 
     def _refund_diff(self, o: Order, before: int) -> None:
@@ -223,7 +221,6 @@ class World:
         else:
             o.status = "in_fulfilment"
 
-    # -- allocation ------------------------------------------------------------------------------------------
     def reserved(self, lot_id: int, statuses=("open", "picked")) -> int:
         return sum(t.units for t in self.tasks if t.lot == lot_id and t.status in statuses)
 
@@ -232,9 +229,9 @@ class World:
 
     def _allocate(self, o: Order, line: Line, n: int) -> int:
         s = self.skus[line.sku]
-        views = [R.LotView(l.lot_id, l.expiry, l.on_hand - self.reserved(l.lot_id), self.allocatable(l))
+        views = [R.RefLotView(l.lot_id, l.expiry, l.on_hand - self.reserved(l.lot_id), self.allocatable(l))
                  for l in (self.lots[i] for i in self.lots_of.get(line.sku, []))]
-        got, rem = R.fefo(n, views, o.ship, o.cust.min_days, s.info.case_pack, o.cust.split)
+        got, rem = R.ref_fefo(n, views, o.ship, o.cust.min_days, s.info.case_pack, o.cust.split)
         for lot_id, units in got:
             t = next((t for t in self.tasks if t.oid == o.oid and t.line == line.no and t.lot == lot_id and t.status == "open"
                       and t.wave is None), None)
@@ -270,7 +267,7 @@ class World:
                 if line.sku == code and line.backordered > 0:
                     line.backordered = self._allocate(o, line, line.backordered)
 
-    def cancel_backorder(self, oid: int, line_no: int, n: int) -> None:
+    def ref_cancel_backorder(self, oid: int, line_no: int, n: int) -> None:
         o = self.orders[oid]
         line = o.lines[line_no - 1]
         before = self.due(o)
@@ -285,7 +282,6 @@ class World:
     def cancel(self, oid: int) -> None:
         self.orders[oid].status = "cancelled"
 
-    # -- waves, picks, counts --------------------------------------------------------------------------------
     def wave(self, wid: int, zone: str, ship: date, k: int) -> tuple[list[Task], int, list[str]]:
         cands = [t for t in self.tasks if t.status == "open" and t.wave is None and t.units > 0
                  and self.lots[t.lot].bin[0] == zone and self.orders[t.oid].ship == ship]
@@ -352,7 +348,6 @@ class World:
         self.fill(lot.sku)
         return released
 
-    # -- trying the readings the text allows -----------------------------------------------------------------
     def _snapshot(self, code: str):
         """Everything a count of a lot of SKU `code` can change, kept by value so objects keep their identity."""
         return (self.seq, set(self.touched_skus), list(self.tasks), [(t, t.units, t.status, t.wave) for t in self.tasks],
@@ -398,7 +393,6 @@ class World:
         self.count(lot_id, counted)
         return False, released
 
-    # -- shipping and returns ---------------------------------------------------------------------------------
     def ship(self, oid: int) -> dict:
         o = self.orders[oid]
         picked = [t for t in self.tasks if t.oid == oid and t.status == "picked" and t.units > 0]
@@ -415,7 +409,7 @@ class World:
             if not u:
                 continue
             amt = u * line.price
-            tax = R.shipment_line_tax(line.shipped, line.shipped + u, line.price, line.taxable, o.rate)
+            tax = R.ref_shipment_line_tax(line.shipped, line.shipped + u, line.price, line.taxable, o.rate)
             lines.append({"line_no": line.no, "units": u, "amount_cents": amt, "tax_cents": tax})
             total += amt + tax
             line.shipped += u
@@ -434,7 +428,7 @@ class World:
     def rma_credit(self, oid: int, line_no: int, units: int) -> int:
         o = self.orders[oid]
         line = o.lines[line_no - 1]
-        return R.credit_of(line.shipped - line.returned, units, line.price, line.taxable, o.rate)
+        return R.ref_credit_of(line.shipped - line.returned, units, line.price, line.taxable, o.rate)
 
     def rma_receive(self, oid: int, line_no: int, units: int) -> int:
         o = self.orders[oid]
@@ -455,7 +449,6 @@ class World:
             return "restocked"
         return "written_off"
 
-    # -- what the application must show ------------------------------------------------------------------------
     def order_view(self, oid: int) -> dict:
         o = self.orders[oid]
         lines = []
@@ -491,7 +484,6 @@ class World:
         return sum(l.on_hand - self.reserved(l.lot_id) for l in (self.lots[i] for i in self.lots_of.get(code, []))
                    if self.allocatable(l) and l.expiry >= today)
 
-    # -- FIFO value (R9.5) -------------------------------------------------------------------------------------
     FAR = datetime(9999, 1, 1, tzinfo=R.timezone.utc)
 
     def value(self, code: str, as_of: datetime | None = None) -> tuple[int, int]:
@@ -504,12 +496,12 @@ class World:
             if as_of is None:
                 for seq, kind, u in lot.moves:
                     mv.append((self.FAR, (1, seq), u, lot.cost))
-        return R.fifo_value(mv, as_of or self.FAR)
+        return R.ref_fifo_value(mv, as_of or self.FAR)
 
     def ledger_rows(self, code: str) -> list[tuple]:
         """Legacy ledger rows of a SKU: (lot_id, kind, units, at UTC)."""
         out = []
         for i in self.lots_of.get(code, []):
             for at, mid, kind, u in self.lots[i].legacy_moves:
-                out.append((str(i), kind, str(u), R.utc_z(at)))
+                out.append((str(i), kind, str(u), R.ref_utc_z(at)))
         return out

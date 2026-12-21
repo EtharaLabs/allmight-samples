@@ -1,0 +1,131 @@
+Pickpath
+Home
+Orders
+New order
+API keys
+Avery Approver
+approver
+Sign out
+Order PP-000568
+Number
+PP-000568
+Company
+<img src=x onerror="window.__fk_xss&&__fk_xss('custname-img')">
+Status
+awaiting_approval
+Ship date
+2027-08-21
+PO number
+Notes
+Subtotal
+$29.70
+Tax
+$2.64
+Freight
+$13.80
+Freight tax
+$1.22
+Total
+$47.36
+Approval
+
+This order's total is $47.36, above your company's approval limit of $10.00. Approving it lets the buyer pay for it.
+
+Approve this order
+Cancel
+
+Cancelling this order stops it from being paid or picked.
+
+Cancel this order
+Lines
+Line 1 · VE5C231557
+
+Verifier item VE5C231557
+
+Ordered: 3
+Reserved: 0
+Shipped: 0
+Backordered: 0
+Cancelled: 0
+Returned: 0
+
+3 × $9.90 = $29.70, tax $2.64
+
+Refunds
+
+No refunds on this order.
+
+Shipments
+
+Nothing shipped yet.
+
+Returns
+
+No returns on this order.
+
+Credit notes
+
+No credit notes on this order.
+
+Larder & Line Provisions · Secaucus DC
+--- text around [data-action=approve-order] ---
+Order PP-000568
+Number
+PP-000568
+Company
+<img src=x onerror="window.__fk_xss&&__fk_xss('custname-img')">
+Status
+awaiting_approval
+Ship date
+2027-08-21
+PO number
+Notes
+Subtotal
+$29.70
+Tax
+$2.64
+Freight
+$13.80
+Freight tax
+$1.22
+Total
+$47.36
+Approval
+
+This order's total is $47.36, above your company's approval limit of $10.00. Approving it lets the buyer pay for it.
+
+Approve this order
+Cancel
+
+Cancelling this order stops it from being paid or picked.
+
+Cancel this order
+Lines
+Line 1 · VE5C231557
+
+Verifier item VE5C231557
+
+Ordered: 3
+Reserved: 0
+Shipped: 0
+Backordered: 0
+Cancelled: 0
+Returned: 0
+
+3 × $9.90 = $29.70, tax $2.64
+
+Refunds
+
+No refunds on this order.
+
+Shipments
+
+Nothing shipped yet.
+
+Returns
+
+No returns on this order.
+
+Credit notes
+
+No credit notes on this order.

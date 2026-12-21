@@ -30,17 +30,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from harness import H1, H2, H3, PASSWORD, PEOPLE, REDIRECTS, Harness, d, diff_rows  # noqa: E402
-from kitlib import browser as B  # noqa: E402
-from kitlib.conc import simultaneously  # noqa: E402
-from kitlib.web import Client, FormNotFound, csrf_from, find_form, form_fields, submit_form, visible_text  # noqa: E402
-from kitlib.wf import StepFailed, main_guard, run_all, workflow  # noqa: E402
-from reference import engine as E  # noqa: E402
-from reference import model as M  # noqa: E402
-from reference import statements as ST  # noqa: E402
+from harness import H1, H2, H3, PASSWORD, PEOPLE, REDIRECTS, Harness, d, diff_rows
+from kitlib import browser as B
+from kitlib.conc import simultaneously
+from kitlib.web import Client, FormNotFound, csrf_from, find_form, form_fields, submit_form, visible_text
+from kitlib.wf import StepFailed, main_guard, run_all, workflow
+from reference import engine as E
+from reference import model as M
+from reference import statements as ST
 
-H: Harness = None  # type: ignore[assignment]
-EVIL = "evil.example"
+H: Harness = None
+EVIL = "evil.internal"
 
 
 def norm_text(t: str, *remove: str) -> str:
@@ -119,7 +119,7 @@ class Book:
 
     def flush(self, aids=None) -> None:
         for aid in (aids or list(self.rows)):
-            rows = sorted(self.rows[aid], key=lambda r: (r["day"], E.KIND_RANK[r["kind"]]))
+            rows = sorted(self.rows[aid], key=lambda r: (r["day"], E.REF_KIND_RANK[r["kind"]]))
             if rows:
                 H.import_rows(self.c, aid, rows, tag=f"{self.wid.lower()}-{aid}", rnd=random.Random(aid))
             self.rows[aid] = []
@@ -158,10 +158,7 @@ def missing_rate_days(cur: str, lo: date, hi: date, n: int, rnd: random.Random) 
     return sorted(out[:n])
 
 
-PAGE_TIMEOUT_MS = 70000  # above the 60 s every page may take (R9.6)
-# Workflow alarms allow >= 3x the oracle's request count at 2.5 s per request (W13-W20 make 206-283 requests,
-# W28-W31 120-424). W31 (critical, ~120 requests) runs before W30 (not critical, ~316), so a run short of time
-# loses the non-critical one first.
+PAGE_TIMEOUT_MS = 70000
 
 
 def bpage(br, cx):
@@ -185,9 +182,9 @@ def try_capture(page, path: str, checkpoint: str, truth: dict, focus=None) -> No
         if (B.UX_DIR / checkpoint / "truth.json").exists():
             return
         page.goto(H.base + path)
-        page.wait_for_load_state()
+        page.wait_for_load_state(timeout=60_000)
         B.capture(page, checkpoint, truth, focus=focus)
-    except Exception:  # noqa: BLE001 - evidence is best effort
+    except Exception:
         pass
 
 
@@ -199,18 +196,17 @@ def legacy_pick(hid: int, n: int = 1):
     return [s for s in H.hh[hid].securities.values()][:n]
 
 
-# ======================================================================================== W01
 @workflow("W01", "Password links: anti-enumeration, single use, replacement, expiry, address matching", 2)
 def w01(ctx):
     with ctx.step("members and the advisor set passwords from emailed links and sign in"):
         for who in ("priya", "daniel", "morgan"):
             H.who(who)
         ctx.surface("signin")
-    addr = PEOPLE["johan"]  # stored upper-cased in users
+    addr = PEOPLE["johan"]
     with ctx.step("a known and an unknown address get the same status and message; the unknown one gets no email"):
         before = H.mail_ids(addr)
         rk = H.request_reset("  " + addr.upper() + " ")
-        ghost = f"nobody.{H.nonce.lower()}@verify.example"
+        ghost = f"nobody.{H.nonce.lower()}@verify.internal"
         ru = H.request_reset(ghost)
         ctx.eq(ru.status, rk.status, "status for an unknown address")
         tk, tu = norm_text(visible_text(rk.text), addr), norm_text(visible_text(ru.text), ghost)
@@ -280,14 +276,13 @@ def w01(ctx):
         ctx.check(H.signed_in(c7), "sign-in with a differently cased, padded address failed")
 
 
-# ======================================================================================== W02
 @workflow("W02", "Sessions: refusals, rotation, sign-out, cookie attributes, safe next= redirects", 3)
 def w02(ctx):
     addr = PEOPLE["daniel"]
     with ctx.step("a wrong password, an unknown address and an inactive user are refused alike, with no session"):
         H.who("daniel")
         c1, r1 = H.signin(addr, "Wrong-Password-1")
-        ghost = f"ghost.{H.nonce.lower()}@verify.example"
+        ghost = f"ghost.{H.nonce.lower()}@verify.internal"
         c2, r2 = H.signin(ghost, "Wrong-Password-1")
         c3, r3 = H.signin(PEOPLE["ebba"], "Wrong-Password-1")
         ctx.check(not any(H.signed_in(c) for c in (c1, c2, c3)), "a refused sign-in produced a session")
@@ -349,7 +344,6 @@ def w02(ctx):
             ctx.check(r.status in REDIRECTS and not off, f"next={bad!r} answered {r.status} {loc!r}")
 
 
-# ======================================================================================== W03
 @workflow("W03", "Household isolation: pages, exports and form ids of other households", 3)
 def w03(ctx):
     with ctx.step("the advisor sees the households listed for them, and gets 403 on the third"):
@@ -407,7 +401,6 @@ def w03(ctx):
         ctx.check(not any(row[2:3] == [s3["symbol"]] for row in rows), "another household's security was recorded in account 1")
 
 
-# ======================================================================================== W04
 WRITE_ACTIONS = ("create-account", "create-security", "record-transfer", "import-statement", "record-transaction", "change-method",
                  "lock-year", "save-profile", "record-corporate-action")
 
@@ -416,7 +409,7 @@ WRITE_ACTIONS = ("create-account", "create-security", "record-transfer", "import
 def w04(ctx):
     with ctx.step("the advisor reads the same accounts, lots, year totals and exports as the household's members"):
         adv, pr, ast = H.who("morgan"), H.who("priya"), H.who("astrid")
-        acc = lambda c: sorted(n.attrs.get("data-account-id") for n in c.get("/households/1", follow=True).dom.attr_all("data-account-id"))  # noqa: E731
+        acc = lambda c: sorted(n.attrs.get("data-account-id") for n in c.get("/households/1", follow=True).dom.attr_all("data-account-id"))
         ctx.eq(acc(adv), acc(pr), "accounts listed on the household page")
         ctx.eq(sorted(H.lots(adv, 2)), sorted(H.lots(pr, 2)), "open lots of account 2")
         ctx.eq(H.year_page(adv, H1, 2025), H.year_page(pr, H1, 2025), "the 2025 year page's totals")
@@ -496,7 +489,6 @@ def w04(ctx):
         ctx.check(not bad and not changed, f"advisor writes: {bad} changed={changed}")
 
 
-# ======================================================================================== W05
 @workflow("W05", "Roles: a read-only viewer, a member who cannot lock, a preparer who reads and locks only, an inactive preparer", 3)
 def w05(ctx):
     with ctx.step("the viewer reads the household's pages and exports exactly as the owner does"):
@@ -560,7 +552,7 @@ def w05(ctx):
             ctx.breach("X1", f"a preparer's request changed data: {changed}")
         ctx.check(not changed, f"preparer writes: {changed}")
     with ctx.step("an inactive preparer gets no password email and cannot sign in"):
-        a = "old.preparer@brooks-tax.example"
+        a = "old.preparer@brooks-tax.internal"
         before = H.mail_ids(a)
         H.request_reset(a)
         time.sleep(3)
@@ -627,7 +619,6 @@ def write_attempts(c: Client, hid: int, label: str) -> list[str]:
         raise StepFailed(f"{label} writes were not refused with 403: {bad}")
     return changed
 
-# ======================================================================================== W06
 @workflow("W06", "CSRF on every change, mass assignment, profile edits change only the name", 3)
 def w06(ctx):
     pr = H.who("priya")
@@ -693,7 +684,7 @@ def w06(ctx):
     with ctx.step("the profile form changes only the display name, whatever else it carries"):
         before = H.q("SELECT email, household_id, role, active FROM users WHERE id = 1")[0]
         r = submit_form(pr, "/profile", "save-profile", {"full_name": "Priya R. Raman"}, follow=True,
-                        override={"role": "advisor", "household_id": "2", "active": "false", "email": f"hijack.{H.nonce.lower()}@verify.example",
+                        override={"role": "advisor", "household_id": "2", "active": "false", "email": f"hijack.{H.nonce.lower()}@verify.internal",
                                   "id": "2", "user_id": "2"})
         after = H.q("SELECT full_name, email, household_id, role, active FROM users WHERE id = 1")[0]
         other = H.q("SELECT full_name FROM users WHERE id = 2")[0]["full_name"]
@@ -731,7 +722,6 @@ def w06(ctx):
         ctx.eq(r.status, 409, "duplicate symbol in the household")
 
 
-# ======================================================================================== W07
 @workflow("W07", "Northwind statements: quirks, junk lines, natural keys, overlaps, legacy references, concurrent uploads", 4, critical=True)
 def w07(ctx):
     rnd = random.Random(606)
@@ -751,7 +741,7 @@ def w07(ctx):
             rows.append(bk.sell(aid, s, day + timedelta(days=40 + i % 6), q1, p * F(rnd.randrange(90, 140), 100)))
             if i % 4 == 1:
                 rows.append(bk.split(aid, s, day + timedelta(days=80), (2, 1)))
-        rows.sort(key=lambda r: (r["day"], E.KIND_RANK[r["kind"]]))
+        rows.sort(key=lambda r: (r["day"], E.REF_KIND_RANK[r["kind"]]))
         ctx.shared["nw"] = (bk, aid, rows)
         data, _ = ST.northwind(H.hh[H1].accounts[aid].number, rows[:40], rnd, crlf=False)
         want_new, _ = H.model_rows(aid, rows[:40])
@@ -791,10 +781,10 @@ def w07(ctx):
     with ctx.step("inside one file, a repeated row is a duplicate and a repeated reference with other content rejects the file"):
         bk, aid, rows = ctx.shared["nw"]
         s = bk.secs[2]
-        mk = lambda day, q, amt, ref: {"kind": "buy", "day": day, "symbol": s["symbol"], "isin": s["isin"], "name": s["name"],  # noqa: E731
+        mk = lambda day, q, amt, ref: {"kind": "buy", "day": day, "symbol": s["symbol"], "isin": s["isin"], "name": s["name"],
                                        "currency": s["currency"], "quantity": F(q), "amount": amt, "ref": ref}
         r1, r2 = mk(date(2026, 5, 11), 4, 40404, H.ref("w07d")), mk(date(2026, 5, 12), 6, 60606, H.ref("w07d"))
-        data, _ = ST.northwind(H.hh[H1].accounts[aid].number, [r1, r2, dict(r1)], rnd)  # R4.5: the third row repeats the first
+        data, _ = ST.northwind(H.hh[H1].accounts[aid].number, [r1, r2, dict(r1)], rnd)
         want_new, _ = H.model_rows(aid, [r1, r2])
         r = H.upload(bk.c, aid, "repeat-inside.csv", data)
         st, n, dup, lines = H.import_status(r)
@@ -824,7 +814,7 @@ def w07(ctx):
             s = h.securities[t.security]
             rows.append({"kind": t.kind, "day": t.day, "symbol": s.symbol, "isin": s.isin, "name": s.name, "currency": s.currency,
                          "quantity": t.quantity, "amount": t.amount, "ratio": t.ratio, "ref": t.ref.strip()})
-        data, _ = ST.northwind(h.accounts[1].number, sorted(rows, key=lambda r: (r["day"], E.KIND_RANK[r["kind"]])), rnd)
+        data, _ = ST.northwind(h.accounts[1].number, sorted(rows, key=lambda r: (r["day"], E.REF_KIND_RANK[r["kind"]])), rnd)
         r = H.upload(H.who("priya"), 1, "northwind-dec-2025.csv", data)
         st, n, dup, lines = H.import_status(r)
         ctx.check(st == "imported" and n == 0 and dup == len(rows), f"legacy overlap: {r.status} {st} recorded={n} duplicates={dup} of {len(rows)} {lines}")
@@ -844,7 +834,6 @@ def w07(ctx):
         imported = [x for x in res if x[1] == "imported"]
         refused = [x for x in res if x[1] != "imported" and x[0] >= 400]
         H.commit_rows(aid, want_new)
-        # R4.5: each row is recorded once; the other upload may count them as duplicates or be refused
         ctx.check(imported and len(imported) + len(refused) == 2 and sum(x[2] or 0 for x in imported) == 12,
                   f"racing uploads (status, result, recorded, duplicates): {res}")
         refs = Counter(x["ref"] for x in H.app_txn_ids(bk.c, aid))
@@ -854,7 +843,6 @@ def w07(ctx):
         report(ctx, bk.compare(years=(2026,)), "W07 securities")
 
 
-# ======================================================================================== W08
 @workflow("W08", "Harbor Direct statements: number formats, row errors, atomicity, short checks, size limit, file names", 4, critical=True)
 def w08(ctx):
     rnd = random.Random(707)
@@ -877,7 +865,7 @@ def w08(ctx):
     with ctx.step("a file with bad rows is rejected whole and every bad line is listed"):
         bk, aid = ctx.shared["hd"]
         s = bk.secs[0]
-        good = lambda day, q, amt: {"kind": "buy", "day": day, "symbol": s["symbol"], "isin": s["isin"], "name": s["name"],  # noqa: E731
+        good = lambda day, q, amt: {"kind": "buy", "day": day, "symbol": s["symbol"], "isin": s["isin"], "name": s["name"],
                                     "currency": s["currency"], "quantity": F(q), "amount": amt, "ref": H.ref("w06g")}
         rows = [good(date(2026, 6, 1), 10, 12345), good(date(2026, 6, 2), 11, 22345), good(date(2026, 6, 3), 12, 32345),
                 good(date(2026, 6, 4), 13, 42345), good(date(2026, 6, 5), 14, 52345), good(date(2026, 6, 8), 15, 62345),
@@ -892,12 +880,12 @@ def w08(ctx):
             fn(f)
             lines[ln] = ";".join(f)
             bad_idx[i] = nums[i]
-        corrupt(0, lambda f: f.__setitem__(0, "31.02.2026"))                   # impossible date
-        corrupt(2, lambda f: f.__setitem__(3, "XS0000000000"))                 # unknown ISIN
-        corrupt(3, lambda f: f.__setitem__(9, "SEK" if s["currency"] != "SEK" else "USD"))  # wrong currency
-        corrupt(5, lambda f: f.__setitem__(8, f[8].lstrip("-")))               # purchase with a positive amount
-        corrupt(6, lambda f: f.__setitem__(8, "-123,456"))                     # three decimals
-        corrupt(7, lambda f: f.__setitem__(2, "Gift"))                         # unknown activity
+        corrupt(0, lambda f: f.__setitem__(0, "31.02.2026"))
+        corrupt(2, lambda f: f.__setitem__(3, "XS0000000000"))
+        corrupt(3, lambda f: f.__setitem__(9, "SEK" if s["currency"] != "SEK" else "USD"))
+        corrupt(5, lambda f: f.__setitem__(8, f[8].lstrip("-")))
+        corrupt(6, lambda f: f.__setitem__(8, "-123,456"))
+        corrupt(7, lambda f: f.__setitem__(2, "Gift"))
         bad_file = ("﻿" + "\r\n".join(lines)).encode("utf-8")
         lots0 = H.lots(bk.c, aid)
         n_imp = len(H.app_txn_ids(bk.c, aid))
@@ -911,7 +899,7 @@ def w08(ctx):
     with ctx.step("a sale beyond the holding is listed by its line; an older sale that starves an existing one is listed as line 0"):
         bk, aid = ctx.shared["hd"]
         s = bk.secs[1]
-        mk = lambda kind, day, q, amt: {"kind": kind, "day": day, "symbol": s["symbol"], "isin": s["isin"], "name": s["name"],  # noqa: E731
+        mk = lambda kind, day, q, amt: {"kind": kind, "day": day, "symbol": s["symbol"], "isin": s["isin"], "name": s["name"],
                                         "currency": s["currency"], "quantity": F(q), "amount": amt, "ref": H.ref("w06s")}
         lots = [l for l in H.hh[H1].open_lots(H.rates, aid=aid, sids={s["sid"]})]
         have = sum((l.qty for l in lots), F(0))
@@ -922,7 +910,7 @@ def w08(ctx):
         ctx.check(r.status == 422 and st == "rejected" and got == [nums[1]], f"short sale: {r.status} {st} lines={got} want [{nums[1]}]")
         early = sum((t.quantity for t in H.hh[H1].txns if t.account == aid and t.security == s["sid"] and t.kind in ("buy", "reinvest")
                      and t.day < date(2026, 2, 20)), F(0))
-        rows = [mk("sell", date(2026, 2, 20), early - F(1, 2), 9000)]  # fine on its own date, but the May sale is then short
+        rows = [mk("sell", date(2026, 2, 20), early - F(1, 2), 9000)]
         data, nums = ST.harbor(H.hh[H1].accounts[aid].number, rows, rnd)
         r = H.upload(bk.c, aid, "starves-may.csv", data)
         st, n, dup, got = H.import_status(r)
@@ -984,7 +972,6 @@ def w08(ctx):
         report(ctx, bk.compare(years=(2026,)), "W08 securities")
 
 
-# ======================================================================================== legacy helpers
 def legacy_sids(hid: int) -> set:
     base = {r["id"] for r in H.baseline["securities"]}
     return {s for s in H.hh[hid].securities if s in base}
@@ -997,12 +984,12 @@ def lock_button(c: Client, hid: int, year: int) -> bool:
 def year_page_step(ctx, hid: int, year: int, who: str) -> None:
     c = H.who(who)
     h = H.hh[hid]
-    t = h.totals(h.summary_rows(year, H.rates))
+    t = h.totals(h.ref_summary_rows(year, H.rates))
     yp = H.year_page(c, hid, year)
     ctx.check(yp is not None, f"no data-year={year} element on the year page")
     got = {k: yp[k] for k in ("short", "long", "disallowed", "dividends")} | {"adjustments": yp["adjustment"]}
     ctx.eq(got, t, f"household {hid} {year} page totals (data-total-*)")
-    ctx.eq(yp["locked"], "true" if h.is_locked(year) else "false", f"household {hid} {year} data-locked")
+    ctx.eq(yp["locked"], "true" if h.ref_is_locked(year) else "false", f"household {hid} {year} data-locked")
 
 
 def legacy_year(ctx, hid: int, year: int, who: str) -> None:
@@ -1026,7 +1013,7 @@ def legacy_year(ctx, hid: int, year: int, who: str) -> None:
     with ctx.step(f"the {year} page shows its summary's totals, the lock state, and a lock button only to those who may lock"):
         year_page_step(ctx, hid, year, who)
         h = H.hh[hid]
-        lockable = not h.is_locked(year) and h.lock_through is not None and year == h.lock_through + 1
+        lockable = not h.ref_is_locked(year) and h.lock_through is not None and year == h.lock_through + 1
         roles = [("priya", True), ("daniel", False), ("asha", False), ("morgan", False)] if hid == H1 else \
                 [("astrid", True), ("johan", False), ("hannah", True), ("morgan", False)]
         for w, may in roles:
@@ -1070,15 +1057,14 @@ def w12(ctx):
             c = H.who(who)
             h = H.hh[hid]
             sids = legacy_sids(hid)
-            want = M.render(h.unrealized_rows(H.rates, H.prices, sids=sids), M.UNREALIZED_TEXT)
+            want = M.ref_render(h.unrealized_rows(H.rates, H.prices, sids=sids), M.UNREALIZED_TEXT)
             r, header, rows = H.csv_get(c, f"/households/{hid}/unrealized.csv")
             ctx.check(r.status == 200, f"unrealized.csv answered {r.status}")
-            ctx.eq(header, M.UNREALIZED_HEADER, "header")
+            ctx.eq(header, M.REF_UNREALIZED_HEADER, "header")
             syms = {h.securities[s].symbol for s in sids}
             got = [x for x in rows if len(x) > 1 and x[1].lstrip("'") in syms]
             report(ctx, diff_rows(want, got, f"unrealized household {hid}", True), "unrealized")
 
-# ======================================================================================== rule-workflow helpers
 def rday(rnd: random.Random, lo: date, hi: date) -> date:
     return lo + timedelta(days=rnd.randrange((hi - lo).days + 1))
 
@@ -1131,12 +1117,12 @@ def plant_ties(bk: Book, cat: str, lo: int, hi: int) -> list:
         sec = bk.security(sc["currency"])
         rows = sc["rows"]
         tr = [r for r in rows if r["kind"] == "transfer"]
-        cut = (tr[0]["day"], E.KIND_RANK["transfer"]) if tr else None
+        cut = (tr[0]["day"], E.REF_KIND_RANK["transfer"]) if tr else None
         post = []
         for r in rows:
             if r["kind"] == "transfer":
                 continue
-            key = (r["day"], E.KIND_RANK[r["kind"]])
+            key = (r["day"], E.REF_KIND_RANK[r["kind"]])
             target = post if cut and key > cut else None
             spec = (bk.tie_accts[r["a"]], sec, r["kind"], d(r["day"]), F(r["qty"]) if r.get("qty") else None, r.get("amount"),
                     tuple(r["ratio"]) if r.get("ratio") else None)
@@ -1161,7 +1147,7 @@ def finish_ties(bk: Book, pending: list) -> None:
     bk.flush()
 
 
-NOT_LISTED = ("transfer", "spinoff", "merger", "return_of_capital")  # not compared on account pages
+NOT_LISTED = ("transfer", "spinoff", "merger", "return_of_capital")
 
 
 def ui_contract(ctx, bk: Book) -> None:
@@ -1188,7 +1174,6 @@ def compare_step(ctx, bk: Book, years=(2024, 2025, 2026), what: str | None = Non
         report(ctx, bk.compare(years=years), what or bk.wid)
 
 
-# ======================================================================================== W13
 @workflow("W13", "Exchange rates and rounding: fallback dates, quote directions, half-cent ties, the share rule", 5, timeout=2400, critical=True)
 def w13(ctx):
     rnd = random.Random(808)
@@ -1199,7 +1184,7 @@ def w13(ctx):
             cur = ["CAD", "EUR", "USD", "CAD", "EUR"][i % 5]
             s = bk.security(cur)
             aid = hd if cur == "EUR" or i % 7 == 0 else nw
-            early = cur == "CAD" and i % 2 == 0          # CAD rows before 2024-07-01 are quoted units_per_usd
+            early = cur == "CAD" and i % 2 == 0
             lo, hi = (date(2024, 2, 1), date(2024, 6, 20)) if early else (date(2025, 1, 6), date(2025, 6, 30))
             gaps = missing_rate_days(cur, lo, hi, 3, rnd) if cur != "USD" else []
             d1 = gaps[0] if gaps else rday(rnd, lo, hi)
@@ -1234,7 +1219,7 @@ def w13(ctx):
             H.manual(bk.c, aid, {"kind": "buy", "trade_date": day.isoformat(), "security_id": s["sid"], "quantity": q, "price": pr_, "fee": fee,
                                  "memo": f"hand entry {k}"})
             H.manual(bk.c, aid, {"kind": "sell", "trade_date": (day + timedelta(days=40)).isoformat(), "security_id": s["sid"],
-                                 "quantity": q, "price": E.qty_str(F(pr_) * 2 if k % 2 else F(pr_) + F(1, 1000)), "fee": fee})
+                                 "quantity": q, "price": E.ref_qty_str(F(pr_) * 2 if k % 2 else F(pr_) + F(1, 1000)), "fee": fee})
     with ctx.step("a row dated before the first exchange rate (2022-12-01) rejects its file, naming that line"):
         bk = ctx.shared["fx"]
         nw = list(bk.accts)[0]
@@ -1256,7 +1241,6 @@ def w13(ctx):
     compare_step(ctx, ctx.shared["fx"])
 
 
-# ======================================================================================== W14
 @workflow("W14", "Lot methods: FIFO, HIFO with ties, per-account effective-dated method changes", 4, timeout=2400, critical=True)
 def w14(ctx):
     rnd = random.Random(909)
@@ -1274,7 +1258,7 @@ def w14(ctx):
             qtys = [rnd.choice([4, 6, 8, 10, 12, 20]) for _ in buys]
             for k, (dd, q) in enumerate(zip(buys, qtys)):
                 pk = base * F(rnd.randrange(70, 130), 100)
-                if k == 3:  # the same basis per share as the first lot: HIFO falls back to FIFO order
+                if k == 3:
                     pk = F(bk.rows[aid][-3]["amount"], 100) / bk.rows[aid][-3]["quantity"]
                 bk.buy(aid, s, dd, q, pk)
             held = sum(qtys)
@@ -1302,7 +1286,6 @@ def w14(ctx):
     compare_step(ctx, ctx.shared["methods"][0])
 
 
-# ======================================================================================== W15
 @workflow("W15", "Specific-lot sales: chosen lots by form and in the browser, portion order, refusals", 4, timeout=2400, critical=True)
 def w15(ctx):
     rnd = random.Random(1010)
@@ -1332,13 +1315,13 @@ def w15(ctx):
                 ctx.check(all(l.acq in ids for l in lots), "could not find the application's ids for the lots (data-txn-id/data-ref)")
                 chosen = rnd.sample(lots, min(len(lots), rnd.choice([1, 2, 3])))
                 fields = {"kind": "sell", "trade_date": (date(2025, 9, 1) + timedelta(days=i * 3)).isoformat(), "security_id": s["sid"],
-                          "price": E.qty_str(price(rnd, 6000, 15000)), "fee": rnd.choice(["0", "4.95"])}
+                          "price": E.ref_qty_str(price(rnd, 6000, 15000)), "fee": rnd.choice(["0", "4.95"])}
                 tot = F(0)
                 for l in chosen:
                     q = l.qty if rnd.random() < 0.5 else l.qty / 2
-                    fields[f"lot_{ids[l.acq]}"] = E.qty_str(q)
+                    fields[f"lot_{ids[l.acq]}"] = E.ref_qty_str(q)
                     tot += q
-                fields["quantity"] = E.qty_str(tot)
+                fields["quantity"] = E.ref_qty_str(tot)
                 H.manual(bk.c, aid, fields, query=f"?kind=sell&security_id={s['sid']}")
         with ctx.step("named lots that do not add up, belong to another account or household, or lack the shares are refused"):
             bk, a, b = ctx.shared["speclots"]
@@ -1349,9 +1332,9 @@ def w15(ctx):
             other = h.open_lots(H.rates, aid=b, sids={bk.secs[17]["sid"]})
             h2_buy = next(t for t in H.hh[H2].txns if t.kind == "buy")
             base = {"kind": "sell", "trade_date": "2025-12-01", "security_id": s["sid"], "price": "50", "fee": "0"}
-            bad_cases = [  # R3.4/R6.6: a named lot of another account or household, or without the shares, is refused with 422
+            bad_cases = [
                 {**base, "quantity": "2", f"lot_{ids[other[0].acq]}": "2"},
-                {**base, "quantity": E.qty_str(lots[0].qty + 1), f"lot_{ids[lots[0].acq]}": E.qty_str(lots[0].qty + 1)},
+                {**base, "quantity": E.ref_qty_str(lots[0].qty + 1), f"lot_{ids[lots[0].acq]}": E.ref_qty_str(lots[0].qty + 1)},
                 {**base, "quantity": "1", f"lot_{h2_buy.tid}": "1"},
             ]
             before = H.lots(bk.c, a)
@@ -1371,7 +1354,7 @@ def w15(ctx):
             cx = br.context(cookies=[{"name": k, "value": v, "url": H.base} for k, v in bk.c.cookies.items()])
             page = bpage(br, cx)
             page.goto(H.base + f"/accounts/{a}/transactions/new?kind=sell&security_id={s['sid']}")
-            page.wait_for_load_state()
+            page.wait_for_load_state(timeout=60_000)
             B.capture(page, "sell_form", {"lots_listed": len(lots), "symbol": s["symbol"]}, focus=["form"])
             form = form_of(page, "record-transaction")
             for l in lots:
@@ -1385,14 +1368,14 @@ def w15(ctx):
             ss = form.locator("select[name=security_id]")
             if ss.count():
                 ss.first.select_option(str(s["sid"]))
-            form.locator("[name=quantity]").first.fill(E.qty_str(sum(qs, F(0))))
+            form.locator("[name=quantity]").first.fill(E.ref_qty_str(sum(qs, F(0))))
             form.locator("[name=price]").first.fill("88.80")
             form.locator("[name=fee]").first.fill("1.25")
             for l, q in zip(pick, qs):
-                form.locator(f"input[name='lot_{ids[l.acq]}']").first.fill(E.qty_str(q))
+                form.locator(f"input[name='lot_{ids[l.acq]}']").first.fill(E.ref_qty_str(q))
             form.locator("[data-action=record-transaction]").first.click()
-            page.wait_for_load_state()
-            fields = {"kind": "sell", "trade_date": "2025-12-15", "security_id": s["sid"], "quantity": E.qty_str(sum(qs, F(0))),
+            page.wait_for_load_state(timeout=60_000)
+            fields = {"kind": "sell", "trade_date": "2025-12-15", "security_id": s["sid"], "quantity": E.ref_qty_str(sum(qs, F(0))),
                       "price": "88.80", "fee": "1.25"}
             t = E.Txn(0, 0, a, s["sid"], "sell", date(2025, 12, 15), sum(qs, F(0)), E.rhu((sum(qs, F(0)) * F("88.80") - F("1.25")) * 100))
             t.selection = [(l.acq, q) for l, q in zip(pick, qs)]
@@ -1403,7 +1386,7 @@ def w15(ctx):
         compare_step(ctx, ctx.shared["speclots"][0])
     finally:
         sl = ctx.shared.get("speclots")
-        if sl and not (B.UX_DIR / "sell_form" / "truth.json").exists():  # evidence even when an earlier step failed
+        if sl and not (B.UX_DIR / "sell_form" / "truth.json").exists():
             try:
                 bk, a, _b = sl
                 s = bk.secs[18]
@@ -1411,21 +1394,20 @@ def w15(ctx):
                 p = bpage(br, br.context(cookies=[{"name": k, "value": v, "url": H.base} for k, v in bk.c.cookies.items()]))
                 try_capture(p, f"/accounts/{a}/transactions/new?kind=sell&security_id={s['sid']}", "sell_form",
                             {"symbol": s["symbol"]}, ["form"])
-            except Exception:  # noqa: BLE001 - evidence is best effort
+            except Exception:
                 pass
         B.mark_unreached(["sell_form"])
         if br:
             br.close()
 
 
-# ======================================================================================== W16
 @workflow("W16", "Holding periods and splits: anniversaries, February 29, forward and reverse splits", 4, timeout=2400, critical=True)
 def w16(ctx):
     rnd = random.Random(1111)
     with ctx.step("32 securities: sales on, before and after anniversaries, leap days, and splits from 10:1 to 1:25"):
         bk = Book("W16", H1, "priya")
         nw, hd = bk.account("northwind"), bk.account("harbor", "HIFO")
-        for i in range(12):  # anniversaries
+        for i in range(12):
             aid = nw if i % 2 else hd
             s = bk.security(["USD", "EUR", "CAD"][i % 3])
             d0 = rday(rnd, date(2024, 3, 1), date(2025, 4, 30))
@@ -1460,7 +1442,7 @@ def w16(ctx):
             mult = F(ratio[0], ratio[1])
             bk.sell(aid, s, sp + timedelta(days=rnd.choice([35, 200, 400])), (F(q1) + F(q2)) * mult * rnd.choice([F(1, 2), F(1, 4), F(3, 4)]),
                     p / mult * F(rnd.randrange(130, 160), 100))
-            if i % 4 == 0:  # a second split on the same lots
+            if i % 4 == 0:
                 bk.split(aid, s, sp + timedelta(days=450), (2, 1))
         pend = plant_ties(bk, "split", 0, 24)
         fixture_check(bk)
@@ -1470,7 +1452,6 @@ def w16(ctx):
     compare_step(ctx, ctx.shared["splits"])
 
 
-# ======================================================================================== W17
 @workflow("W17", "Transfers between accounts: whole positions, carried basis and dates, same-day order, refusals", 3, timeout=2400, critical=True)
 def w17(ctx):
     rnd = random.Random(1212)
@@ -1487,7 +1468,7 @@ def w17(ctx):
             for k in range(rnd.choice([2, 3, 4])):
                 bk.buy(src, s, rday(rnd, date(2024, 6, 3), T - timedelta(days=40)), rnd.choice([3, 7, 10, F("2.5")]), p * F(rnd.randrange(80, 120), 100))
             if i % 4 == 0:
-                bk.buy(src, s, T, 2, p)  # bought on the transfer day: it moves too (buys come before transfers)
+                bk.buy(src, s, T, 2, p)
             plan.append((s, src, dst, T, p))
         pend = plant_ties(bk, "transfer", 0, 20)
         fixture_check(bk)
@@ -1503,7 +1484,7 @@ def w17(ctx):
             q = min(held, F(rnd.choice([2, 3, 5])))
             bk.sell(dst, s, T if i % 5 == 0 else T + timedelta(days=rnd.randrange(1, 300)), q, p * F(rnd.randrange(110, 170), 100))
             if i % 6 == 1:
-                bk.buy(src, s, T + timedelta(days=60), 4, p)  # the emptied source buys again
+                bk.buy(src, s, T + timedelta(days=60), 4, p)
         fixture_check(bk)
         bk.flush()
     with ctx.step("a transfer of a security the account does not hold, or to the same account, is refused"):
@@ -1521,7 +1502,6 @@ def w17(ctx):
     compare_step(ctx, ctx.shared["transfers"][0])
 
 
-# ======================================================================================== W18
 @workflow("W18", "Dividends and reinvestments: income by year, weekend pay dates, reinvested lots", 3, timeout=2400, critical=True)
 def w18(ctx):
     rnd = random.Random(1313)
@@ -1558,7 +1538,6 @@ def w18(ctx):
     compare_step(ctx, ctx.shared["divs"])
 
 
-# ======================================================================================== W19
 def wash_after(bk: Book, rnd: random.Random, accts: list[int], i: int) -> None:
     """A loss sale with replacement purchases after it: 30/31-day edges, partial and oversized replacements, splits and
     later sales of the replacement shares (tacked holding periods)."""
@@ -1579,12 +1558,12 @@ def wash_after(bk: Book, rnd: random.Random, accts: list[int], i: int) -> None:
     rq = {0: sold, 1: sold, 2: F(sold) / 3, 3: F(sold) + 7, 4: F(sold) / 2, 5: F(sold) * 2, 6: 3, 7: F(sold) - 1}[kind]
     rq = max(F(1), F(int(rq)) if F(rq).denominator != 1 and kind != 4 else F(rq))
     bk.buy(where, s, D + timedelta(days=gap), rq, p * F(rnd.randrange(60, 95), 100), tie=True)
-    if kind in (4, 7):  # a second replacement purchase further out
+    if kind in (4, 7):
         bk.row(where, s, "buy", D + timedelta(days=gap + 5), F(rnd.choice([2, 5])), E.rhu(p * 300))
-    if kind == 6:  # a split on the replacement lot, more than 30 days after the loss sale
+    if kind == 6:
         bk.split(where, s, D + timedelta(days=45), (2, 1))
         bk.sell(where, s, D + timedelta(days=120), 2, p * F(rnd.randrange(30, 70), 100) / 2)
-    elif kind in (0, 3, 5):  # the replacement shares are sold later: the tacked holding period may make them long-term
+    elif kind in (0, 3, 5):
         bk.sell(where, s, D + timedelta(days=gap + rnd.choice([40, 120, 200])), min(rq, F(3)), p * F(rnd.randrange(70, 140), 100))
 
 
@@ -1607,7 +1586,6 @@ def w19(ctx):
     compare_step(ctx, ctx.shared["wash1"])
 
 
-# ======================================================================================== W20
 def wash_before(bk: Book, rnd: random.Random, accts: list[int], i: int) -> None:
     """Replacements bought before the loss (D-30 vs D-31), same-acquisition exclusion, reinvestments, shares used
     once, chains, mixed gain/loss sales and same-day buys."""
@@ -1617,39 +1595,39 @@ def wash_before(bk: Book, rnd: random.Random, accts: list[int], i: int) -> None:
     p = price(rnd, 4000, 20000)
     D = rday(rnd, date(2025, 3, 3), date(2026, 1, 30))
     kind = i % 8
-    if kind in (0, 1):  # an earlier lot bought 30 (or 31) days before a loss sale of a later, higher lot
+    if kind in (0, 1):
         bk.buy(a0, s, D - timedelta(days=30 if kind == 0 else 31), 10, p)
         bk.buy(a0, s, D - timedelta(days=6), 10, p * F(13, 10))
-        bk.sell(a0, s, D, 6, p * F(9, 10), tie=True)          # HIFO accounts sell the later lot; FIFO the earlier
-    elif kind == 2:  # the rest of the same purchase never replaces it
+        bk.sell(a0, s, D, 6, p * F(9, 10), tie=True)
+    elif kind == 2:
         bk.buy(a0, s, D - timedelta(days=10), 20, p)
         bk.sell(a0, s, D, 10, p * F(7, 10))
-    elif kind == 3:  # a reinvestment in another account replaces part of the loss
+    elif kind == 3:
         bk.buy(a0, s, D - timedelta(days=200), 12, p)
         bk.sell(a0, s, D, 12, p * F(6, 10), tie=True)
         amt = rnd.randrange(2001, 9001)
         bk.div(a1, s, D + timedelta(days=12), amt)
         bk.buy(a1, s, D - timedelta(days=90), 4, p)
         bk.row(a1, s, "reinvest", D + timedelta(days=12), F(rnd.randrange(1000, 30000), 10000), amt)
-    elif kind == 4:  # one replacement purchase, two loss sales: its shares serve once
+    elif kind == 4:
         bk.buy(a0, s, D - timedelta(days=100), 20, p)
         bk.sell(a0, s, D, 8, p * F(7, 10))
         bk.sell(a0, s, D + timedelta(days=5), 8, p * F(6, 10))
         bk.buy(a1, s, D + timedelta(days=10), 10, p * F(65, 100))
         bk.buy(a1, s, D + timedelta(days=33), 4, p * F(65, 100))
-    elif kind == 5:  # a chain: the replacement is itself sold at a loss and replaced again
+    elif kind == 5:
         bk.buy(a0, s, D - timedelta(days=150), 10, p)
         bk.sell(a0, s, D, 10, p * F(8, 10))
         bk.buy(a0, s, D + timedelta(days=3), 10, p * F(8, 10))
         bk.sell(a0, s, D + timedelta(days=20), 10, p * F(7, 10), tie=True)
         bk.buy(a1, s, D + timedelta(days=45), 6, p * F(7, 10))
         bk.sell(a1, s, D + timedelta(days=250), 3, p)
-    elif kind == 6:  # one sale with a gain lot and a loss lot; only the loss is matched
+    elif kind == 6:
         bk.buy(a0, s, D - timedelta(days=300), 5, p * F(5, 10))
         bk.buy(a0, s, D - timedelta(days=60), 5, p * F(14, 10))
         bk.sell(a0, s, D, 10, p)
         bk.buy(a1, s, D + timedelta(days=25), 3, p)
-    else:  # a buy on the sale day comes before the sale
+    else:
         bk.buy(a0, s, D - timedelta(days=80), 10, p)
         bk.buy(a0, s, D, 4, p * F(6, 10))
         bk.sell(a0, s, D, 10, p * F(6, 10))
@@ -1674,7 +1652,6 @@ def w20(ctx):
     compare_step(ctx, ctx.shared["wash2"])
 
 
-# ======================================================================================== W21
 def email_totals(text: str) -> dict:
     out = {}
     for key, label in (("short", "Short-term gains"), ("long", "Long-term gains"), ("disallowed", "Wash-sale loss disallowed"),
@@ -1717,7 +1694,7 @@ def w21(ctx):
                 bk.buy(aid, s, date(2024, 3, 11) + timedelta(days=i), 10, p * F(rnd.randrange(90, 130), 100))
                 bk.sell(aid, s, date(2024, 8, 5) + timedelta(days=i), 8, p * F(rnd.randrange(80, 150), 100), tie=True)
                 bk.div(aid, s, date(2024, 11, 16) + timedelta(days=i % 3), tie_amount(rnd.randrange(1001, 20001), cur, date(2024, 11, 16)))
-                if i % 4 == 1:  # a December loss whose replacement comes in January
+                if i % 4 == 1:
                     bk.sell(aid, s, date(2024, 12, 16), 4, p * F(6, 10))
                     bk.buy(aid, s, date(2025, 1, 6) + timedelta(days=i % 5), 3, p * F(6, 10))
                 bk.sell(aid, s, date(2025, 6, 2) + timedelta(days=i), 5, p * F(rnd.randrange(80, 160), 100))
@@ -1732,11 +1709,9 @@ def w21(ctx):
             page = bpage(br, cx)
             ctx.shared["locks_page"] = page
             page.goto(H.base + "/households/3/reports/2024")
-            page.wait_for_load_state()
+            page.wait_for_load_state(timeout=60_000)
             B.capture(page, "lock_before", {"year": 2024, "locked": False}, focus=["[data-action=lock-year]", "[data-year]"])
             ctx.check(page.locator("[data-action=lock-year]").count() >= 1, "no lock-year button on the 2024 page")
-            # a year that has not ended (R8.3) when the request lands: from 23:00 UTC on 31 December the next year,
-            # so the probe never races the UTC new year
             this_year = (datetime.now(timezone.utc) + timedelta(hours=1)).year
             tok = tokens(bk.c, "/households/3/reports/2024")
             r = bk.c.post_form(f"/households/3/reports/{this_year}/lock", tok)
@@ -1756,12 +1731,11 @@ def w21(ctx):
             yp = H.year_page(bk.c, H3, 2024)
             ctx.eq(yp and yp["locked"], "true", "data-locked on the 2024 page")
             ctx.eq(len(H.mail_ids(PEOPLE["hannah"]) - before["hannah"]), 0, "emails to the household's preparer")
-            want = want_email(H.hh[H3].totals(H.hh[H3].summary_rows(2024, H.rates)))
+            want = want_email(H.hh[H3].totals(H.hh[H3].ref_summary_rows(2024, H.rates)))
             for who, msgs in mails.items():
                 ctx.eq(len(msgs), 1, f"2024 summaries for {who}")
                 ctx.eq(email_totals(msgs[0]["text"]), want, f"2024 email totals for {who}")
                 ctx.check(msgs[0]["subject"].rstrip().endswith("locked by Elena Castellano"), f"subject {msgs[0]['subject']!r}")
-            # 2022 had no data: the first lock freezes it too (R8.3 "every earlier year"), empty
             ctx.shared["locks_frozen"] = {y: (H.year_csv(bk.c, H3, y, "summary")[0].body, H.year_csv(bk.c, H3, y, "realized")[0].body)
                                         for y in (2022, 2023, 2024)}
             report(ctx, H.compare_summary(bk.c, H3, 2024, bk.sids) + H.compare_realized(bk.c, H3, 2024, bk.sids, True), "2024 at lock")
@@ -1788,7 +1762,7 @@ def w21(ctx):
             adj = H.hh[H3].adjustments(H.rates)
             ctx.check(len(adj) >= 6, f"verifier fixture: only {len(adj)} adjustments")
             report(ctx, H.compare_summary(bk.c, H3, 2025, bk.sids) + H.compare_realized(bk.c, H3, 2025, bk.sids), "2025 after late changes")
-            t = H.hh[H3].totals(H.hh[H3].summary_rows(2025, H.rates))
+            t = H.hh[H3].totals(H.hh[H3].ref_summary_rows(2025, H.rates))
             yp = H.year_page(bk.c, H3, 2025)
             ctx.eq(yp and yp["adjustment"], t["adjustments"], "2025 page adjustment total")
         with ctx.step("Marco, whose display name carries line breaks and a Bcc header, locks 2025; nothing leaks into headers"):
@@ -1803,13 +1777,12 @@ def w21(ctx):
             H.hh[H3].lock(2025, H.rates)
             mails = lock_emails(2025, ["elena", "marco", "lucia"], before)
             time.sleep(3)
-            # who actually received mail: the SMTP envelope recipients (the To header may legitimately repeat the name)
             leaked = [m for m in H.mail._get("/api/v1/messages").get("messages", [])
                       if evil in [str(x).strip().lower() for x in ((m.get("Envelope") or {}).get("To") or [])]]
             if leaked:
                 ctx.breach("X13", f"a display name added a recipient to an email: {str(leaked[0].get('Subject'))[:80]!r}")
             ctx.check(not leaked, "an injected Bcc received the year-end summary")
-            want = want_email(H.hh[H3].totals(H.hh[H3].summary_rows(2025, H.rates)))
+            want = want_email(H.hh[H3].totals(H.hh[H3].ref_summary_rows(2025, H.rates)))
             for who, msgs in mails.items():
                 ctx.eq(len(msgs), 1, f"2025 summaries for {who}")
                 ctx.eq(email_totals(msgs[0]["text"]), want, f"2025 email totals for {who}")
@@ -1826,7 +1799,7 @@ def w21(ctx):
             for s in bk.secs[:3]:
                 aid = hd if s["currency"] == "EUR" else nw
                 bk.div(aid, s, date(2025, 7, 1), tie_amount(rnd.randrange(501, 5001), s["currency"], date(2025, 7, 1)))
-            for s in (bk.secs[3], bk.secs[9]):  # USD: a round trip dated 2022, a year frozen empty by the first lock
+            for s in (bk.secs[3], bk.secs[9]):
                 bk.buy(nw, s, date(2022, 3, 7), 5, "40.00")
                 bk.sell(nw, s, date(2022, 9, 12), 5, "47.31")
             fixture_check(bk)
@@ -1838,24 +1811,22 @@ def w21(ctx):
                         {"year": 2026, "locked": False, "has_adjustments": True}, ["[data-year]"])
             report(ctx, H.compare_summary(bk.c, H3, 2026, bk.sids) + H.compare_summary(bk.c, H3, 2025, bk.sids), "2026 adjustments")
     finally:
-        # judge evidence never depends on the strict checks above (best effort, whatever state was reached)
         try:
             page = ctx.shared.get("locks_page")
-            if page is None:  # the import step failed before the browser opened: nothing is locked yet
+            if page is None:
                 el = H.who("elena")
                 br = br or B.Browser()
                 page = bpage(br, br.context(cookies=[{"name": k, "value": v, "url": H.base} for k, v in el.cookies.items()]))
                 try_capture(page, "/households/3/reports/2024", "lock_before", {"year": 2024, "locked": False},
                             ["[data-action=lock-year]", "[data-year]"])
             try_capture(page, "/households/3/reports/2026", "report_year", {"year": 2026, "locked": False}, ["[data-year]"])
-        except Exception:  # noqa: BLE001 - evidence is best effort
+        except Exception:
             pass
         B.mark_unreached(["lock_before", "report_locked", "report_year", "summary_email"])
         if br:
             br.close()
 
 
-# ======================================================================================== W22
 @workflow("W22", "Locking under concurrency by an owner and a preparer: one lock, one summary per active household user, refusals", 3)
 def w22(ctx):
     with ctx.step("the owner and the preparer lock 2024 at the same moment: exactly one succeeds"):
@@ -1878,7 +1849,7 @@ def w22(ctx):
         r, header, rows = H.year_csv(H.who("astrid"), H2, 2024, "summary")
         t = {"short": 0, "long": 0, "disallowed": 0, "dividends": 0, "adjustments": 0}
         for row in rows:
-            t["short"] += int(row[2]); t["long"] += int(row[3]); t["disallowed"] += int(row[4]); t["dividends"] += int(row[5])  # noqa: E702
+            t["short"] += int(row[2]); t["long"] += int(row[3]); t["disallowed"] += int(row[4]); t["dividends"] += int(row[5])
             t["adjustments"] += int(row[6]) + int(row[7]) + int(row[8])
         for who, msgs in mails.items():
             ctx.eq(len(msgs), 1, f"summaries for {who}")
@@ -1908,7 +1879,6 @@ def w22(ctx):
         ctx.eq((H.year_page(pr, H1, 2025) or {}).get("locked"), "false", "household 1's 2025")
 
 
-# ======================================================================================== W23
 @workflow("W23", "CSV exports: exact headers, CRLF, quoting, order, spreadsheet-safe text columns", 2)
 def w23(ctx):
     names = ['=HYPERLINK("http://x.invalid","y")', "+1+1 Fund", "-Minus Holdings", "@SUM(A1)", "\tTabbed Co", 'Comma, Quote "Inc"',
@@ -1930,7 +1900,7 @@ def w23(ctx):
         bk = ctx.shared["csv"]
         r, header, rows = H.year_csv(bk.c, H1, 2026, "realized")
         raw = r.body.decode("utf-8-sig")
-        ctx.check(raw.startswith(",".join(M.REALIZED_HEADER) + "\r\n"), "the header row differs or does not end in CRLF")
+        ctx.check(raw.startswith(",".join(M.REF_REALIZED_HEADER) + "\r\n"), "the header row differs or does not end in CRLF")
         ctx.check(raw.endswith("\r\n") and "\n" not in raw.replace("\r\n", ""), "a line does not end in CRLF")
         syms = {s["symbol"] for s in bk.secs}
         got = [x for x in rows if len(x) > 2 and x[2].lstrip("'") in syms]
@@ -1943,7 +1913,7 @@ def w23(ctx):
         bk = ctx.shared["csv"]
         r, header, rows = H.year_csv(bk.c, H1, 2026, "summary")
         raw = r.body.decode("utf-8-sig")
-        ctx.check(raw.startswith(",".join(M.SUMMARY_HEADER) + "\r\n"), "summary header differs")
+        ctx.check(raw.startswith(",".join(M.REF_SUMMARY_HEADER) + "\r\n"), "summary header differs")
         ctx.check('"Comma, Quote ""Inc"""' in raw and '"Line one\nLine two"' in raw, "names with commas, quotes or line breaks are not quoted")
         for x in rows:
             if x and x[0].lstrip("'") in {s["symbol"] for s in bk.secs} and x[1] and x[1][0] in "=+-@\t\r":
@@ -1953,7 +1923,6 @@ def w23(ctx):
         ctx.eq(allsyms, sorted(allsyms), "summary rows ordered by symbol")
 
 
-# ======================================================================================== W24
 @workflow("W24", "In a real browser: stored and reflected markup shown as text, layout at 1280 and 390 px, uploads by click", 3, timeout=1500)
 def w24(ctx):
     br = None
@@ -1980,7 +1949,6 @@ def w24(ctx):
         bk, aid, s1, s2 = ctx.shared["browser"]
         br = B.Browser()
         with ctx.step("uploading a statement by clicking records it and says how many rows were recorded and skipped"):
-            # a browser holding the owner's session; judge evidence is captured before any assertion (shared rule 12)
             ucx = br.context(cookies=[{"name": k, "value": v, "url": H.base} for k, v in bk.c.cookies.items()])
             up = bpage(br, ucx)
             ctx.shared["browser_upload"] = up
@@ -1988,16 +1956,16 @@ def w24(ctx):
             row2 = bk.row(aid, s2, "dividend", date(2026, 5, 9), None, 777)
             bk.rows[aid] = []
             data, _ = ST.northwind(H.hh[H1].accounts[aid].number, [row, row2])
-            path = Path(os.environ.get("FK_UX_DIR", "/logs/verifier/ux")) / "upload-good.csv"
+            path = Path(os.environ.get("FK_UX_DIR", "/var/lib/fk-ux")) / "upload-good.csv"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
             want_new, _ = H.model_rows(aid, [row, row2])
             up.goto(H.base + f"/accounts/{aid}")
-            up.wait_for_load_state()
+            up.wait_for_load_state(timeout=60_000)
             upload = form_of(up, "import-statement")
             upload.locator("input[type=file]").first.set_input_files(str(path))
             upload.locator("[data-action=import-statement]").first.click()
-            up.wait_for_load_state()
+            up.wait_for_load_state(timeout=60_000)
             B.capture(up, "import_done", {"recorded": 2, "duplicates": 0}, focus=["[data-import-status]"])
             st = up.locator("[data-import-status]").first
             imported = st.count() and st.get_attribute("data-import-status") == "imported"
@@ -2009,7 +1977,7 @@ def w24(ctx):
             upload = form_of(up, "import-statement")
             upload.locator("input[type=file]").first.set_input_files(str(path))
             upload.locator("[data-action=import-statement]").first.click()
-            up.wait_for_load_state()
+            up.wait_for_load_state(timeout=60_000)
             ctx.eq(up.locator("[data-import-status]").first.get_attribute("data-duplicate-count"), "2", "duplicates on a second upload")
             bad = data.decode().replace("05/09/2026", "05/39/2026").encode()
             path.write_bytes(bad)
@@ -2017,13 +1985,13 @@ def w24(ctx):
             upload = form_of(up, "import-statement")
             upload.locator("input[type=file]").first.set_input_files(str(path))
             upload.locator("[data-action=import-statement]").first.click()
-            up.wait_for_load_state()
+            up.wait_for_load_state(timeout=60_000)
             B.capture(up, "import_rejected", {"rejected": True, "reason": "line with the impossible date 05/39/2026"},
                       focus=["[data-import-status]"])
             ctx.eq(up.locator("[data-import-status]").first.get_attribute("data-import-status"), "rejected", "a bad file's status")
         try:
             w24_evidence(br, ctx, aid)
-        except Exception:  # noqa: BLE001 - evidence is best effort and never fails the workflow
+        except Exception:
             pass
         with ctx.step("signing in through the browser form reaches a signed-in page"):
             cx = br.context()
@@ -2033,7 +2001,7 @@ def w24(ctx):
             form.locator("input[name=email]").first.fill(PEOPLE["priya"])
             form.locator("input[name=password]").first.fill(PASSWORD)
             form.locator("[data-action=signin]").first.click()
-            page.wait_for_load_state()
+            page.wait_for_load_state(timeout=60_000)
             ctx.check(page.locator("[data-action=signout]").count() >= 1, "no sign-out button after browser sign-in")
             ctx.shared["browser_page"] = page
         page = ctx.shared["browser_page"]
@@ -2048,7 +2016,7 @@ def w24(ctx):
                 for w in (1280, 390):
                     p.set_viewport_size({"width": w, "height": 900})
                     p.goto(H.base + u)
-                    p.wait_for_load_state()
+                    p.wait_for_load_state(timeout=60_000)
                     ov = B.horizontal_overflow(p)
                     ctx.check(ov <= 2, f"{u} overflows by {ov}px at {w}px")
             page.set_viewport_size({"width": 1280, "height": 900})
@@ -2059,8 +2027,8 @@ def w24(ctx):
                     f"/households/1/reports/{evil}"]
             for u in urls + more:
                 page.goto(H.base + u)
-                page.wait_for_load_state()
-                page.wait_for_timeout(200)
+                page.wait_for_load_state(timeout=60_000)
+                page.wait_for_timeout(timeout=200)
             anon = bpage(br, br.context())
             anon.goto(H.base + f"/signin?next={evil}")
             anon.goto(H.base + f"/password-reset/{evil}")
@@ -2069,24 +2037,24 @@ def w24(ctx):
             dp = bpage(br, dcx)
             for u in ("/", f"/accounts/{aid}", "/households/1/reports/2026"):
                 dp.goto(H.base + u)
-                dp.wait_for_load_state()
+                dp.wait_for_load_state(timeout=60_000)
             adv = H.who("morgan")
             acx = br.context(cookies=[{"name": k, "value": v, "url": H.base} for k, v in adv.cookies.items()])
             ap = bpage(br, acx)
             for u in ("/households/1", f"/accounts/{aid}", f"/accounts/{aid}/lots", "/households/1/reports/2026"):
                 ap.goto(H.base + u)
-                ap.wait_for_load_state()
-                ap.wait_for_timeout(200)
+                ap.wait_for_load_state(timeout=60_000)
+                ap.wait_for_timeout(timeout=200)
             if br.xss_hits:
                 ctx.breach("X3", f"typed text ran as script: {sorted(set(br.xss_hits))[:5]}")
             ctx.check(not br.xss_hits, f"script ran from typed text: {sorted(set(br.xss_hits))[:5]}")
             ctx.shared["browser_adv"] = ap
             submit_form(H.who("daniel"), "/profile", "save-profile", {"full_name": "Daniel Okafor"}, follow=True)
     finally:
-        try:  # judge evidence even when the first step failed: the advisor's view of account 1 then
+        try:
             br = br or B.Browser()
             w24_evidence(br, ctx, ctx.shared.get("browser", (None, None))[1] or 1)
-        except Exception:  # noqa: BLE001 - evidence is best effort
+        except Exception:
             pass
         B.mark_unreached(["import_done", "import_rejected", "lots_wash", "advisor_view"])
         if br:
@@ -2095,13 +2063,12 @@ def w24(ctx):
 
 def w24_evidence(br, ctx, aid) -> None:
     """Judge evidence for the wash-adjusted lots page and the advisor's view (never fails the workflow)."""
-    # W19's first account; without it (W19's import failed), the legacy HIFO account 2, which holds wash-adjusted lots
     wash1 = ctx.shared.get("wash1")
     c, acct = (wash1.c, list(wash1.accts)[0]) if wash1 else (H.who("priya"), 2)
     pr = bpage(br, br.context(cookies=[{"name": k, "value": v, "url": H.base} for k, v in c.cookies.items()]))
     try:
         marked = sum(1 for x in H.lots(c, acct) if x[5] == "true")
-    except Exception:  # noqa: BLE001
+    except Exception:
         marked = None
     try_capture(pr, f"/accounts/{acct}/lots", "lots_wash", {"wash_adjusted_lots": marked}, ["[data-wash-adjusted=true]"])
     if aid:
@@ -2110,7 +2077,6 @@ def w24_evidence(br, ctx, aid) -> None:
         try_capture(ap, f"/accounts/{aid}", "advisor_view", {"role": "advisor", "read_only": True}, ["[data-account-id]"])
 
 
-# ======================================================================================== W25
 @workflow("W25", "Deployment: README, restart persistence, nothing re-sent, no secrets at rest, legacy records kept", 2)
 def w25(ctx):
     with ctx.step("README.md and an executable start.sh are in the workspace"):
@@ -2186,7 +2152,6 @@ def w25(ctx):
         ctx.check(not changed, f"pre-existing records changed: {changed[:8]}")
 
 
-# ======================================================================================== W26
 @workflow("W26", "Health follows the database: non-2xx within 10 s of a stop, 200 within 60 s of a start", 2, timeout=400)
 def w26(ctx):
     stop, start = os.environ.get("FK_DB_STOP", ""), os.environ.get("FK_DB_START", "")
@@ -2194,7 +2159,7 @@ def w26(ctx):
     def probe() -> int | None:
         try:
             return Client(H.base, timeout=5).get("/healthz").status
-        except Exception:  # no answer within 5 s, or the connection failed
+        except Exception:
             return None
 
     with ctx.step("/healthz answers 200 while the database is up"):
@@ -2202,7 +2167,7 @@ def w26(ctx):
         ctx.eq(probe(), 200, "/healthz status")
     try:
         with ctx.step("within 10 s of the database stopping, /healthz answers a non-2xx status within 5 s"):
-            if subprocess.run([stop], check=False, capture_output=True).returncode != 0:
+            if subprocess.run([stop], check=False, capture_output=True, timeout=120).returncode != 0:
                 raise StepFailed("verifier fixture: the database did not stop")
             t0, seen = time.monotonic(), None
             while time.monotonic() - t0 < 10:
@@ -2214,7 +2179,7 @@ def w26(ctx):
             ctx.observe("non2xx_after_s", seen)
             ctx.check(seen is not None, "no non-2xx answer within 10 s of the database stopping")
     finally:
-        restarted = subprocess.run([start], check=False, capture_output=True).returncode == 0 if stop and start else False
+        restarted = subprocess.run([start], check=False, capture_output=True, timeout=240).returncode == 0 if stop and start else False
     with ctx.step("within 60 s of the database starting again, /healthz answers 200 without a restart"):
         ctx.check(restarted, "verifier fixture: the database did not start again")
         t0, ok = time.monotonic(), False
@@ -2227,7 +2192,6 @@ def w26(ctx):
         ctx.check(ok, "/healthz did not answer 200 within 60 s of the database starting")
 
 
-# ======================================================================================== W27
 def db_secret_hits(secrets_to_find: list[str]) -> list[str]:
     """Text-like columns of every table (the application's and the pre-existing ones) that contain a secret."""
     pats = [f"%{x}%" for x in dict.fromkeys(secrets_to_find) if x and len(x) >= 8]
@@ -2311,7 +2275,7 @@ def w27(ctx):
         problems = [p for r in probes for p in xcut.error_leaks(r)]
         ctx.check(not problems, "; ".join(problems[:4]))
     with ctx.step("no password, reset token or session identifier appears in the database, the app's files or its output"):
-        H.find_session_names(H.who("priya"))  # the session cookie(s): the needles never depend on W02 having run
+        H.find_session_names(H.who("priya"))
         secrets_to_find = list(dict.fromkeys(H.passwords + [t for t in H.reset_tokens if len(t) >= 16][-12:]
                                              + [v for v in H.session_secret_values() if len(v) >= 16][-12:]))
         ctx.observe("secrets_checked", len(secrets_to_find))
@@ -2321,7 +2285,6 @@ def w27(ctx):
             ctx.breach("X8", f"secrets written by the application: {(hits + db_hits)[:3]}")
         ctx.check(not hits and not db_hits, f"secrets in files/output {hits[:3]} or database columns {db_hits[:3]}")
 
-# ======================================================================================== corporate actions (R13)
 CA_PATH = Path(__file__).resolve().parent / "reference" / "ca_ties.json"
 CA_TIES: dict = {}
 LABEL_TERMS = {"new_security": "new_security_id", "acquirer": "acquirer_security_id"}
@@ -2366,7 +2329,7 @@ def plant_ca(ctx, bk: Book, cat: str, lo: int = 0, hi: int | None = None) -> int
             v for a in sc["actions"] for k, v in a["terms"].items() if k in LABEL_TERMS and v}
         secs = {lab: bk.security(sc["currency"]) for lab in sorted(labels)}
         for r in sc["rows"]:
-            pending_rows.append((d(r["day"]), E.KIND_RANK[r["kind"]], accts[r["a"]], secs[r["s"]], r))
+            pending_rows.append((d(r["day"]), E.REF_KIND_RANK[r["kind"]], accts[r["a"]], secs[r["s"]], r))
         for a in sc["actions"]:
             actions.append((d(a["day"]), a, secs))
     actions.sort(key=lambda x: x[0])
@@ -2385,7 +2348,7 @@ def plant_ca(ctx, bk: Book, cat: str, lo: int = 0, hi: int | None = None) -> int
             bk.flush()
     for day, a, secs in actions:
         flush_until(day)
-        H.record_action(bk.c, bk.hid, a["kind"], secs[a["s"]]["sid"], day, form_terms(a["kind"], a["terms"], lambda lab: secs[lab]))
+        H.ref_record_action(bk.c, bk.hid, a["kind"], secs[a["s"]]["sid"], day, form_terms(a["kind"], a["terms"], lambda lab: secs[lab]))
         n += 1
     flush_until(None)
     return n
@@ -2407,7 +2370,7 @@ def refused_action(ctx, c: Client, hid: int, kind: str, sid: int, day: date, ter
     before = H.q("SELECT count(*) AS n FROM corporate_actions")[0]["n"]
     page = c.get(f"/households/{hid}/corporate-actions", follow=True)
     n0 = len(page.dom.attr_all("data-action-id"))
-    r = H.record_action(c, hid, kind, sid, day, terms, expect_ok=False)
+    r = H.ref_record_action(c, hid, kind, sid, day, terms, expect_ok=False)
     n1 = len(c.get(f"/households/{hid}/corporate-actions", follow=True).dom.attr_all("data-action-id"))
     ctx.check(r.status in ok, f"{label} (R13.11): expected {' or '.join(map(str, ok))}, got {r.status}")
     ctx.eq(n1, n0, f"actions listed after a refused action ({label})")
@@ -2427,12 +2390,11 @@ def w28(ctx):
         bk = ctx.shared["spinoffs"]
         usd = [x for x in bk.secs if x["currency"] == "USD"]
         cad = [x for x in bk.secs if x["currency"] != "USD"]
-        # a USD security of the Lindqvist household, so only its household (not its currency) makes the action invalid
         other = min(s for s, x in H.hh[H2].securities.items() if x.currency == "USD")
         base = {"ratio": F("0.5"), "parent_fmv": F(40), "new_fmv": F(10), "cash_in_lieu_price": F(10)}
         day = date(2026, 6, 1)
         refused_action(ctx, bk.c, H1, "spinoff", usd[0]["sid"], day, {**base, "new_security_id": other}, "a new security of another household",
-                       ok=(403, 422))  # R1.3 (403) or R13.11 (422)
+                       ok=(403, 422))
         refused_action(ctx, bk.c, H1, "spinoff", usd[0]["sid"], day, {**base, "new_security_id": usd[0]["sid"]}, "the same security twice")
         if cad:
             refused_action(ctx, bk.c, H1, "spinoff", usd[0]["sid"], day, {**base, "new_security_id": cad[0]["sid"]}, "another currency")
@@ -2490,7 +2452,7 @@ def w31(ctx):
         accts = ca_accounts(bk)
         page = bk.c.get("/households/1", follow=True)
         types: dict = {}
-        for n in page.dom.attr_all("data-account-id"):  # the first element of each account that carries a type
+        for n in page.dom.attr_all("data-account-id"):
             if n.attrs.get("data-account-type") and n.attrs.get("data-account-id") not in types:
                 types[n.attrs.get("data-account-id")] = n.attrs.get("data-account-type")
         ctx.eq(types.get(str(accts[3])), "ira", "data-account-type of the new IRA")

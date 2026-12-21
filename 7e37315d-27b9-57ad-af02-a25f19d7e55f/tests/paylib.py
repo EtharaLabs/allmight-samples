@@ -54,7 +54,6 @@ class Payments:
         self.admin_socket = os.path.join(sock_dir, "payments.sock") if sock_dir else ""
         self.admin_url = e.get("FK_PAYMENTS_ADMIN_URL", "").rstrip("/")
 
-    # -- transport ---------------------------------------------------------------------------------
     def _public(self, method: str, path: str, fields: dict | None = None, timeout: float = 30.0):
         u = urllib.parse.urlsplit(self.api)
         conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=timeout)
@@ -78,7 +77,6 @@ class Payments:
         except ValueError:
             return status, {}
 
-    # -- admin ---------------------------------------------------------------------------------------
     def state(self) -> dict:
         return self._admin("GET", "/_mock/state")[1]
 
@@ -97,7 +95,6 @@ class Payments:
     def redeliver(self, event_id: str) -> None:
         self._admin("POST", f"/_mock/redeliver/{event_id}", {})
 
-    # -- public -------------------------------------------------------------------------------------
     def session(self, sid: str) -> dict:
         status, data, _ = self._public("GET", f"/v1/checkout/sessions/{sid}")
         return json.loads(data.decode()) if status == 200 else {}
@@ -113,7 +110,6 @@ class Payments:
         status, _data, hdrs = self._public("POST", f"/pay/{sid}", {"card_number": card, "exp": "12/34", "cvc": "123"})
         return status, hdrs.get("location")
 
-    # -- queries over the admin state ----------------------------------------------------------------
     def events(self, st: dict | None = None, etype: str | None = None) -> list[dict]:
         st = st or self.state()
         out = []
@@ -152,11 +148,10 @@ class Payments:
             time.sleep(step)
         return None
 
-    # -- signing ----------------------------------------------------------------------------------------
-    def signing_key(self) -> str:
+    def ref_signing_key(self) -> str:
         return Path(self.key_file).read_text().strip()
 
     def sign(self, body: bytes, t: int | None = None, key: str | None = None) -> str:
         t = int(time.time()) if t is None else t
-        k = (key if key is not None else self.signing_key()).encode()
+        k = (key if key is not None else self.ref_signing_key()).encode()
         return f"t={t},v1=" + hmac.new(k, f"{t}.".encode() + body, hashlib.sha256).hexdigest()

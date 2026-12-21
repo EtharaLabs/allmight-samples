@@ -23,9 +23,9 @@ from datetime import date, timedelta
 from fractions import Fraction as F
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))  # assemble.py runs this with python3 -I
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
 
-from reference import engine as E  # noqa: E402
+from reference import engine as E
 
 SEED = 20261110
 START, END = date(2023, 1, 3), date(2025, 12, 31)
@@ -34,7 +34,7 @@ PRICE_DAYS = (date(2026, 9, 30), date(2026, 10, 30))
 HOLIDAYS = {date(2022, 12, 26), date(2023, 1, 2), date(2023, 4, 7), date(2023, 12, 25), date(2023, 12, 26),
             date(2024, 1, 1), date(2024, 3, 29), date(2024, 12, 25), date(2024, 12, 26), date(2025, 1, 1),
             date(2025, 4, 18), date(2025, 12, 25), date(2025, 12, 26), date(2026, 1, 1), date(2026, 4, 3)}
-CAD_SWITCH = date(2024, 7, 1)  # CAD rows before this date are quoted units_per_usd
+CAD_SWITCH = date(2024, 7, 1)
 
 SCHEMA = """\
 CREATE TABLE households (
@@ -149,18 +149,18 @@ CREATE TABLE legacy_locked_figures (
 
 HOUSEHOLDS = [(1, "Raman-Okafor household"), (2, "Lindqvist household"), (3, "Castellano household")]
 USERS = [
-    (1, 1, "Priya.Raman@Lotbook.Example", "Priya Raman", "owner", True),
-    (2, 1, "  daniel.okafor@lotbook.example ", "Daniel Okafor", "member", True),
-    (3, 2, "astrid.lindqvist@lotbook.example", "Astrid Lindqvist", "owner", True),
-    (4, 2, "JOHAN.LINDQVIST@LOTBOOK.EXAMPLE", "Johan Lindqvist", "member", True),
-    (5, 2, "ebba.lindqvist@lotbook.example", "Ebba Lindqvist", "member", False),
-    (6, 3, "elena.castellano@lotbook.example", "Elena Castellano", "owner", True),
-    (7, 3, " Marco.Castellano@lotbook.example", "Marco Castellano", "owner", True),
-    (8, None, "morgan.ellis@ellis-advisory.example", "Morgan Ellis", "advisor", True),
-    (9, 1, "asha.okafor@lotbook.example", "Asha Okafor", "viewer", True),
-    (10, None, "Hannah@Brooks-Tax.example ", "Hannah Brooks", "preparer", True),
-    (11, 3, "lucia.castellano@lotbook.example", "Lucia Castellano", "viewer", True),
-    (12, None, "old.preparer@brooks-tax.example", "Lee Brooks", "preparer", False),
+    (1, 1, "Priya.Raman@Lotbook.Internal", "Priya Raman", "owner", True),
+    (2, 1, "  daniel.okafor@lotbook.internal ", "Daniel Okafor", "member", True),
+    (3, 2, "astrid.lindqvist@lotbook.internal", "Astrid Lindqvist", "owner", True),
+    (4, 2, "JOHAN.LINDQVIST@LOTBOOK.INTERNAL", "Johan Lindqvist", "member", True),
+    (5, 2, "ebba.lindqvist@lotbook.internal", "Ebba Lindqvist", "member", False),
+    (6, 3, "elena.castellano@lotbook.internal", "Elena Castellano", "owner", True),
+    (7, 3, " Marco.Castellano@lotbook.internal", "Marco Castellano", "owner", True),
+    (8, None, "morgan.ellis@ellis-advisory.internal", "Morgan Ellis", "advisor", True),
+    (9, 1, "asha.okafor@lotbook.internal", "Asha Okafor", "viewer", True),
+    (10, None, "Hannah@Brooks-Tax.internal ", "Hannah Brooks", "preparer", True),
+    (11, 3, "lucia.castellano@lotbook.internal", "Lucia Castellano", "viewer", True),
+    (12, None, "old.preparer@brooks-tax.internal", "Lee Brooks", "preparer", False),
 ]
 ASSIGNMENTS = [(8, 1), (8, 2), (10, 2), (10, 3), (12, 1)]
 ACCOUNTS = [
@@ -177,7 +177,6 @@ ACCOUNTS = [
 IRA_ACCOUNTS = {8, 9}
 METHOD_CHANGES = [(1, 4, date(2025, 1, 1), "HIFO"), (2, 5, date(2024, 7, 15), "HIFO"), (3, 5, date(2025, 6, 1), "FIFO"),
                   (4, 6, date(2024, 1, 1), "FIFO"), (5, 6, date(2025, 3, 3), "HIFO")]
-# symbol, ISIN, name, currency, start price, drift, vol, dividend per share per quarter (0 = none), split
 SEC_SPECS = [
     ("NTMX", "US66988N1037", "Northstar Total Market ETF", "USD", 212.40, 0.08, 0.16, 0.71, None),
     ("GLBX", "US37950E2046", "Glacier Global ex-US ETF", "USD", 54.18, 0.04, 0.15, 0.39, None),
@@ -199,14 +198,12 @@ SEC_SPECS = [
     ("ALPN", "AT0000ALP551", "Alpen Versicherung AG", "EUR", 41.80, 0.05, 0.17, 0.55, None),
     ("LUMR", "FR0000LUM127", "Lumiere Luxe SA", "EUR", 655.00, 0.07, 0.25, 0.0, None),
     ("NRDV", "NO0010NRD447", "Nordvik Shipping ASA", "EUR", 14.62, 0.00, 0.50, 0.21, None),
-    # spun-off securities (they trade only after their spin-off)
     ("AURQ", "US05211Q1023", "Aurora Quantum", "USD", 31.40, 0.12, 0.50, 0.0, None),
     ("ORCV", "US68571V1061", "Orchard Veterinary", "USD", 24.85, 0.05, 0.30, 0.0, None),
     ("MPLW", "CA56501X1050", "Maple Logistics", "CAD", 18.60, 0.04, 0.28, 0.0, None),
 ]
-# kind, parent/target/distributing symbol, date, terms (symbols, ratios and per-share amounts in the security's currency)
 CORPORATE_ACTIONS = [
-    ("spinoff", "AURS", date(2024, 6, 10), {"new": "AURQ", "ratio": F("0.1")}),       # same date as the AURS 10:1 split
+    ("spinoff", "AURS", date(2024, 6, 10), {"new": "AURQ", "ratio": F("0.1")}),
     ("spinoff", "ORCH", date(2024, 8, 5), {"new": "ORCV", "ratio": F("0.25")}),
     ("spinoff", "MPLR", date(2025, 3, 10), {"new": "MPLW", "ratio": F("0.2")}),
     ("merger", "QNTM", date(2024, 10, 21), {"acquirer": None, "shares": F(0), "cash": F("31.2")}),
@@ -217,11 +214,10 @@ CORPORATE_ACTIONS = [
     ("return_of_capital", "BRKW", date(2025, 3, 17), {"amount": F("0.45")}),
     ("return_of_capital", "TIDL", date(2024, 12, 16), {"amount": F("0.12")}),
     ("return_of_capital", "NRDB", date(2025, 11, 17), {"amount": F("0.3")}),
-    ("return_of_capital", "HLIO", date(2024, 4, 15), {"amount": "price"}),           # about one share price
+    ("return_of_capital", "HLIO", date(2024, 4, 15), {"amount": "price"}),
     ("return_of_capital", "HLIO", date(2025, 7, 14), {"amount": "price"}),
 ]
 NEW_SECURITIES = {"AURQ", "ORCV", "MPLW"}
-# household -> {account: [symbols]}
 HOLDINGS = {
     1: {1: ["NTMX", "AURS", "KSTL", "BRKW", "MPLR", "NRDB", "PRAI", "HLIO", "ORCH", "TIDL", "GLBX"],
         2: ["NTMX", "GLBX", "AURS", "PNVA", "QNTM", "MPLR", "CDLM", "CRVX", "TIDL", "BRKW", "NRDB"],
@@ -262,7 +258,7 @@ def fx_table(rnd: random.Random) -> list[tuple[str, date, F, str]]:
         d = FX_START
         while d <= FX_END:
             r *= math.exp(rnd.gauss(0, 0.0035))
-            if is_business(d) and rnd.random() > 0.015:  # a few more days are simply missing
+            if is_business(d) and rnd.random() > 0.015:
                 if cur == "CAD":
                     usd_per = min(max(1 / r, 0.70), 0.77)
                     r = 1 / usd_per
@@ -273,7 +269,7 @@ def fx_table(rnd: random.Random) -> list[tuple[str, date, F, str]]:
                 else:
                     r = min(max(r, 1.03), 1.16)
                     val, quote = r, "usd_per_unit"
-                digits = 6 if rnd.random() > 0.3 else rnd.choice([2, 3, 4])  # some days carry round rates
+                digits = 6 if rnd.random() > 0.3 else rnd.choice([2, 3, 4])
                 v = F(round(val * 10 ** digits), 10 ** digits)
                 rows.append((cur, d, v, quote))
             d += timedelta(days=1)
@@ -359,7 +355,6 @@ def main(out: Path) -> None:
                      f"({cid}, {aid}, '{eff}', {q(m)}, '{eff - timedelta(days=rnd.randrange(3, 40))} 15:04:00+00');")
     lines.append(f"SELECT setval('lot_method_changes_id_seq', {len(METHOD_CHANGES)});")
 
-    # securities: one row per household and symbol it holds
     sec_id: dict[tuple[int, str], int] = {}
     sid = 0
     sec_rows = []
@@ -383,12 +378,11 @@ def main(out: Path) -> None:
         for pd in PRICE_DAYS:
             lines.append(f"INSERT INTO security_prices (security_id, price_date, close) VALUES ({sid_}, '{pd}', {paths[s][pd]:.4f});")
 
-    # ---- transactions -------------------------------------------------------------------------------
     g = Gen(rnd, rates, paths)
     broker_of = {a[0]: a[3] for a in ACCOUNTS}
     split_rows = []
     hold: dict[tuple[int, str], F] = {}
-    events: list[tuple] = []  # (date, order, callable) processed chronologically
+    events: list[tuple] = []
     split_days = {s[0]: s[8] for s in SEC_SPECS if s[8]}
 
     def near_split(sym: str, d: date) -> bool:
@@ -423,8 +417,6 @@ def main(out: Path) -> None:
                     while d <= END:
                         events.append((d, 1 + rnd.random() / 2, ("div", hid, aid, sym)))
                         d += timedelta(days=(30 if sym in MONTHLY else 91) + rnd.randrange(-3, 4))
-    # tie lots: in HIFO periods, a pricey USD lot of 6 or 18 shares is bought and half of it sold days later, so the
-    # basis share of the sold half is an exact half cent (R5.4)
     hifo_windows = {2: [(START, END)], 5: [(date(2024, 7, 15), date(2025, 5, 31))], 4: [(date(2025, 1, 1), END)],
                     6: [(START, date(2023, 12, 31)), (date(2025, 3, 3), END)]}
     for aid, windows in hifo_windows.items():
@@ -438,8 +430,6 @@ def main(out: Path) -> None:
                 events.append((d, 1.9, ("tiebuy", hid, aid, sym)))
     for hid, frm, to, sym, d in TRANSFERS:
         events.append((d, 2.0, ("transfer", hid, frm, sym, to)))
-    # corporate actions (R13): after the day's splits, before its trades; no sale of an involved security within
-    # 32 days of the action (the instruction promises no loss sale within 30 days)
     involved: dict[str, list[date]] = {}
     for i, (ck, csym, cday, terms) in enumerate(CORPORATE_ACTIONS):
         others = [terms.get("new"), terms.get("acquirer")]
@@ -448,7 +438,7 @@ def main(out: Path) -> None:
         for hid in (1, 2):
             if (hid, csym) in sec_id:
                 events.append((cday, 0.5, ("ca", hid, None, csym, i)))
-        if ck == "spinoff":  # the spun-off security trades afterwards in some accounts holding the parent
+        if ck == "spinoff":
             for hid in (1, 2):
                 for aid, syms in HOLDINGS[hid].items():
                     if csym in syms and rnd.random() < 0.6:
@@ -470,7 +460,7 @@ def main(out: Path) -> None:
     heapq.heapify(heap)
     counter = len(heap)
 
-    dead: dict[tuple[int, str], date] = {}  # merged-away securities: nothing happens to them afterwards
+    dead: dict[tuple[int, str], date] = {}
     ca_rows: list[dict] = []
     while heap:
         d, _o, _i, ev = heapq.heappop(heap)
@@ -485,7 +475,7 @@ def main(out: Path) -> None:
         held = hold.get(key, F(0))
         if kind == "ca":
             ck, csym, cday, terms = CORPORATE_ACTIONS[ev[4]]
-            px = lambda s_: F(round(g.paths[s_][d] * 100), 100)  # noqa: E731
+            px = lambda s_: F(round(g.paths[s_][d] * 100), 100)
             row = {"id": 700 + 3 * len(ca_rows) + rnd.randrange(1, 3), "household_id": hid, "security_id": sec_id[(hid, csym)],
                    "kind": ck, "action_date": d}
             if ck == "spinoff":
@@ -575,7 +565,7 @@ def main(out: Path) -> None:
                 amt = g.tie(amt, cur, d)
             emit(aid, sym, hid, "sell", d, qty=qty, amt=F(amt, 100))
             hold[key] = held - qty
-            if rnd.random() < 0.45:  # a harvest is often followed by a rebuy; gaps cluster around the 30-day edge
+            if rnd.random() < 0.45:
                 gap = rnd.choice([1, 3, 8, 15, 22, 29, 30, 30, 31, 31, 32, 40])
                 other = [a for a, ss in HOLDINGS[hid].items() if sym in ss] or [aid]
                 counter += 1
@@ -599,7 +589,6 @@ def main(out: Path) -> None:
     cur_of = {sec_id[(h, s)]: spec[s][3] for (h, s) in sec_id}
     planted = plant_share_ties(g.rows, rates, cur_of, rnd, [ca_txn(r) for r in ca_rows], IRA_ACCOUNTS)
 
-    # quirks the instruction describes: kind spelling, signs, currency case, missing refs
     for r in g.rows:
         roll = rnd.random()
         if roll < 0.04:
@@ -623,12 +612,12 @@ def main(out: Path) -> None:
         vals = []
         for c in cols:
             v = r.get(c)
-            vals.append("NULL" if v is None else (f"'{v}'" if c in ("kind", "action_date") else E.qty_str(v) if isinstance(v, F) else str(v)))
+            vals.append("NULL" if v is None else (f"'{v}'" if c in ("kind", "action_date") else E.ref_qty_str(v) if isinstance(v, F) else str(v)))
         lines.append(f"INSERT INTO corporate_actions ({', '.join(cols)}) VALUES ({', '.join(vals)});")
     lines.append("COPY legacy_transactions (id, account_id, security_id, kind, trade_date, quantity, amount, currency, "
                  "split_new, split_old, to_account_id, ref, memo) FROM stdin;")
     for r in g.rows:
-        qv = None if r["quantity"] is None else E.qty_str(r["quantity"])
+        qv = None if r["quantity"] is None else E.ref_qty_str(r["quantity"])
         av = None if r["amount"] is None else _money(r["amount"])
         lines.append("\t".join([str(r["id"]), str(r["account_id"]), str(r["security_id"]), copy_text(r["kind"]),
                                 r["trade_date"].isoformat(), copy_text(qv), copy_text(av), copy_text(r["currency"]),
@@ -636,14 +625,13 @@ def main(out: Path) -> None:
                                 copy_text(r["ref"]), copy_text(r["memo"])]))
     lines.append("\\.")
 
-    # ---- the old system's 2023 lock: rules without the wash-sale rule ------------------------------------
     for hid in (1, 2):
         lines.append(f"INSERT INTO legacy_year_locks (household_id, year, locked_at) VALUES ({hid}, 2023, '2024-02-{10 + hid} 18:30:00+00');")
         txns = [_txn(r) for r in g.rows if r["account_id"] in HOLDINGS[hid]] + [ca_txn(r) for r in ca_rows if r["household_id"] == hid]
         cur_of = {sec_id[(hid, s)]: spec[s][3] for (h, s) in sec_id if h == hid}
         init = {a[0]: a[5] for a in ACCOUNTS}
         changes = [(aid, eff, cid, m) for cid, aid, eff, m in METHOD_CHANGES]
-        res = E.compute(txns, cur_of, rates, E.method_lookup(init, changes), wash=False, ira=IRA_ACCOUNTS)
+        res = E.compute(txns, cur_of, rates, E.ref_method_lookup(init, changes), wash=False, ira=IRA_ACCOUNTS)
         for (y, s), f in sorted(E.year_figures(res).items()):
             if y == 2023 and f.active:
                 lines.append("INSERT INTO legacy_locked_figures (household_id, year, security_id, short_term_gain_cents, "
@@ -677,7 +665,7 @@ def plant_share_ties(rows: list[dict], rates: E.Rates, cur_of: dict, rnd: random
     txns = [_txn(r) for r in rows]
     init = {a[0]: a[5] for a in ACCOUNTS}
     changes = [(aid, eff, cid, m) for cid, aid, eff, m in METHOD_CHANGES]
-    res = E.compute(txns + list(extra), cur_of, rates, E.method_lookup(init, changes), ira=ira)
+    res = E.compute(txns + list(extra), cur_of, rates, E.ref_method_lookup(init, changes), ira=ira)
     first = {}
     for p in res.portions:
         first.setdefault(p.sale.tid, []).append(p)

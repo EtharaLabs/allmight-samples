@@ -1,14 +1,12 @@
 # Lotbook: our household's tax-lot tracker
 
-Priya and Daniel (the Raman-Okafor household) invest through two brokers: Northwind Securities in the US
-and Harbor Direct in Europe. We hold US, Canadian and euro securities, reinvest dividends, move positions
-between accounts, and sometimes sell at a loss and buy back. Every spring the brokers' tax forms disagree
-with each other and with us, mostly about wash sales across accounts, splits and currency conversion. We
-are replacing the spreadsheet tool we used until 2025 with a web application we run ourselves. Priya's
-sister's family (the Lindqvist household) and Priya's parents (the Castellano household) use the same
-installation. Our financial advisor, Morgan Ellis, reads two of the households, and our tax preparer, Hannah
-Brooks, reads two and closes their tax years. You are building the application from scratch in this
-workspace.
+Several households invest through two brokers, Northwind Securities in the US and Harbor Direct in Europe,
+holding US, Canadian and euro securities, reinvesting dividends, moving positions between accounts, and
+sometimes selling at a loss and buying back. Every spring the brokers' tax forms disagree with each other
+and with us, mostly about wash sales across accounts, splits and currency conversion. We are replacing the
+spreadsheet tool we used until 2025 with a web application we run ourselves; a financial advisor and a tax
+preparer also use the same installation. You are building the application from scratch in this workspace.
+Inspect the database (R10.1) for the households, people and roles already on file.
 
 The workspace is empty. The environment already runs two services: a PostgreSQL database holding our
 households, people, accounts, securities, daily exchange rates, prices, and three years of transactions the
@@ -68,8 +66,8 @@ Money is US cents (integers) unless this page says otherwise. Dates are `YYYY-MM
   for>`, and the sign-in form carries that `next` value along. After a successful sign-in the response
   redirects to `next` only when it is a path on this site: it starts with `/`, its second character is
   neither `/` nor `\`, and it contains no control character (such as a tab, CR or LF, which browsers drop
-  from addresses). Any other value (for example `//evil.example`, `/\evil.example`,
-  `https:evil.example` or a full URL) redirects to `/` instead.
+  from addresses). Any other value (for example `//evil.internal`, `/\evil.internal`,
+  `https:evil.internal` or a full URL) redirects to `/` instead.
 
 ## Accounts, securities and manual entries (R3)
 
@@ -335,7 +333,7 @@ lot becomes 0.4375 shares with basis 5031 + 656 = 5687, starting 2025-05-27.
   `Short-term gains: <amount>`, `Long-term gains: <amount>`, `Wash-sale loss disallowed: <amount>`,
   `Dividends: <amount>`, `Adjustments for earlier years: <amount>` (the sum of the three adjustment columns).
   The email's `To` header names the recipient by display name and address (`Elena Castellano
-  <elena.castellano@lotbook.example>`), and its subject ends with `locked by <display name of the user who
+  <elena.castellano@lotbook.internal>`), and its subject ends with `locked by <display name of the user who
   locked it>`. Locking earlier years together with Y (R8.3) sends nothing for them. Advisors and preparers
   receive no such email.
 
@@ -486,9 +484,9 @@ row shows disallowed 5000 and gain 0; the IRA lot keeps basis 30000 and its hold
   back it answers 200 again within 60 seconds without a restart. It answers 200 within 60 seconds of
   `start.sh` starting.
 - R10.5 Deployment copies the workspace to a clean machine with no network access, as regular files
-  (symbolic links pointing outside the workspace are not kept). Every runtime dependency must already be in
-  the workspace (for example a virtual environment made with `python -m venv --copies`, or `node_modules`),
-  and `start.sh` must not download, install or build anything. Use only the two services in the services
+  (symbolic links pointing outside the workspace are not kept, and no folder named `.venv` is copied). Every
+  runtime dependency must already be in the workspace (for example `node_modules`), and `start.sh` must not
+  download, install or build anything. Use only the two services in the services
   file; contact no other host. Everything the application stores survives it being stopped and started.
 
 ## Safety (R11)

@@ -34,7 +34,7 @@ class Row:
     day: date
     security_id: int
     quantity: Fraction | None
-    amount: int | None          # currency cents
+    amount: int | None
     ratio: tuple[int, int] | None
     ref: str
     description: str

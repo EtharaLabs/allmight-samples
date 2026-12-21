@@ -10,9 +10,9 @@ import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # importable standalone (Reward Kit)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from reference import engine as E  # noqa: E402
+from reference import engine as E
 
 LA, HNL = "America/Los_Angeles", "Pacific/Honolulu"
 FAR_PAST = datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp()
@@ -59,15 +59,13 @@ def check(label, got, want):
 
 def main() -> int:
     bad = 0
-    # 1. grid, fit, buffers
     w = world([(date(2026, 1, 1), "TUE 09:10-12:00")])
     w.add_appt(E.Appt(1, 1, "FU30", 1, E.wall_to_epoch(date(2026, 12, 8), E.hm("10:30"), LA), "confirmed"))
     bad += check("ex1", local_hm(E.slots(w, 1, "FU45", date(2026, 12, 8), FAR_PAST, 120, 9999)), ["09:15", "09:30", "11:15"])
-    # 2. versions and exceptions
     w = world([(date(2026, 12, 1), "MON 08:00-12:00\nMON 13:00-17:00"), (date(2027, 1, 4), "MON 09:00-15:00")],
               exceptions=[(date(2026, 12, 14), "off", E.hm("10:00"), E.hm("11:00")), (date(2026, 12, 21), "off", None, None),
                           (date(2026, 12, 28), "extra", E.hm("12:00"), E.hm("13:00"))])
-    s = lambda d: local_hm(E.slots(w, 1, "INIT60", d, FAR_PAST, 120, 9999))  # noqa: E731
+    s = lambda d: local_hm(E.slots(w, 1, "INIT60", d, FAR_PAST, 120, 9999))
     bad += check("ex2 12-07", s(date(2026, 12, 7)), series("08:00", "11:00") + series("13:00", "16:00"))
     bad += check("ex2 12-14", s(date(2026, 12, 14)), series("08:00", "09:00") + ["11:00"] + series("13:00", "16:00"))
     bad += check("ex2 12-21", s(date(2026, 12, 21)), [])
@@ -75,7 +73,6 @@ def main() -> int:
     bad += check("ex2 01-04", s(date(2027, 1, 4)), series("09:00", "14:00"))
     bad += check("ex2 counts", [len(s(date(2026, 12, 7))), len(s(date(2026, 12, 14))), len(s(date(2026, 12, 28))), len(s(date(2027, 1, 4)))],
                  [26, 19, 33, 21])
-    # 3. rooms and the daily limit
     w = world([(date(2026, 1, 1), "WED 08:00-17:00")], rooms=((21, "gym"), (24, "gym")))
     d = date(2026, 12, 9)
     for aid, cid, t in ((1, 1, "10:00"), (2, 2, "10:30")):
@@ -90,7 +87,6 @@ def main() -> int:
     for aid, t in ((1, "08:00"), (2, "15:00")):
         w2.add_appt(E.Appt(aid, 1, "FU30", 1, E.wall_to_epoch(d, E.hm(t), LA), "confirmed"))
     bad += check("ex3 daily limit", E.slots(w2, 1, "FU30", d, FAR_PAST, 120, 9999), [])
-    # R4.4 on clock-change days (rule checks; the spec states the rule without these examples)
     w = world([(date(2026, 1, 1), "SUN 00:00-04:00")])
     got = E.slots(w, 1, "T60", date(2027, 3, 14), FAR_PAST, 120, 9999)
     bad += check("gap local", [E.local_of(x, LA).strftime("%H:%M%z") for x in got],
@@ -99,7 +95,6 @@ def main() -> int:
     w = world([(date(2026, 1, 1), "SUN 02:30-05:00")])
     wt = E.working_time(w.clinicians[1], date(2027, 3, 14), LA)
     bad += check("gap window", [E.local_of(x, LA).strftime("%H:%M%z") for x in wt[0]], ["03:30-0700", "05:00-0700"])
-    # R4.4, clocks set back
     w = world([(date(2026, 1, 1), "SUN 00:00-03:00")])
     got = E.slots(w, 1, "T60", date(2026, 11, 1), FAR_PAST, 120, 9999)
     bad += check("fold local", [E.local_of(x, LA).strftime("%H:%M%z") for x in got],
@@ -108,13 +103,11 @@ def main() -> int:
     w = world([(date(2026, 1, 1), "SUN 01:30-03:00")])
     wt = E.working_time(w.clinicians[1], date(2026, 11, 1), LA)
     bad += check("fold window", datetime.fromtimestamp(wt[0][0], timezone.utc).strftime("%H:%M"), "08:30")
-    # 4. deposits and refund bands (R3.4, R7.1, R7.2)
     bad += check("ex4 deposit", E.deposit(12550, 2000), 2510)
     bad += check("ex4 refunds", [E.refund(2510, 30 * 3600), E.refund(2510, 5 * 3600), E.refund(2510, 90 * 60),
                                  E.refund(2510, 90 * 60, by_staff=True)], [2510, 1255, 0, 2510])
     bad += check("bands", [E.refund(1000, 86400), E.refund(1000, 86399), E.refund(1000, 7200), E.refund(1000, 7199)],
                  [1000, 500, 500, 0])
-    # rule checks beyond the spec's examples: rounding ties, elapsed time across clock changes
     bad += check("tie deposits", [E.deposit(9900, 1750), E.refund(1733, 5 * 3600)], [1733, 867])
     appt = E.wall_to_epoch(date(2027, 3, 14), E.hm("09:30"), LA)
     cancel = E.wall_to_epoch(date(2027, 3, 13), E.hm("09:00"), LA)
@@ -124,7 +117,6 @@ def main() -> int:
     cancel = E.wall_to_epoch(date(2026, 10, 31), E.hm("10:00"), LA)
     bad += check("elapsed back", (appt - cancel) / 3600, 24.5)
     bad += check("elapsed back refund", E.refund(2000, appt - cancel), 2000)
-    # R8.4 reschedule carries the deposit
     bad += check("R8.4", [E.deposit(9500, 2000), E.deposit(10000, 2000), E.refund(1900, 5 * 3600)], [1900, 2000, 950])
     w = world([(date(2026, 1, 1), "WED 08:00-17:00")], rooms=((1, "treatment"),))
     st = E.wall_to_epoch(d, E.hm("10:00"), LA)

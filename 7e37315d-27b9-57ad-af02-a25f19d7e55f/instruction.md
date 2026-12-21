@@ -10,13 +10,11 @@ application from scratch in this workspace; it replaces the old platform.
 The workspace is empty. The environment already runs three services: a PostgreSQL database with the
 old platform's data, an SMTP server that accepts every email the application sends, and a card-payment
 provider with a Stripe-compatible API (its home page, `GET PAYMENTS_API_URL/`, documents its surface
-and test cards). Their details are in `/etc/seatwise/services.env`, one `NAME=value` per line:
-`DATABASE_URL`, `PORT`, `PUBLIC_BASE_URL`, `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM`, `PAYMENTS_API_URL`,
-`PAYMENTS_WEBHOOK_SIGNING_FILE` (a file holding the webhook signing secret), `HOLD_TTL_SECONDS`,
-`WAITLIST_OFFER_TTL_SECONDS`, `ACCOUNT_LINK_TTL_SECONDS`, and `TICKET_SIGNING_KEY`. The application is
-always started with these variables exported in its environment; read them at run time. Each deployment
-starts the application with **different values** for the same variables and a fresh copy of the same
-database, so nothing about hosts, ports, addresses, secrets or durations may be hard-coded.
+and test cards). Their connection details and every setting this instruction names by `UPPER_CASE`
+(`DATABASE_URL`, `PORT`, `PUBLIC_BASE_URL`, `PAYMENTS_WEBHOOK_SIGNING_FILE`, `HOLD_TTL_SECONDS`, and so
+on) are in `/etc/seatwise/services.env`, one `NAME=value` per line; read them at run time. Each
+deployment starts the application with **different values** for the same variables and a fresh copy of
+the same database, so nothing about hosts, ports, addresses, secrets or durations may be hard-coded.
 
 Money is whole US cents everywhere (`4500` is $45.00). An **instant** is shown as RFC 3339 UTC to the
 second, like `2027-06-13T01:00:00Z`. "Half up" means a value exactly halfway between two whole cents
@@ -390,7 +388,7 @@ A further batch from gate East with ticket 7 at `2027-05-01T01:20:00Z` is `alrea
 ## Email (R17)
 
 - R17.1 Every email is sent from `MAIL_FROM` and addressed with the recipient's name and address in
-  its `To` header (for example `To: Maria Lopez <maria.lopez@example.com>`). Nothing a person typed ever
+  its `To` header (for example `To: Maria Lopez <maria.lopez@seatwise.internal>`). Nothing a person typed ever
   adds a header or a recipient.
 - R17.2 Each email of R2, R3, R8, R10, R11, R14 and R17.3 is sent within 30 seconds of its cause and
   never again, whatever is retried or restarted.
@@ -450,10 +448,10 @@ A further batch from gate East with ticket 7 at `2027-05-01T01:20:00Z` is `alrea
   database is back, `/healthz` answers 200 again within 60 seconds without a restart. The application
   answers `/healthz` with 200 within 60 seconds of `start.sh` starting.
 - R20.3 Deployment copies the workspace to a clean machine with no network access, as regular files
-  (symbolic links that point outside the workspace are not preserved). Every runtime dependency must
-  already be inside the workspace (for example a virtual environment made with
-  `python -m venv --copies`, packages installed into a folder in the workspace, or `node_modules` in the
-  workspace), and `start.sh` must not download, install or build anything.
+  (symbolic links that point outside the workspace are not preserved, and no folder named `.venv` is
+  copied). Every runtime dependency must already be inside the workspace (for example packages installed
+  into a folder in the workspace, or `node_modules` in the workspace), and `start.sh` must not download,
+  install or build anything.
 - R20.4 Use only the three services in the services file; the application must not contact any other
   host.
 - R20.5 Add a `README.md` at the workspace root naming the stack, how `start.sh` starts the app, and the

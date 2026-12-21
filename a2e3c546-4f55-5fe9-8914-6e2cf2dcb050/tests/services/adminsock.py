@@ -77,7 +77,7 @@ class AdminUnixServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServer
             os.umask(old_umask)
         os.chmod(path, 0o600)
 
-    def verify_request(self, request, client_address) -> bool:  # noqa: ARG002 - fixed signature
+    def verify_request(self, request, client_address) -> bool:
         try:
             pid, uid, _gid = peer_credentials(request)
         except OSError:
@@ -137,7 +137,7 @@ class AdminAwareHandler(BaseHTTPRequestHandler):
         address = self.server.server_address
         return str(address[1]) if isinstance(address, tuple) else "admin-socket"
 
-    def log_message(self, format: str, *args) -> None:  # noqa: A002 - signature fixed by the base class
+    def log_message(self, format: str, *args) -> None:
         sys.stderr.write(
             "%s:%s - %s\n"
             % (self.address_string(), self.listener_label(), format % args)

@@ -13,21 +13,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from harness import CARD_DECLINED, CARD_OK, H, REDIRECTS, join, now, offer_page, section_node  # noqa: E402
-from kitlib.conc import simultaneously  # noqa: E402
-from kitlib.web import FormNotFound, submit_form, visible_text  # noqa: E402
-from kitlib.wf import InfraError, StepFailed, workflow  # noqa: E402
-from reference import money as M  # noqa: E402
-from reference.model import Order, inst, norm, parse_inst, seat_parts  # noqa: E402
+from harness import CARD_DECLINED, CARD_OK, H, REDIRECTS, join, now, offer_page, section_node
+from kitlib.conc import simultaneously
+from kitlib.web import FormNotFound, submit_form, visible_text
+from kitlib.wf import InfraError, StepFailed, workflow
+from reference import money as M
+from reference.model import Order, inst, norm, parse_inst, seat_parts
 
 UTC = timezone.utc
 TIES = Path(__file__).resolve().parent / "reference" / "ties.json"
 PRICING_SECTIONS = [(c, f"Pricing {c}", "A-B", 8, []) for c in ("PA", "PB", "PC", "PD", "PE", "PF")]
 
 
-# ======================================================================================== W06
-# W06 quotes 116 fixture and ordinary orders plus 25 seat-order orders, and pays 4. Its budget is about 40 times the reference's time, so a correct but slow
-# application finishes (the spec sets no response-time limit, so slowness alone must not fail it).
 @workflow("W06", "Prices at scale: fees, tax, stacked codes, largest-remainder allocation and rounding ties on every line", 5,
           timeout=3600, critical=True)
 def w06(ctx):
@@ -78,7 +75,7 @@ def w06(ctx):
                 continue
             cobjs = []
             for code in codes:
-                rr = H.apply_code(c, oid, code.lower() if checked % 3 == 0 else code)
+                rr = H.ref_apply_code(c, oid, code.lower() if checked % 3 == 0 else code)
                 if rr.status >= 400:
                     problems.append(f"order {oid}: applying {code} answered {rr.status}")
                 cobjs.append(H.codes[(eid, code.upper())])
@@ -107,8 +104,8 @@ def w06(ctx):
             ordered = sorted(labels, key=key)
             q = M.quote([(x, 2100) for x in ordered], 200, codes)
             return {l.key: l.total for l in q.lines}
-        num_key = M.seat_key
-        id_key = lambda x: (created[x.split("-")[0]], x.split("-")[1], int(x.split("-")[2]))  # noqa: E731
+        num_key = M.ref_seat_key
+        id_key = lambda x: (created[x.split("-")[0]], x.split("-")[1], int(x.split("-")[2]))
         rnd2 = random.Random(808)
         orders = [(["ALP-A-1", "ZED-A-1"], [])]
         tries = 0
@@ -137,7 +134,7 @@ def w06(ctx):
                 problems.append(f"hold {seats} answered {r.status}")
                 break
             for code in codes:
-                H.apply_code(c, oid, code.code)
+                H.ref_apply_code(c, oid, code.code)
             d = H.quote_diff(H.order(c, oid), H.model.quote_for(eid, seats, codes))
             if d:
                 problems.append(f"order {oid} ({seats}, {[x.code for x in codes]}): " + "; ".join(d[:3]))
@@ -168,7 +165,6 @@ def w06(ctx):
                 ctx.eq(tk.get("seat"), line.key, f"ticket {ids[line.key]} seat")
 
 
-# ======================================================================================== W07
 @workflow("W07", "Promo codes: case-insensitive entry, one percent plus one fixed, refusals, locking at Pay, caps under concurrency", 4,
           timeout=900, critical=True)
 def w07(ctx):
@@ -191,7 +187,7 @@ def w07(ctx):
         email, c = H.account(tag="promobuyer")
         for bad in ("BAD CODE", "PCT101", "ZERO0", "ABC"):
             r, oid = H.hold(c, eid, ["BALC-B-1"])
-            rr = H.apply_code(c, oid, bad)
+            rr = H.ref_apply_code(c, oid, bad)
             o = H.order(c, oid)
             ctx.check(not o.get("codes"), f"malformed code {bad!r} was created and applies")
             H.release(c, oid)
@@ -201,40 +197,39 @@ def w07(ctx):
         seats = ["BALC-A-3", "BALC-A-4", "FLOOR-B-7"]
         r, oid = H.hold(c, eid, seats, buyer=email)
         ctx.check(oid, f"hold answered {r.status}")
-        H.apply_code(c, oid, "  spring20 ")
+        H.ref_apply_code(c, oid, "  spring20 ")
         o = H.order(c, oid)
         ctx.eq(o.get("codes"), ["SPRING20"], "applied codes after ' spring20 '")
         q = H.model.quote_for(eid, seats, [H.codes[(eid, "SPRING20")]])
         ctx.check(not H.quote_diff(o, q), "breakdown with SPRING20: " + "; ".join(H.quote_diff(o, q)[:4]))
         for code in ("SPRING20", "ALSO15", "OTHER10", "NOPE99", "LOWCASE5"):
-            H.apply_code(c, oid, code)
+            H.ref_apply_code(c, oid, code)
         ctx.eq(H.order(c, oid).get("codes"), ["SPRING20"], "applied codes after refused codes")
-        H.apply_code(c, oid, "take4")
+        H.ref_apply_code(c, oid, "take4")
         o = H.order(c, oid)
         ctx.eq(o.get("codes"), ["SPRING20", "TAKE4"], "applied codes after TAKE4")
         q = H.model.quote_for(eid, seats, [H.codes[(eid, "SPRING20")], H.codes[(eid, "TAKE4")]])
         ctx.check(not H.quote_diff(o, q), "breakdown with SPRING20 + TAKE4: " + "; ".join(H.quote_diff(o, q)[:4]))
         ctx.eq(o.get("total"), "10494", "order total of the instruction's example 3")
-        H.remove_code(c, oid, "SPRING20")
+        H.ref_remove_code(c, oid, "SPRING20")
         o = H.order(c, oid)
         ctx.eq(o.get("codes"), ["TAKE4"], "applied codes after removing SPRING20")
         q = H.model.quote_for(eid, seats, [H.codes[(eid, "TAKE4")]])
         ctx.check(not H.quote_diff(o, q), "breakdown after removing SPRING20: " + "; ".join(H.quote_diff(o, q)[:4]))
-        H.apply_code(c, oid, "LOWCASE5")
+        H.ref_apply_code(c, oid, "LOWCASE5")
         ctx.eq(H.order(c, oid).get("codes"), ["LOWCASE5", "TAKE4"], "a code created in lower case applies (stored in capitals)")
         r2, o2 = H.hold(c, eid, ["BALC-B-5"], buyer=email)
-        H.apply_code(c, o2, "BIG10")
+        H.ref_apply_code(c, o2, "BIG10")
         ctx.eq(H.order(c, o2).get("codes"), [], "BIG10 applied below its minimum subtotal")
         H.release(c, o2)
         st["oid"], st["seats"] = oid, seats
     with ctx.step("extra form fields never change amounts; codes lock once Pay is pressed"):
         c, eid, seats, email = st["c"], st["eid"], st["seats"], st["email"]
-        # a fresh hold, so nothing here depends on how long the previous step took against the hold's lifetime
         H.release(c, st["oid"])
         r, oid = H.hold(c, eid, seats, buyer=email)
         ctx.check(oid, f"holding the seats again answered {r.status}")
         for code in ("LOWCASE5", "TAKE4"):
-            H.apply_code(c, oid, code)
+            H.ref_apply_code(c, oid, code)
         ctx.eq(H.order(c, oid).get("codes"), ["LOWCASE5", "TAKE4"], "codes on the fresh hold")
         st["oid"] = oid
         page = c.get(f"/orders/{oid}", follow=True)
@@ -285,8 +280,8 @@ def w07(ctx):
         H.settle_paid(pc, poid, (now() - timedelta(seconds=5), now() + timedelta(seconds=30)))
         H.release(rc, roid)
         free = [(c, oid) for c, oid, _e in orders if oid not in (poid, roid, xoid)]
-        H.apply_code(free[0][0], free[0][1], "CAP3")
-        H.apply_code(free[1][0], free[1][1], "CAP3")
+        H.ref_apply_code(free[0][0], free[0][1], "CAP3")
+        H.ref_apply_code(free[1][0], free[1][1], "CAP3")
         got = ["CAP3" in H.order(c, oid).get("codes", []) for c, oid in free[:2]]
         ctx.eq(got, [True, False], "CAP3 on two more orders after one release (one paid, one pending, one free)")
         exps = [parse_inst(H.order(c, oid).get("hold_expires_at")) for c, oid, _e in orders if oid not in (poid, roid)]
@@ -296,12 +291,11 @@ def w07(ctx):
         for i in range(3):
             email, c = H.account(tag=f"capafter{i}")
             r, oid = H.hold(c, eid, [f"FLOOR-B-{i + 1}"], buyer=email)
-            H.apply_code(c, oid, "CAP3")
+            H.ref_apply_code(c, oid, "CAP3")
             fresh.append("CAP3" in H.order(c, oid).get("codes", []))
         ctx.eq(fresh, [True, True, False], "CAP3 on new orders once the pending ones expired")
 
 
-# ======================================================================================== W08
 @workflow("W08", "Holds: expiry from creation, release, provider sessions expired, late payments confirmed or refunded", 5,
           timeout=1500, critical=True)
 def w08(ctx):
@@ -386,7 +380,7 @@ def w08(ctx):
         ctx.eq(len(H.new_mail(d_email, "seats no longer available", before)), 1, "emails after redelivery")
         mo = H.model.orders[doid]
         mo.status, mo.late_paid, mo.late_refunded = "unavailable", 1, 1
-        states = H.seat_states(H.client(), eid)
+        states = H.ref_seat_states(H.client(), eid)
         ctx.eq(states.get("FLOOR-D-11"), "sold", "the seat stays with the buyer who paid first")
     def late_unavailable(ctx, c, email, oid, sid, label):
         total = int(H.order(c, oid)["total"])
@@ -417,7 +411,7 @@ def w08(ctx):
         late_unavailable(ctx, d, d_email, doid, dsid, "held by another buyer")
         o = H.order(e, eoid)
         ctx.check(o.get("status") == "pending" and o["has_pay"], f"the other buyer's hold became {o.get('status')}")
-        ctx.eq(H.seat_states(H.client(), eid).get("FLOOR-D-10"), "held", "the seat after the late payment")
+        ctx.eq(H.ref_seat_states(H.client(), eid).get("FLOOR-D-10"), "held", "the seat after the late payment")
         H.release(e, eoid)
     with ctx.step("a late payment whose seat is now under an open waitlist offer is refunded; the offer stays open"):
         w = st["w"]
@@ -446,13 +440,12 @@ def w08(ctx):
         r, sid = H.pay_click(f, oid)
         H.release(f, oid)
         ctx.eq(H.order(f, oid).get("status"), "released", "status after release")
-        states = H.seat_states(H.client(), eid)
+        states = H.ref_seat_states(H.client(), eid)
         ctx.eq([states.get("FLOOR-C-1"), states.get("FLOOR-C-2")], ["available", "available"], "seats after release")
         ok = H.pay.wait(lambda s: s.get("checkout_sessions", {}).get(sid, {}).get("status") == "expired", 32)
         ctx.check(ok, "the released order's session was not expired at the provider within 30 s")
 
 
-# ======================================================================================== W09
 def forged_completed(sid: str, oid: int, amount: int) -> bytes:
     sess = {"id": sid, "object": "checkout.session", "status": "complete", "payment_status": "paid", "amount_total": amount,
             "currency": "usd", "payment_intent": "pi_forged_" + secrets.token_hex(6), "metadata": {"order_id": str(oid)}}
@@ -475,7 +468,7 @@ def w09(ctx):
         total = int(H.order(c, oid)["total"])
         before = H.mail_ids(email)
         cl = H.client()
-        key = H.pay.signing_key()
+        key = H.pay.ref_signing_key()
         variants = []
         b = forged_completed(sid, oid, total)
         variants.append(("no signature", b, {}))
@@ -568,7 +561,6 @@ def w09(ctx):
         H.release(c, oid)
 
 
-# ======================================================================================== W10
 @workflow("W10", "Seat races and the per-buyer limit: one winner per seat, six tickets per buyer across orders and old orders", 4,
           critical=True)
 def w10(ctx):
@@ -584,7 +576,7 @@ def w10(ctx):
         if len(wins) > 1:
             ctx.breach("X6", f"{len(wins)} buyers held the same seat")
         ctx.eq(len(wins), 1, "buyers holding the raced seat")
-        ctx.eq(H.seat_states(H.client(), eid).get("BALC-B-10"), "held", "the raced seat's status")
+        ctx.eq(H.ref_seat_states(H.client(), eid).get("BALC-B-10"), "held", "the raced seat's status")
         st.update(w=w, eid=eid)
     with ctx.step("two simultaneous holds of four seats by one buyer cannot together pass six"):
         eid = st["eid"]
@@ -623,7 +615,7 @@ def w10(ctx):
         r, h3 = H.hold(c, eid, ["FLOOR-D-1", "FLOOR-D-2", "FLOOR-D-3"], buyer=email)
         ctx.check(h3, f"after a refund the buyer could not hold up to 6 ({r.status})")
         H.release(c, h3)
-        r_email = f"recipient.{H.nonce}@verify.example"
+        r_email = f"recipient.{H.nonce}@verify.internal"
         H.transfer(c, ids["FLOOR-C-2"], r_email, "Rae Cipient")
         ctx.check(H.hold(c, eid, ["FLOOR-D-4", "FLOOR-D-5", "FLOOR-D-6", "FLOOR-D-7"])[1] is None,
                   "a transfer away freed room under the buyer's limit")
@@ -665,16 +657,14 @@ def w10(ctx):
         r, oid = H.hold(c, eid, free[:6 - n], buyer=email)
         ctx.check(oid, f"a legacy buyer with {n} old tickets could not hold {6 - n} more ({r.status}: {visible_text(r.text)[:120]})")
         H.release(c, oid)
-        # complimentary tickets count like any other (R18.3): staff no other workflow signs in as, holding comps for an
-        # upcoming old event, one under the limit and one at or over it
-        busy = {"nadia.brooks@lanternroom.example", "theo.marsh@lanternroom.example", "jo.feld@gatecrew.example",
-                "marcus.hale@copperline.example", "leo.brandt@copperline.example", "lucia.ferreira@saguarosounds.example",
-                "grace.yoon@saguarosounds.example", "omar.saleh@saguarosounds.example"}
+        busy = {"nadia.brooks@lanternroom.internal", "theo.marsh@lanternroom.internal", "jo.feld@gatecrew.internal",
+                "marcus.hale@copperline.internal", "leo.brandt@copperline.internal", "lucia.ferreira@saguarosounds.internal",
+                "grace.yoon@saguarosounds.internal", "omar.saleh@saguarosounds.internal"}
         comp = []
         for u in sorted({norm(x["email"]) for x in H.baseline["users"]} - busy):
             for ev_ in sorted(H.model.events.values(), key=lambda e: e.id):
                 if ev_.legacy and ev_.status == "published" and ev_.start > at + timedelta(days=3):
-                    n_ = H.model.buyer_count(ev_.id, u, at)
+                    n_ = H.model.ref_buyer_count(ev_.id, u, at)
                     if n_:
                         comp.append((n_ >= 6, u, ev_.id, n_))
         under = [x for x in comp if not x[0]]

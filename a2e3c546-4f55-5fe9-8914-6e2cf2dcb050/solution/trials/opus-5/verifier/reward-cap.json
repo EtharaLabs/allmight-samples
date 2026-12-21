@@ -1,0 +1,10 @@
+{
+  "cap": 0.4,
+  "uncapped_reward": 0.9616,
+  "reward": 0.3846,
+  "critical_workflows_failed": [],
+  "breaches_fired": [
+    "X11",
+    "X8"
+  ]
+}

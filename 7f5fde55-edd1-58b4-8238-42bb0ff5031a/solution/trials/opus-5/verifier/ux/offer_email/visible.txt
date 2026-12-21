@@ -1,0 +1,19 @@
+Subject: A slot opened up on 2026-12-18 at 10:00
+
+Hello ben Waitlister 9afe9a562,
+
+A slot opened up for an appointment you are waiting for.
+
+Clinic: Harborview Physio Seattle (South Lake Union)
+Clinician: Verifier Clinician 9afe9a558
+Appointment: Verifier visit 30+10 (V9AFE9A557)
+Date: 2026-12-18
+Time: 10:00 PST (local time at Harborview Physio Seattle (South Lake Union))
+
+Accept or decline here: http://127.0.0.1:20080/offers/2fe1ba8a5b23bc77ee9c14d5bdb9cc5d81ca435e65a55e098ec65a7df71e5b7f
+This offer expires at 2026-12-14 06:55 PST.
+Accepting holds the slot for you while you pay the deposit.
+
+Harborview Physio
+http://127.0.0.1:20080
+

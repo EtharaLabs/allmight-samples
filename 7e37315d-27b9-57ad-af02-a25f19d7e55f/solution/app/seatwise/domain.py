@@ -8,11 +8,11 @@ from datetime import timedelta
 
 from . import mail, money
 from .db import install_id
-from .util import (base_url, ceil_second, dollars, floor_second, hold_ttl, instant, label_key, local_text, offer_ttl,
-                   parse_qr, qr_token, seat_label, sha)
+from .util import (base_url, ceil_second, dollars, floor_second, seat_hold_secs, instant, label_key, local_text, waitlist_offer_secs,
+                   parse_qr, qr_token, seat_display_label, sha)
 
-WORK_KICK = threading.Event()      # housekeeping: expiries and waitlist offers
-PROVIDER_KICK = threading.Event()  # provider calls: session expiry and refunds
+WORK_KICK = threading.Event()
+PROVIDER_KICK = threading.Event()
 
 ROLES = ("owner", "manager", "box_office", "scanner")
 INVITE_ROLES = ("manager", "box_office", "scanner")
@@ -57,7 +57,6 @@ def sale_state(ev, now) -> str:
     return "not_on_sale"
 
 
-# ---- seats -------------------------------------------------------------------------------------------
 _SEAT_CACHE: dict[int, list[dict]] = {}
 _SEAT_LOCK = threading.Lock()
 
@@ -75,7 +74,7 @@ def venue_seats(conn, venue_id: int, fixed: bool = True) -> list[dict]:
     seats = []
     for r in rows:
         d = dict(r)
-        d["label"] = seat_label(r["code"], r["row_label"], r["seat_number"])
+        d["label"] = seat_display_label(r["code"], r["row_label"], r["seat_number"])
         d["key"] = (r["code"], r["row_label"], r["seat_number"])
         seats.append(d)
     seats.sort(key=lambda s: s["key"])
@@ -136,7 +135,6 @@ def buyer_count(conn, event_id: int, email_norm: str, now) -> int:
     return int(row["n"])
 
 
-# ---- orders ------------------------------------------------------------------------------------------
 def _new_order(conn, ev, acct, seats: list[dict], now, offer_id=None) -> int:
     prices = event_prices(conn, ev["event_id"])
     oid = conn.execute("SELECT nextval('sw_order_id_seq') AS id").fetchone()["id"]
@@ -144,7 +142,7 @@ def _new_order(conn, ev, acct, seats: list[dict], now, offer_id=None) -> int:
         "INSERT INTO sw_orders (id, event_id, buyer_id, buyer_email, buyer_email_norm, buyer_name, status, created_at, "
         "hold_expires_at, offer_id) VALUES (%s,%s,%s,%s,%s,%s,'pending',%s,%s,%s)",
         (oid, ev["event_id"], acct["id"], acct["email_norm"], acct["email_norm"], acct["full_name"], now,
-         ceil_second(now + timedelta(seconds=hold_ttl())), offer_id))
+         ceil_second(now + timedelta(seconds=seat_hold_secs())), offer_id))
     for s in sorted(seats, key=lambda s: s["key"]):
         conn.execute("INSERT INTO sw_order_seats (order_id, seat_id, label, face) VALUES (%s,%s,%s,%s)",
                      (oid, s["id"], s["label"], prices[s["section_id"]]))
@@ -241,7 +239,7 @@ def order_codes(conn, order_id: int) -> list[dict]:
 def order_quote(conn, order, ev=None) -> money.Quote:
     ev = ev or load_event(conn, order["event_id"])
     lines = order_lines(conn, order["id"])
-    codes = [money.Code(c["code"], c["kind"], int(c["value"]), int(c["min_subtotal"]), c["max_redemptions"])
+    codes = [money.DiscountCode(c["code"], c["kind"], int(c["value"]), int(c["min_subtotal"]), c["max_redemptions"])
              for c in order_codes(conn, order["id"])]
     return money.quote([(l["label"], int(l["face"])) for l in lines], int(ev["facility_fee_cents"]), codes)
 
@@ -306,7 +304,6 @@ def checkout_key(conn, order_id: int) -> str:
     return f"seatwise-{install_id(conn)}-checkout-{order_id}"
 
 
-# ---- payment confirmation (webhooks) -------------------------------------------------------------------
 def handle_webhook(conn, event: dict, now) -> None:
     eid = event.get("id")
     etype = event.get("type")
@@ -453,11 +450,10 @@ def _refund_created(conn, obj: dict, now) -> None:
     WORK_KICK.set()
 
 
-# ---- tickets -----------------------------------------------------------------------------------------
 def ticket_label(conn, t) -> str:
     r = conn.execute("SELECT sec.code, s.row_label, s.seat_number FROM seats s JOIN sections sec ON sec.id = s.section_id "
                      "WHERE s.id = %s", (t["seat_id"],)).fetchone()
-    return seat_label(r["code"], r["row_label"], r["seat_number"])
+    return seat_display_label(r["code"], r["row_label"], r["seat_number"])
 
 
 def current_token(t) -> str:
@@ -572,7 +568,6 @@ def transfer(conn, acct, ticket_id: int, to_email: str, to_name: str, now) -> in
     return ver
 
 
-# ---- cancellation -------------------------------------------------------------------------------------
 def can_cancel(conn, ev) -> tuple[bool, str]:
     if ev["status"] != "published":
         return False, "Only published events can be cancelled."
@@ -623,7 +618,6 @@ def cancel_event(conn, ev, now) -> int:
     return n
 
 
-# ---- check-in ------------------------------------------------------------------------------------------
 def run_scans(conn, event_id: int, rows: list[dict], device_id: int | None, now) -> list[dict]:
     """R13.3/R13.4. rows: {scan_id|None, token, gate, scanned_at (datetime), raw (str|None)}. One transaction."""
     conn.execute("SELECT pg_advisory_xact_lock(2, %s)", (int(event_id),))
@@ -659,7 +653,6 @@ def run_scans(conn, event_id: int, rows: list[dict], device_id: int | None, now)
     for i, (r, p) in enumerate(zip(rows, parsed)):
         res = {"scan_id": r["scan_id"], "result": None, "reason": None, "ticket_id": None, "admitted_at": None,
                "gate": None}
-        # resolve the token
         t, reason = None, None
         if p:
             t = tickets.get(p[0])
@@ -728,7 +721,6 @@ def run_scans(conn, event_id: int, rows: list[dict], device_id: int | None, now)
     return out
 
 
-# ---- waiting lists -------------------------------------------------------------------------------------
 def offer_status(offer, now) -> str:
     if offer["status"] == "open" and now >= offer["expires_at"]:
         return "expired"
@@ -784,7 +776,7 @@ def make_offers(conn, event_id: int, now) -> int:
             if e["quantity"] > len(reserved):
                 continue
             take, reserved = reserved[:e["quantity"]], reserved[e["quantity"]:]
-            expires = ceil_second(now + timedelta(seconds=offer_ttl()))
+            expires = ceil_second(now + timedelta(seconds=waitlist_offer_secs()))
             oid = conn.execute(
                 "INSERT INTO sw_offers (entry_id, event_id, section_id, account_id, seat_ids, created_at, expires_at) "
                 "VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id",
@@ -829,7 +821,6 @@ def decline_offer(conn, offer, now) -> None:
     WORK_KICK.set()
 
 
-# ---- dashboard and export ----------------------------------------------------------------------------------
 FIGURES = ("capacity", "sold", "held", "available", "admitted", "gross", "refunded", "net")
 
 
@@ -919,7 +910,6 @@ def attendees_csv(conn, ev) -> str:
     return "\r\n".join(out) + "\r\n"
 
 
-# ---- reminders ---------------------------------------------------------------------------------------------
 def send_reminder(conn, ev, key: str, subject: str, body: str, sender_id: int) -> int | None:
     """-> number of recipients, or None when this form (one-time key) was already submitted."""
     kh = sha("reminder:" + key)

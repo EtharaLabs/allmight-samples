@@ -20,7 +20,7 @@ from psycopg.rows import dict_row
 
 ENV = os.environ
 DATABASE_URL = ENV.get("DATABASE_URL", "")
-INV_LOCK = 777  # one advisory lock serializes every stock and reservation change
+INV_LOCK = 777
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pp_credentials (
@@ -195,14 +195,14 @@ INSERT INTO pp_lot_state (lot_id, on_hand, version)
 """
 
 
-def connect(**kw):
+def open_db(**kw):
     return psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=4, **kw)
 
 
 def apply_schema() -> None:
     while True:
         try:
-            with connect() as conn:
+            with open_db() as conn:
                 conn.execute("SELECT pg_advisory_lock(424242)")
                 try:
                     conn.execute(SCHEMA)
@@ -219,7 +219,6 @@ def inv_lock(conn) -> None:
     conn.execute("SELECT pg_advisory_xact_lock(%s)", (INV_LOCK,))
 
 
-# ---- small helpers ------------------------------------------------------------------------------
 def norm_email(s: str) -> str:
     return (s or "").strip().lower()
 
@@ -249,7 +248,7 @@ _TZ: dict = {}
 def site_tz(conn=None) -> ZoneInfo:
     if "tz" not in _TZ:
         if conn is None:
-            with connect() as c:
+            with open_db() as c:
                 row = c.execute("SELECT timezone FROM sites ORDER BY id LIMIT 1").fetchone()
         else:
             row = conn.execute("SELECT timezone FROM sites ORDER BY id LIMIT 1").fetchone()
@@ -281,7 +280,6 @@ def has_ctrl(s: str, allow_newlines: bool = False) -> bool:
     return False
 
 
-# ---- outbox ----------------------------------------------------------------------------------------
 OUTBOX_EVENT = threading.Event()
 
 
@@ -320,7 +318,7 @@ def outbox_loop() -> None:
         OUTBOX_EVENT.wait(1.0)
         OUTBOX_EVENT.clear()
         try:
-            with connect() as conn:
+            with open_db() as conn:
                 while True:
                     rows = conn.execute(
                         "SELECT * FROM pp_outbox WHERE sent_at IS NULL ORDER BY id LIMIT 50 FOR UPDATE SKIP LOCKED").fetchall()

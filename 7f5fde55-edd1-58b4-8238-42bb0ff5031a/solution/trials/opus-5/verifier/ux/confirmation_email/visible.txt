@@ -1,0 +1,18 @@
+Subject: Appointment confirmed for 2026-12-19 00:00
+
+Hello Verifier Patient 9afe9a458,
+
+Your appointment is confirmed.
+
+Clinic: Harborview Physio Seattle (South Lake Union)
+Clinician: Verifier Clinician 9afe9a455
+Appointment: Verifier visit 30+15 (V9AFE9A415)
+Date: 2026-12-19
+Time: 00:00 PST (local time at Harborview Physio Seattle (South Lake Union))
+Deposit paid: $34.37
+
+You can see it at http://127.0.0.1:20080/appointments/31936
+
+Harborview Physio
+http://127.0.0.1:20080
+

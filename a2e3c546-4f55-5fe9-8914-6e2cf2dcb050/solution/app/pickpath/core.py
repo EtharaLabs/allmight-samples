@@ -45,7 +45,6 @@ def num(order_id: int) -> str:
     return f"PP-{order_id:06d}"
 
 
-# ---- lookups -------------------------------------------------------------------------------------
 def get_user(conn, uid: int):
     return conn.execute("SELECT * FROM users WHERE id = %s", (uid,)).fetchone()
 
@@ -84,7 +83,6 @@ def order_lines(conn, oid: int):
                         " JOIN skus s ON s.id = l.sku_id WHERE l.order_id = %s ORDER BY l.line_no", (oid,)).fetchall()
 
 
-# ---- order creation (R4.1-R4.3, R5.1-R5.4) -----------------------------------------------------------
 def create_order(conn, user, ship_s, po, notes, lines_in) -> tuple[int | None, list[str]]:
     errors: list[str] = []
     cust = get_customer(conn, user["customer_id"])
@@ -152,7 +150,6 @@ def create_order(conn, user, ship_s, po, notes, lines_in) -> tuple[int | None, l
     return oid, []
 
 
-# ---- order JSON (R4.9) -------------------------------------------------------------------------------------
 def order_json(conn, oid: int) -> dict:
     o = get_order(conn, oid)
     lines = order_lines(conn, oid)
@@ -180,7 +177,6 @@ def order_json(conn, oid: int) -> dict:
             "total_cents": int(o["total"]), "lines": out_lines, "refunds": refunds, "shipments": ships, "credit_notes": credits}
 
 
-# ---- approvals and cancellation (R4.4, R4.5) -------------------------------------------------------------
 def approve(conn, user, oid: int) -> tuple[int, str]:
     o = get_order(conn, oid, lock=True)
     if o["created_by"] == user["id"]:
@@ -202,7 +198,6 @@ def cancel_order(conn, user, oid: int) -> tuple[int, str]:
     return 200, "Order cancelled."
 
 
-# ---- refunds (R5.9, R5.10) -------------------------------------------------------------------------------
 def due(conn, oid: int) -> int:
     o = get_order(conn, oid)
     lines = [{"qty": l["qty"], "cancelled": l["cancelled"], "unit_price_cents": l["unit_price"], "taxable": l["taxable"]}
@@ -241,7 +236,6 @@ def refresh_status(conn, oid: int) -> None:
         conn.execute("UPDATE pp_orders SET status = %s WHERE id = %s", (st, oid))
 
 
-# ---- allocation (R6) ------------------------------------------------------------------------------------
 def reserved_of(conn, lot_id: int, statuses=("open", "picked")) -> int:
     r = conn.execute("SELECT coalesce(sum(units), 0) AS u FROM pp_tasks WHERE lot_id = %s AND status = ANY(%s)",
                      (lot_id, list(statuses))).fetchone()
@@ -337,13 +331,12 @@ def lot_sku(conn, lot_id: int) -> int:
     return conn.execute("SELECT sku_id FROM lots WHERE id = %s", (lot_id,)).fetchone()["sku_id"]
 
 
-# ---- payment events (R5.7, R5.8) -----------------------------------------------------------------------------
 def on_session_completed(conn, s: dict) -> None:
     try:
         oid = int((s.get("metadata") or {}).get("order_id"))
     except (TypeError, ValueError):
         return
-    inv_lock(conn)  # same lock order as every other stock change: inventory lock, then the order row
+    inv_lock(conn)
     order = get_order(conn, oid, lock=True)
     if order is None:
         return
@@ -388,7 +381,6 @@ def on_refund_created(conn, r: dict) -> None:
                  "Larder & Line Provisions\n")
 
 
-# ---- backorder cancellation (R6.5) ------------------------------------------------------------------------
 def cancel_backorder(conn, oid: int, line_no: int, units) -> tuple[int, str]:
     inv_lock(conn)
     o = get_order(conn, oid, lock=True)
@@ -406,7 +398,6 @@ def cancel_backorder(conn, oid: int, line_no: int, units) -> tuple[int, str]:
     return 200, f"{n} backordered units cancelled; the refund is on its way."
 
 
-# ---- setup (R3) ---------------------------------------------------------------------------------------------
 def receive(conn, f: dict) -> tuple[int, str, int | None]:
     inv_lock(conn)
     s = sku_by_code(conn, f.get("sku", ""))
@@ -449,7 +440,6 @@ def add_movement(conn, lot_id: int, kind: str, units: int, ref: str = "") -> Non
     conn.execute("UPDATE pp_lot_state SET on_hand = on_hand + %s, version = version + 1 WHERE lot_id = %s", (units, lot_id))
 
 
-# ---- waves (R7.2, R7.3) -------------------------------------------------------------------------------------
 def create_wave(conn, zone: str, ship: date, k: int) -> tuple[int, str, int | None]:
     inv_lock(conn)
     rows = conn.execute(
@@ -465,7 +455,6 @@ def create_wave(conn, zone: str, ship: date, k: int) -> tuple[int, str, int | No
     return 200, "Wave created.", wid
 
 
-# ---- picking (R7.4, R7.5) ------------------------------------------------------------------------------------
 def confirm_pick(conn, user, task_id: int, f: dict) -> tuple[int, str]:
     inv_lock(conn)
     t = conn.execute("SELECT t.*, l.lot_code, l.sku_id, b.code AS bin_code, b.zone FROM pp_tasks t JOIN lots l ON l.id = t.lot_id"
@@ -500,7 +489,6 @@ def confirm_pick(conn, user, task_id: int, f: dict) -> tuple[int, str]:
     return 200, f"Short pick recorded: {n} of {t['units']} units. The lot is held for a cycle count and the rest is being re-allocated."
 
 
-# ---- cycle counts (R7.7) --------------------------------------------------------------------------------------
 def count_lot(conn, lot_id: int, f: dict) -> tuple[int, str]:
     inv_lock(conn)
     st = conn.execute("SELECT * FROM pp_lot_state WHERE lot_id = %s FOR UPDATE", (lot_id,)).fetchone()
@@ -544,7 +532,6 @@ def count_lot(conn, lot_id: int, f: dict) -> tuple[int, str]:
     return 200, "Count recorded."
 
 
-# ---- shipping and invoices (R8.1-R8.3) ----------------------------------------------------------------------
 def ship(conn, oid: int) -> tuple[int, str, int | None]:
     inv_lock(conn)
     o = get_order(conn, oid, lock=True)
@@ -593,7 +580,6 @@ def ship(conn, oid: int) -> tuple[int, str, int | None]:
     return 200, "Shipped.", sid
 
 
-# ---- returns and credits (R8.4-R8.7) ---------------------------------------------------------------------------
 def request_rma(conn, user, oid: int, f: dict) -> tuple[int, str, int | None]:
     o = get_order(conn, oid, lock=True)
     ln = parse_int(f.get("line_no"), 1, 12)
@@ -655,7 +641,6 @@ def inspect_rma(conn, rma_id: int, outcome: str) -> tuple[int, str]:
     return 200, f"Inspection recorded: {disp.replace('_', ' ')}."
 
 
-# ---- legacy wall-clock times (R10.2) -----------------------------------------------------------------------------
 _LEGACY: dict = {}
 _LEGACY_LOCK = threading.Lock()
 
@@ -678,7 +663,6 @@ def legacy_cache(conn) -> dict:
         return _LEGACY
 
 
-# ---- CSV (R9.7) ---------------------------------------------------------------------------------------------------
 def csv_text(header: list[str], rows: list[list], text_cols: set[int]) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\r\n")

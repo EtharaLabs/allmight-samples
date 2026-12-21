@@ -1,0 +1,155 @@
+{
+    "id": "c89fbbd8-66db-4c86-97ee-e0d5f4cc61ee",
+    "task_name": "ethara/c5e57df8-355f-4931-8167-b8c9ace8a425",
+    "trial_name": "a2e3c546-4f55-5fe9-8914-6e2cf2dc__ehddfyo",
+    "trial_uri": "file:///home/yasir-aliint17/allmight-run2/jobs/allmight-crucible-opus5-gpt56sol-20261214-1740/a2e3c546-4f55-5fe9-8914-6e2cf2dc__ehddfyo",
+    "task_id": {
+        "path": "/home/yasir-aliint17/allmight-run2/tasks/a2e3c546-4f55-5fe9-8914-6e2cf2dcb050"
+    },
+    "source": null,
+    "task_checksum": "2829d7ae056a4a464f23ba6ad910b8014070d963c3ea0b718b7a897afb8444aa",
+    "config": {
+        "task": {
+            "path": "/home/yasir-aliint17/allmight-run2/tasks/a2e3c546-4f55-5fe9-8914-6e2cf2dcb050",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "a2e3c546-4f55-5fe9-8914-6e2cf2dc__ehddfyo",
+        "trials_dir": "/home/yasir-aliint17/allmight-run2/jobs/allmight-crucible-opus5-gpt56sol-20261214-1740",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "claude-code",
+            "import_path": null,
+            "model_name": "anthropic/claude-opus-5",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [
+                "172.17.0.1"
+            ],
+            "kwargs": {},
+            "env": {
+                "ANTHROPIC_BASE_URL": "http://172.17.0.1:4350",
+                "ANTHROPIC_API_KEY": "b270****d1f",
+                "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": [
+                {
+                    "type": "bind",
+                    "source": "/home/yasir-aliint17/allmight-run2/bin/claude",
+                    "target": "/usr/local/bin/claude",
+                    "read_only": true
+                }
+            ],
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": [
+                "172.17.0.1"
+            ]
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "env": {
+                "ANTHROPIC_API_KEY": "b270****d1f",
+                "KH_PROXY_UPSTREAM": "http://172.17.0.1:4350"
+            },
+            "disable": false,
+            "extra_allowed_hosts": [
+                "172.17.0.1"
+            ]
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "c3a18ace-67dd-4384-ada2-d9e60b492463",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "claude-code",
+        "version": "2.1.346",
+        "model_info": {
+            "name": "claude-opus-5",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 28165773,
+        "n_cache_tokens": 27820356,
+        "n_output_tokens": 264292,
+        "cost_usd": 22.67602675,
+        "model_usage": {
+            "claude-opus-5": {
+                "n_input_tokens": 28165773,
+                "n_cache_tokens": 27820356,
+                "n_output_tokens": 264292,
+                "cost_usd": 22.676026750000002
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "functional": 0.9231,
+            "judge": 1.0,
+            "reward": 0.3846
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-14T12:10:51.718311Z",
+    "finished_at": "2026-12-14T14:56:06.426999Z",
+    "environment_setup": {
+        "started_at": "2026-12-14T12:10:52.062714Z",
+        "finished_at": "2026-12-14T12:11:09.757827Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-14T12:11:14.141772Z",
+        "finished_at": "2026-12-14T12:11:14.582978Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-14T12:11:14.583231Z",
+        "finished_at": "2026-12-14T13:14:06.080537Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-14T14:48:25.219420Z",
+        "finished_at": "2026-12-14T14:56:06.426982Z"
+    },
+    "step_results": null
+}

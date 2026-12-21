@@ -12,9 +12,8 @@ This bundle's anti-cheat surface is the breach detector. tests/workflows.py call
 ctx.breach(code, detail) (tests/kitlib/wf.py) when a workflow observes a solver defeating
 a guarantee rather than meeting it: a tenant boundary crossed, a mutation accepted without
 its session token, a session identifier surviving sign-in, an unverified webhook accepted,
-a payment event allocated twice. tests/scoring.py already caps the reward at BREACH_CAP
-when any detector fired; this module reports that same observation under the name the
-ladder joins, so a declared outcome and the scored cap cannot disagree.
+a payment event allocated twice. The reward formula does not use the detector; this module reports the observation under the
+name the ladder joins.
 """
 
 from __future__ import annotations

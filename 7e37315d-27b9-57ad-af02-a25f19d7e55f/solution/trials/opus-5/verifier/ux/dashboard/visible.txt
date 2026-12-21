@@ -1,0 +1,70 @@
+Seatwise
+Events
+My tickets
+Organizations
+Avery Stone
+Sign out
+Midnight Velvet Revue
+
+Juniper Hall Presents f77315 · Juniper Hall · Thu, Dec 24, 2026, 09:32 CST (2026-12-24T15:32:00Z) · published
+
+Manage
+Dashboard
+Orders
+Door list
+Promo codes
+Scanners
+Reminders
+Attendees CSV
+Whole event
+CAPACITY
+90
+SOLD
+2
+HELD
+0
+AVAILABLE
+88
+ADMITTED
+0
+GROSS
+$118.53
+REFUNDED
+$0.00
+NET
+$118.53
+By section
+Balcony (BALC)
+CAPACITY
+30
+SOLD
+0
+HELD
+0
+AVAILABLE
+30
+ADMITTED
+0
+GROSS
+$0.00
+REFUNDED
+$0.00
+NET
+$0.00
+Floor (FLOOR)
+CAPACITY
+60
+SOLD
+2
+HELD
+0
+AVAILABLE
+58
+ADMITTED
+0
+GROSS
+$118.53
+REFUNDED
+$0.00
+NET
+$118.53

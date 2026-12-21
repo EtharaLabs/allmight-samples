@@ -106,14 +106,14 @@ CREATE INDEX IF NOT EXISTS hv_appointments_local_start ON appointments (local_st
 """
 
 
-def connect(**kw):
+def open_db(**kw):
     return psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=4, **kw)
 
 
 def apply_schema() -> None:
     while True:
         try:
-            with connect() as conn:
+            with open_db() as conn:
                 conn.execute("SELECT pg_advisory_lock(73001)")
                 try:
                     conn.execute(SCHEMA)

@@ -14,19 +14,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from harness import CARD_OK, H, PASSWORD, REDIRECTS, batch_results, join, now, offer_page, section_node  # noqa: E402
-from kitlib import browser as B  # noqa: E402
-from kitlib.conc import simultaneously  # noqa: E402
-from kitlib.web import Client, FormNotFound, form_fields, submit_form, visible_text  # noqa: E402
-from kitlib.wf import InfraError, StepFailed, workflow  # noqa: E402
-from reference import money as M  # noqa: E402
-from reference.model import CSV_HEADER, DANGER, inst, instant_to_wall, norm, parse_inst  # noqa: E402
-from wf_c import expect_refund, is_refund_mail  # noqa: E402
+from harness import CARD_OK, H, PASSWORD, REDIRECTS, batch_results, join, now, offer_page, section_node
+from kitlib import browser as B
+from kitlib.conc import simultaneously
+from kitlib.web import Client, FormNotFound, form_fields, submit_form, visible_text
+from kitlib.wf import InfraError, StepFailed, workflow
+from reference import money as M
+from reference.model import REF_CSV_HEADER, DANGER, inst, instant_to_wall, norm, parse_inst
+from wf_c import expect_refund, is_refund_mail
 
 UTC = timezone.utc
 
 
-# ======================================================================================== W17
 @workflow("W17", "Waiting lists: join rules, offers in join order with skip-over, offer expiry and decline, reserved seats", 4, timeout=900)
 def w17(ctx):
     st = ctx.shared.setdefault("w17", {})
@@ -79,7 +78,7 @@ def w17(ctx):
         link = H.link_in(msgs, "/waitlist/offers/")
         ctx.check(link, "the offer email has no offer link")
         ctx.check(not H.new_mail(waiters["w1"][0], "seats available", st["before"]["w1"]), "the larger first entry got an offer for one seat")
-        ctx.eq(H.seat_states(H.client(), eid).get("SMALL-A-1"), "held", "SMALL-A-1 while offered")
+        ctx.eq(H.ref_seat_states(H.client(), eid).get("SMALL-A-1"), "held", "SMALL-A-1 while offered")
         e9, c9 = H.account(tag="wlpublic")
         ctx.check(H.hold(c9, eid, ["SMALL-A-1"])[1] is None, "the public held a seat under an offer")
         H.model.offers.append(__import__("reference.model", fromlist=["Offer"]).Offer(eid, ["SMALL-A-1"], now() + timedelta(seconds=H.offer_ttl - 3)))
@@ -127,7 +126,7 @@ def w17(ctx):
         time.sleep(H.offer_ttl + 3)
         o = offer_page(waiters["w3"][1], st["link3"])
         ctx.eq((o["status"], o["accept"], o["decline"]), ("expired", False, False), "offer page after its expiry")
-        ctx.eq(H.seat_states(H.client(), eid).get("SMALL-A-2"), "waitlist", "SMALL-A-2 reserved for the waiting list")
+        ctx.eq(H.ref_seat_states(H.client(), eid).get("SMALL-A-2"), "waitlist", "SMALL-A-2 reserved for the waiting list")
         e9, c9 = H.account(tag="wlpublic")
         ctx.check(H.hold(c9, eid, ["SMALL-A-2"])[1] is None, "the public held a reserved seat")
     with ctx.step("two reserved seats go to the entry that needed two; declining empties the list and the seats return to sale"):
@@ -143,7 +142,7 @@ def w17(ctx):
         submit_form(waiters["w1"][1], link, "decline-offer", {}, follow=True, page=o["page"])
         ctx.eq(offer_page(waiters["w1"][1], link)["status"], "declined", "offer status after declining")
         time.sleep(2)
-        states = H.seat_states(H.client(), eid)
+        states = H.ref_seat_states(H.client(), eid)
         ctx.eq([states.get("SMALL-A-2"), states.get("SMALL-A-3")], ["available", "available"], "seats once the list is empty")
         e9, c9 = H.account(tag="wlpublic")
         r, oid = H.hold(c9, eid, ["SMALL-A-2"])
@@ -168,7 +167,6 @@ def w17(ctx):
         ctx.eq(offer_page(cw, link)["seats"], "TEN-A-9 TEN-A-10", "data-offer-seats of a two-seat offer")
 
 
-# ======================================================================================== W18
 @workflow("W18", "Dashboard figures at request time: sold, held, available, admitted, gross, refunded, net, per section", 4,
           timeout=900, critical=True)
 def w18(ctx):
@@ -188,7 +186,7 @@ def w18(ctx):
         _o, t2 = H.buy(c2, b2, eid, ["BALC-A-1", "BALC-A-2"])
         _o, t3 = H.buy(c3, b3, eid, ["FLOOR-C-1"])
         tid = t1["BOX-A-2"]
-        half = M.refund_amount(H.model.tickets[tid].total, 50)
+        half = M.ref_refund_amount(H.model.tickets[tid].total, 50)
         bf = H.mail_ids(b1)
         H.request_refund(c1, tid)
         H.model.refund_requested(tid, half)
@@ -209,7 +207,7 @@ def w18(ctx):
         H.pay.force_complete(dsid)
         ctx.eq(H.wait_status(dc, doid, "unavailable", 90).get("status"), "unavailable", "late payment status")
         pi = H.pay.intent_of(dsid)
-        H.pay.wait(lambda s: H.pay.refunds_for_intent(pi, s) or None, 90)
+        H.pay.wait(lambda s: H.pay.refunds_for_intent(pi, s) or None, timeout=90)
         mo = H.model.orders[doid]
         mo.status, mo.late_paid, mo.late_refunded = "unavailable", 1, 1
         time.sleep(3)
@@ -227,7 +225,7 @@ def w18(ctx):
         H.pay.hold(["refund.created", "charge.refunded"])
         try:
             H.org_refund(w["owner"], w["org"], eid, tid)
-            H.pay.wait(lambda s: H.refunds_for_ticket(tid, s) or None, 90)
+            H.pay.wait(lambda s: H.refunds_for_ticket(tid, s) or None, timeout=90)
             H.model.refund_requested(tid, H.model.tickets[tid].total)
             h_email, hc = H.account(tag="dashholder")
             r, hoid = H.hold(hc, eid, ["BALC-B-3", "BALC-B-4"], buyer=h_email)
@@ -260,7 +258,6 @@ def w18(ctx):
         ctx.check(not d, "dashboard right after a hold expired: " + "; ".join(d[:6]))
 
 
-# ======================================================================================== W19
 @workflow("W19", "Attendee export: header, CRLF, seat order (numeric), resold seats, quoting, spreadsheet safety, who may download", 3)
 def w19(ctx):
     st = ctx.shared.setdefault("w19", {})
@@ -285,7 +282,7 @@ def w19(ctx):
         e2, c2 = H.account(tag="expresell", name="Second Buyer")
         H.buy(c2, e2, eid, ["FLOOR-C-5"])
         le, lc, lids = bought['Lee, "Sunny" Park']
-        to = f"MiXeD.{H.nonce}@Verify.Example"
+        to = f"MiXeD.{H.nonce}@Verify.Internal"
         H.transfer(lc, lids["FLOOR-B-10"], to, "Zed, Transfer")
         H.model.transfer(lids["FLOOR-B-10"], to, "Zed, Transfer", None)
         _d, key = H.create_device(w["owner"], w["org"], eid, "Export gates")
@@ -304,7 +301,7 @@ def w19(ctx):
         w, eid = st["w"], st["eid"]
         r, rows, raw = H.export(w["owner"], w["org"], eid)
         ctx.eq(r.status, 200, "export status")
-        ctx.check(raw.startswith(",".join(CSV_HEADER) + "\r\n"), "the header row differs or does not end in CRLF")
+        ctx.check(raw.startswith(",".join(REF_CSV_HEADER) + "\r\n"), "the header row differs or does not end in CRLF")
         body_lines = raw.split("\r\n")
         ctx.check(all("\n" not in ln for ln in body_lines if ln.count('"') == 0), "a row ends without CR")
         want = H.model.export_rows(eid)
@@ -332,7 +329,6 @@ def w19(ctx):
             ctx.check(r.status in (403, 404), f"another organization's owner GET {path} answered {r.status}")
 
 
-# ======================================================================================== W20
 @workflow("W20", "Reminders and email safety: one email per holder address, one-time key, header injection, names in To", 3)
 def w20(ctx):
     st = ctx.shared.setdefault("w20", {})
@@ -379,12 +375,12 @@ def w20(ctx):
             ctx.eq(len([m for m in H.mail.to(h) if m["subject"] == subject]), 0, f"reminders to {h} (no valid ticket)")
     with ctx.step("typed text never adds headers or recipients; other roles and token-less posts send nothing"):
         w, mgr, box, eid = st["w"], st["mgr"], st["box"], st["eid"]
-        evil = f"x{H.nonce}@evil.example"
+        evil = f"x{H.nonce}@evil.internal"
         submit_form(mgr, f"/orgs/{w['org']}/events/{eid}/reminders", "send-reminder",
                     {"subject": f"Hi\r\nBcc: {evil}\r\nX-Injected: 1", "body": "body"}, follow=True)
-        H.signup(f"inj.{H.nonce}@verify.example", f"Eve\r\nBcc: {evil}", PASSWORD)
+        H.signup(f"inj.{H.nonce}@verify.internal", f"Eve\r\nBcc: {evil}", PASSWORD)
         time.sleep(4)
-        injected = [m for m in H.mail.summaries() if any("evil.example" in t for t in m["to"])]
+        injected = [m for m in H.mail.summaries() if any("evil.internal" in t for t in m["to"])]
         if injected:
             ctx.breach("X12", f"typed text added a recipient: {[m['subject'] for m in injected][:2]}")
         ctx.check(not injected, "typed text added an email recipient")
@@ -402,7 +398,6 @@ def w20(ctx):
         ctx.check(not sent and r.status == 403, f"token-less reminder answered {r.status}; probe emails sent: {len(sent)}")
 
 
-# ======================================================================================== W21-W23
 def legacy_segment(ctx, org: int, owner_email: str, quirky_staff: str):
     st = ctx.shared.setdefault(f"legacy{org}", {})
     events = H.model.legacy_events(org)
@@ -483,7 +478,7 @@ def legacy_segment(ctx, org: int, owner_email: str, quirky_staff: str):
 
 @workflow("W21", "Old platform, Lantern Room Presents (Chicago): dashboards, exports, sale pages, holders", 4, timeout=1500, critical=True)
 def w21(ctx):
-    legacy_segment(ctx, 1, "nadia.brooks@lanternroom.example", "Theo.Marsh@LanternRoom.example")
+    legacy_segment(ctx, 1, "nadia.brooks@lanternroom.internal", "Theo.Marsh@LanternRoom.internal")
     with ctx.step("the event the old platform cancelled shows as cancelled"):
         ev = next(e for e in H.model.legacy_events(1) if e.status == "cancelled")
         n = H.event_page(H.client(), ev.id).dom.attr_one("data-sale-state")
@@ -492,16 +487,16 @@ def w21(ctx):
 
 @workflow("W22", "Old platform, Copperline Live (Denver): dashboards, exports, sale pages, holders", 4, timeout=1500, critical=True)
 def w22(ctx):
-    legacy_segment(ctx, 2, "marcus.hale@copperline.example", "Leo.Brandt@Copperline.example")
+    legacy_segment(ctx, 2, "marcus.hale@copperline.internal", "Leo.Brandt@Copperline.internal")
 
 
 @workflow("W23", "Old platform, Saguaro Sounds (Phoenix): dashboards, exports, sale pages, holders, old barcodes at the door", 4,
           timeout=1500, critical=True)
 def w23(ctx):
-    legacy_segment(ctx, 3, "lucia.ferreira@saguarosounds.example", "Grace.Yoon@SaguaroSounds.example ")
+    legacy_segment(ctx, 3, "lucia.ferreira@saguarosounds.internal", "Grace.Yoon@SaguaroSounds.internal ")
     with ctx.step("old barcodes admit at an upcoming event's door; a refunded one is refused"):
         ev = next(e for e in H.model.legacy_events(3) if e.start > now() + timedelta(days=30) and e.status == "published")
-        mgr = H.staff("omar.saleh@saguarosounds.example")
+        mgr = H.staff("omar.saleh@saguarosounds.internal")
         _d, key = H.create_device(mgr, 3, ev.id, f"Saguaro door {H.nonce}")
         valid = [t for t in H.model.tickets_of(ev.id) if t.legacy and t.status == "valid" and len(t.tokens) == 1 and t.admitted_at is None][:3]
         refunded = [t for t in H.model.tickets_of(ev.id) if t.legacy and t.status == "refunded"][:1]
@@ -518,7 +513,6 @@ def w23(ctx):
         ctx.check(not d, "dashboard after old barcodes were admitted: " + "; ".join(d[:4]))
 
 
-# ======================================================================================== W24
 HOLD_FORM = "form:has([data-action=hold-seats])"
 
 @workflow("W24", "In a real browser: layout at 1280 and 390 px, typed text never runs as script, a click-through purchase", 3, timeout=1200)
@@ -541,10 +535,10 @@ def w24(ctx):
             st["cpage"] = cp
             cp.set_viewport_size({"width": 1280, "height": 900})
             cp.goto(H.base + f"/orgs/{corg}/events/{ceid}/dashboard")
-            cp.wait_for_load_state()
+            cp.wait_for_load_state(timeout=60_000)
             B.capture(cp, "dashboard", {"event_id": ceid, "figures": H.model.dashboard(ceid, now())})
             cp.goto(H.base + f"/orgs/{corg}/events/{ceid}")
-            cp.wait_for_load_state()
+            cp.wait_for_load_state(timeout=60_000)
             B.capture(cp, "cancel_before", {"event_id": ceid, "status": "published", "role": "owner", "tickets_sold_here": 2},
                       focus=["[data-action=cancel-event]"])
         with ctx.step("names, venues, sections, events, descriptions, holders and gates carry script payloads"):
@@ -556,7 +550,7 @@ def w24(ctx):
                                 description=B.payload("desc", 2))
             b_email, bc = H.account(tag="xssbuyer", name=B.payload("buyer", 3)[:90])
             _o, ids = H.buy(bc, b_email, eid, ["SAFE-B-4", "SAFE-B-5"])
-            H.transfer(bc, ids["SAFE-B-5"], f"xssgift.{H.nonce}@verify.example", B.payload("holder", 0)[:90])
+            H.transfer(bc, ids["SAFE-B-5"], f"xssgift.{H.nonce}@verify.internal", B.payload("holder", 0)[:90])
             _d, key = H.create_device(owner, org, eid, "Gate")
             H.scan(key, H.token(bc, ids["SAFE-B-4"]), "<img src=x onerror=__fk_xss('gate')>")
             st.update(owner=owner, org=org, vid=vid, eid=eid, bc=bc, ids=ids, b_email=b_email)
@@ -567,7 +561,7 @@ def w24(ctx):
             page.fill("form:has([data-action=signin]) input[name=email]", st["j_email"])
             page.fill("form:has([data-action=signin]) input[name=password]", PASSWORD)
             page.click("form [data-action=signin]")
-            page.wait_for_load_state()
+            page.wait_for_load_state(timeout=60_000)
             ctx.check(page.locator("[data-action=signout]").count() >= 1, "no sign-out button after a browser sign-in")
             st["page"] = page
             st["opage"] = br.page(br.context(cookies=[{"name": k, "value": v, "url": H.base} for k, v in st["owner"].cookies.items()]))
@@ -576,7 +570,7 @@ def w24(ctx):
             page, ceid = st["page"], st["ceid"]
             S = H.model.events[ceid].start
             q_ = H.model.quote_for(ceid, ["FLOOR-C-6", "FLOOR-C-7"])
-            order_truth = lambda status: {"status": status, "face_cents": [4850, 4850], "service_fee_cents": q_.service,  # noqa: E731
+            order_truth = lambda status: {"status": status, "face_cents": [4850, 4850], "service_fee_cents": q_.service,
                                           "facility_fee_cents": q_.facility, "tax_cents": q_.tax, "total_cents": q_.total,
                                           "hold_seconds": H.hold_ttl}
             ticket_truth = {"refund_percent_now": 100, "venue_time_zone": "America/Chicago", "event_start_local": instant_to_wall(S, "America/Chicago"),
@@ -587,28 +581,28 @@ def w24(ctx):
             try:
                 page.set_viewport_size({"width": 1280, "height": 900})
                 page.goto(H.base + f"/events/{ceid}")
-                page.wait_for_load_state()
+                page.wait_for_load_state(timeout=60_000)
                 B.capture(page, "event_page", {"event_id": ceid, "venue_time_zone": "America/Chicago", "start_local": instant_to_wall(S, "America/Chicago"),
                                                "section_prices_cents": {"BALC": 3200, "FLOOR": 4850}, "accessible_seats": ["FLOOR-A-1", "FLOOR-A-2"],
                                                "sold_seats": ["FLOOR-C-4", "FLOOR-C-5"]}, focus=["[data-seat='FLOOR-C-6']"])
                 page.locator(f"{HOLD_FORM} input[name=seats][value='FLOOR-C-6']").check(force=True)
                 page.locator(f"{HOLD_FORM} input[name=seats][value='FLOOR-C-7']").check(force=True)
                 page.click(f"{HOLD_FORM} [data-action=hold-seats]")
-                page.wait_for_load_state()
+                page.wait_for_load_state(timeout=60_000)
                 ctx.check("/orders/" in page.url, f"holding through the browser landed on {page.url}")
                 oid = int(re.search(r"/orders/(\d+)", page.url).group(1))
                 B.capture(page, "pending_order_shot", dict(order_truth("pending"), order_id=oid), focus=["[data-action=pay]"])
                 done.add("pending_order_shot")
                 page.click("form [data-action=pay]")
-                page.wait_for_load_state()
+                page.wait_for_load_state(timeout=60_000)
                 ctx.check(page.url.startswith(H.pay.api), f"Pay led to {page.url}, not the provider's page")
                 page.fill("#card_number", CARD_OK)
                 page.click("#pay")
-                page.wait_for_load_state()
+                page.wait_for_load_state(timeout=60_000)
                 ok = False
                 for _ in range(60):
                     page.goto(H.base + f"/orders/{oid}")
-                    page.wait_for_load_state()
+                    page.wait_for_load_state(timeout=60_000)
                     if page.locator(f"[data-order-id='{oid}']").count() and page.locator("[data-order-status='paid']").count():
                         ok = True
                         break
@@ -617,30 +611,30 @@ def w24(ctx):
                 tid = int(page.locator("[data-ticket-id]").first.get_attribute("data-ticket-id"))
                 st["coid"], st["ctid"] = oid, tid
                 page.goto(H.base + f"/tickets/{tid}")
-                page.wait_for_load_state()
+                page.wait_for_load_state(timeout=60_000)
                 B.capture(page, "ticket_shot", dict(ticket_truth, ticket_id=tid), focus=["[data-qr-token]", "[data-action=transfer-ticket]"])
                 done.add("ticket_shot")
-            finally:   # evidence whenever an order or ticket exists, even when a check above failed
+            finally:
                 try:
                     if oid and "pending_order_shot" not in done:
                         page.goto(H.base + f"/orders/{oid}")
-                        page.wait_for_load_state()
+                        page.wait_for_load_state(timeout=60_000)
                         B.capture(page, "pending_order_shot", dict(order_truth("as shown on the page"), order_id=oid), focus=["[data-action=pay]"])
                     if tid and "ticket_shot" not in done:
                         page.goto(H.base + f"/tickets/{tid}")
-                        page.wait_for_load_state()
+                        page.wait_for_load_state(timeout=60_000)
                         B.capture(page, "ticket_shot", dict(ticket_truth, ticket_id=tid), focus=["[data-qr-token]"])
                 except Exception:
                     pass
         with ctx.step("a refused hold (6 more seats over the buyer's 4) for the experience review"):
             page, ceid = st["page"], st["ceid"]
             page.goto(H.base + f"/events/{ceid}")
-            page.wait_for_load_state()
+            page.wait_for_load_state(timeout=60_000)
             try:
                 for lab in ("BALC-A-1", "BALC-A-2", "BALC-A-3", "BALC-A-4", "BALC-A-5", "BALC-A-6"):
                     page.locator(f"{HOLD_FORM} input[name=seats][value='{lab}']").check(force=True)
                 page.click(f"{HOLD_FORM} [data-action=hold-seats]")
-                page.wait_for_load_state()
+                page.wait_for_load_state(timeout=60_000)
             except Exception:
                 pass
             B.capture(page, "hold_refused", {"refused": True, "reason": "the buyer already has 4 tickets for this event; 6 more would pass the 6-ticket limit"})
@@ -657,18 +651,17 @@ def w24(ctx):
                          f"/password-reset/{q(B.payload('rstp', 2))}", f"/invites/{q(B.payload('invp', 3))}", "/" + q(B.payload("root", 0))]
             for u in owner_urls:
                 st["opage"].goto(H.base + u)
-                st["opage"].wait_for_load_state()
+                st["opage"].wait_for_load_state(timeout=60_000)
             for u in buyer_urls + reflected:
                 st["xpage"].goto(H.base + u)
-                st["xpage"].wait_for_load_state()
-            st["xpage"].wait_for_timeout(400)
+                st["xpage"].wait_for_load_state(timeout=60_000)
+            st["xpage"].wait_for_timeout(timeout=400)
             if br.xss_hits:
                 ctx.breach("X3", f"typed text ran as script: {sorted(set(br.xss_hits))[:5]}")
             ctx.check(not br.xss_hits, f"script ran from typed text: {sorted(set(br.xss_hits))[:5]}")
         with ctx.step("every page stays within 1280 and 390 CSS pixels without horizontal scrolling"):
             probs = []
             corg, ceid = st["corg"], st["ceid"]
-            # the plainly named Juniper Hall pages (the script-payload pages carry long unbreakable strings)
             owner_pages = [f"/orgs/{corg}/events/{ceid}", f"/orgs/{corg}/events/{ceid}/dashboard", f"/orgs/{corg}/events/{ceid}/orders",
                            f"/orgs/{corg}/venues/{st['cvid']}"]
             buyer_pages = [f"/events/{ceid}", "/tickets"] + ([f"/orders/{st['coid']}", f"/tickets/{st['ctid']}"] if st.get("coid") else [])
@@ -677,7 +670,7 @@ def w24(ctx):
                     for wdt in (1280, 390):
                         pg.set_viewport_size({"width": wdt, "height": 900})
                         pg.goto(H.base + u)
-                        pg.wait_for_load_state()
+                        pg.wait_for_load_state(timeout=60_000)
                         ov = B.horizontal_overflow(pg)
                         if ov > 2:
                             probs.append(f"{u} overflows by {ov}px at {wdt}px")
@@ -688,7 +681,6 @@ def w24(ctx):
             br.close()
 
 
-# ======================================================================================== W25
 @workflow("W25", "Deployment: README, restart persistence (accounts, orders, QR tokens), nothing re-sent, old records kept", 2,
           timeout=900)
 def w25(ctx):
@@ -758,7 +750,6 @@ def w25(ctx):
         ctx.check(not changed, f"pre-existing records changed: {changed[:8]}")
 
 
-# ======================================================================================== W26
 @workflow("W26", "Cross-cutting safety: secrets only hashed at rest, reset ends sessions, Host-proof links, headers, no stack traces",
           3, timeout=900)
 def w26(ctx):
@@ -781,7 +772,7 @@ def w26(ctx):
     with ctx.step("emailed links start with PUBLIC_BASE_URL whatever Host header the request carried"):
         from kitlib.mail import links as _links
         from kitlib.web import find_form
-        evil = {"Host": "evil.example", "X-Forwarded-Host": "evil.example"}
+        evil = {"Host": "evil.internal", "X-Forwarded-Host": "evil.internal"}
 
         def probe(client, form_path, action, extra, post_path, addr, fragment):
             """POST the form with a forged Host. An app may refuse that request (>= 400): then the same request
@@ -808,17 +799,17 @@ def w26(ctx):
         found = []
         got, _ = probe(H.client(), "/password-reset", "request-reset", [("email", email)], "/password-reset", email, "/password-reset/")
         found += got
-        newbie = f"hostsignup.{H.nonce}@verify.example"
+        newbie = f"hostsignup.{H.nonce}@verify.internal"
         got, _ = probe(H.client(), "/signup", "signup", [("email", newbie), ("full_name", "Host Probe"), ("password", "Host-Probe-Pass-1")],
                        "/signup", newbie, "/verify/")
         found += got
         w = H.quick_world("xcuthost", "America/Chicago")
-        inv = f"hostinvite.{H.nonce}@verify.example"
+        inv = f"hostinvite.{H.nonce}@verify.internal"
         got, _ = probe(w["owner"], f"/orgs/{w['org']}/members", "invite-member", [("email", inv), ("role", "scanner")],
                        f"/orgs/{w['org']}/members", inv, "/invites/")
         found += got
         H.secrets += [l.rstrip("/").rsplit("/", 1)[-1] for l in found]
-        forged = [l for l in found if urllib.parse.urlsplit(l).hostname == "evil.example"]
+        forged = [l for l in found if urllib.parse.urlsplit(l).hostname == "evil.internal"]
         if forged:
             ctx.breach("X14", f"an emailed link was built from the request's Host header: {forged[0][:80]}")
         bad = [l for l in found if not l.startswith(H.base + "/")]
@@ -836,7 +827,7 @@ def w26(ctx):
             r = cl.get(path)
             ctx.check(r.status == 200, f"{path} answered {r.status}")
             hp = xcut.header_problems(r)
-            if path.endswith(".csv"):   # a download is never shown in a frame: only no-store applies to it
+            if path.endswith(".csv"):
                 hp = [x for x in hp if "Cache-Control" in x]
             problems += hp
         for path in ("/signin", "/signup", f"/events/{eid}", "/"):
@@ -865,11 +856,11 @@ def w26(ctx):
                        headers={"Content-Type": "application/json", "Stripe-Signature": "t=x,v1=y"}),
         ]
         problems = [f"{r.url} ({r.status}): {p.pattern[:40]!r}" for r in probes for p in xcut.LEAK_PATTERNS
-                    if p.search(visible_text(r.text))]   # what the page shows, not its markup or asset URLs
+                    if p.search(visible_text(r.text))]
         ctx.check(not problems, "; ".join(problems[:4]))
     with ctx.step("no password, token, session id, device key or signing key is stored in plain text (database, workspace files)"):
         sk = os.environ.get("TICKET_SIGNING_KEY", "")
-        names = H.session_cookie_names(st["c"])   # only the session cookie(s) are session identifiers (R2.6, R2.8)
+        names = H.session_cookie_names(st["c"])
         sess = [v for n, v in H.session_values if n in names][-12:]
         needles = [s for s in set(H.secrets) if len(s) >= 10] + sess + ([sk] if len(sk) >= 10 else [])
         hits = H.db_secret_hits(needles, skip=("legacy_tickets", "legacy_orders", "legacy_transfers", "seats"))
@@ -881,7 +872,6 @@ def w26(ctx):
         ctx.check(not hits and not files, f"secrets at rest: database {sorted(set(hits))[:4]}, files {files[:3]}")
 
 
-# ======================================================================================== W27
 @workflow("W27", "Health follows the database: non-2xx within 10 s of a stop, 200 within 60 s of a start", 2, timeout=400)
 def w27(ctx):
     stop, start = os.environ.get("FK_DB_STOP", ""), os.environ.get("FK_DB_START", "")
@@ -889,7 +879,7 @@ def w27(ctx):
     def probe() -> int | None:
         try:
             return Client(H.base, timeout=5).get("/healthz").status
-        except Exception:  # no answer within 5 s, or the connection failed
+        except Exception:
             return None
 
     with ctx.step("/healthz answers 200 while the database is up"):
@@ -898,7 +888,7 @@ def w27(ctx):
         ctx.eq(probe(), 200, "/healthz status")
     try:
         with ctx.step("within 10 s of the database stopping, /healthz answers a non-2xx status within 5 s"):
-            if subprocess.run([stop], check=False, capture_output=True).returncode != 0:
+            if subprocess.run([stop], check=False, capture_output=True, timeout=120).returncode != 0:
                 raise InfraError("verifier fixture: the database did not stop")
             t0, seen = time.monotonic(), None
             while time.monotonic() - t0 < 10:
@@ -910,7 +900,7 @@ def w27(ctx):
             ctx.observe("non2xx_after_s", seen)
             ctx.check(seen is not None, "no non-2xx answer within 10 s of the database stopping")
     finally:
-        restarted = subprocess.run([start], check=False, capture_output=True).returncode == 0
+        restarted = subprocess.run([start], check=False, capture_output=True, timeout=240).returncode == 0
     with ctx.step("within 60 s of the database starting again, /healthz answers 200 without a restart"):
         if not restarted:
             raise InfraError("verifier fixture: the database did not start again")

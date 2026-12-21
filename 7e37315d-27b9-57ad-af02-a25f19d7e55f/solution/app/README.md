@@ -9,12 +9,12 @@ lists, dashboards, attendee export and email.
 
 - Python 3.12 standard library HTTP server (`http.server.ThreadingHTTPServer`, HTTP/1.1), server-rendered
   HTML with no JavaScript.
-- PostgreSQL through psycopg 3 (the only third-party package, vendored in `.venv/`).
+- PostgreSQL through psycopg 3 (the only third-party package, vendored in `vendor/`).
 - Email through `smtplib`; payments through the provider's HTTP API with `urllib`.
 
 ## Running
 
-`start.sh` runs `./.venv/bin/python -u app.py` in the foreground. On start the app:
+`start.sh` runs `python3 -u app.py` with `vendor/` on `PYTHONPATH` in the foreground. On start the app:
 
 1. applies its schema additions idempotently under an advisory lock (new tables are prefixed `sw_`; the
    old platform's tables and rows are never changed, except `memberships` rows when an owner changes a
@@ -25,8 +25,8 @@ lists, dashboards, attendee export and email.
    endpoint registration;
 3. serves HTTP on `0.0.0.0:$PORT`.
 
-The `.venv/` was created with `python -m venv --copies` and holds every dependency, so nothing is
-downloaded or built at start.
+`vendor/` was filled with `pip install --target vendor` and holds every dependency as plain files, so
+nothing is downloaded or built at start.
 
 ## Environment variables
 

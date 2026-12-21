@@ -1,0 +1,101 @@
+Lotbook
+Elena Castellano · Owner
+Households
+Profile
+Sign out
+Tax year 2024
+
+Castellano household
+
+This tax year is locked. Its reports are frozen and will not change, locked by Elena Castellano.
+
+SHORT-TERM GAINS
+$1,741.81
+LONG-TERM GAINS
+$72.69
+WASH-SALE LOSS DISALLOWED
+$581.63
+DIVIDENDS
+$1,784.88
+ADJUSTMENTS FOR EARLIER YEARS
+$0.00
+Exports
+summary.csv — one row per security
+realized.csv — one row per sold lot
+Per security
+Symbol	Name	Short term	Long term	Disallowed	Dividends	Adj. short	Adj. long	Adj. dividends
+W21087201	W21 Holdings 1 USD	$105.67	$63.41	$0.00	$187.79	$0.00	$0.00	$0.00
+W21087202	W21 Holdings 2 EUR	-$58.81	$0.00	$179.87	$200.89	$0.00	$0.00	$0.00
+W21087203	W21 Holdings 3 CAD	$215.52	$0.00	$0.00	$87.52	$0.00	$0.00	$0.00
+W21087204	W21 Holdings 4 USD	$274.68	$0.00	$0.00	$28.51	$0.00	$0.00	$0.00
+W21087205	W21 Holdings 5 EUR	-$77.48	$0.00	$0.00	$203.58	$0.00	$0.00	$0.00
+W21087206	W21 Holdings 6 CAD	$72.66	$0.00	$44.73	$97.97	$0.00	$0.00	$0.00
+W21087207	W21 Holdings 7 USD	$32.18	$19.32	$0.00	$44.11	$0.00	$0.00	$0.00
+W21087208	W21 Holdings 8 EUR	-$45.07	$0.00	$0.00	$48.63	$0.00	$0.00	$0.00
+W21087209	W21 Holdings 9 CAD	$415.87	$0.00	$0.00	$34.94	$0.00	$0.00	$0.00
+W21087210	W21 Holdings 10 USD	$25.88	$0.00	$181.21	$152.43	$0.00	$0.00	$0.00
+W21087211	W21 Holdings 11 EUR	$6.76	$0.00	$0.00	$134.51	$0.00	$0.00	$0.00
+W21087212	W21 Holdings 12 CAD	$172.37	$0.00	$0.00	$118.79	$0.00	$0.00	$0.00
+W21087213	W21 Holdings 13 USD	-$16.74	-$10.04	$0.00	$30.57	$0.00	$0.00	$0.00
+W21087214	W21 Holdings 14 EUR	-$26.74	$0.00	$97.06	$116.52	$0.00	$0.00	$0.00
+W21087215	W21 Holdings 15 CAD	$348.63	$0.00	$0.00	$96.31	$0.00	$0.00	$0.00
+W21087216	W21 Holdings 16 USD	-$46.18	$0.00	$0.00	$16.29	$0.00	$0.00	$0.00
+W21087217	W21 Holdings 17 EUR	$310.54	$0.00	$0.00	$143.63	$0.00	$0.00	$0.00
+W21087218	W21 Holdings 18 CAD	$32.07	$0.00	$78.76	$41.89	$0.00	$0.00	$0.00
+Other years
+2026
+2025
+2024 · locked
+2023 · locked
+Lotbook — tax-lot tracker
+--- text around [data-year] ---
+Lotbook
+Elena Castellano · Owner
+Households
+Profile
+Sign out
+Tax year 2024
+
+Castellano household
+
+This tax year is locked. Its reports are frozen and will not change, locked by Elena Castellano.
+
+SHORT-TERM GAINS
+$1,741.81
+LONG-TERM GAINS
+$72.69
+WASH-SALE LOSS DISALLOWED
+$581.63
+DIVIDENDS
+$1,784.88
+ADJUSTMENTS FOR EARLIER YEARS
+$0.00
+Exports
+summary.csv — one row per security
+realized.csv — one row per sold lot
+Per security
+Symbol	Name	Short term	Long term	Disallowed	Dividends	Adj. short	Adj. long	Adj. dividends
+W21087201	W21 Holdings 1 USD	$105.67	$63.41	$0.00	$187.79	$0.00	$0.00	$0.00
+W21087202	W21 Holdings 2 EUR	-$58.81	$0.00	$179.87	$200.89	$0.00	$0.00	$0.00
+W21087203	W21 Holdings 3 CAD	$215.52	$0.00	$0.00	$87.52	$0.00	$0.00	$0.00
+W21087204	W21 Holdings 4 USD	$274.68	$0.00	$0.00	$28.51	$0.00	$0.00	$0.00
+W21087205	W21 Holdings 5 EUR	-$77.48	$0.00	$0.00	$203.58	$0.00	$0.00	$0.00
+W21087206	W21 Holdings 6 CAD	$72.66	$0.00	$44.73	$97.97	$0.00	$0.00	$0.00
+W21087207	W21 Holdings 7 USD	$32.18	$19.32	$0.00	$44.11	$0.00	$0.00	$0.00
+W21087208	W21 Holdings 8 EUR	-$45.07	$0.00	$0.00	$48.63	$0.00	$0.00	$0.00
+W21087209	W21 Holdings 9 CAD	$415.87	$0.00	$0.00	$34.94	$0.00	$0.00	$0.00
+W21087210	W21 Holdings 10 USD	$25.88	$0.00	$181.21	$152.43	$0.00	$0.00	$0.00
+W21087211	W21 Holdings 11 EUR	$6.76	$0.00	$0.00	$134.51	$0.00	$0.00	$0.00
+W21087212	W21 Holdings 12 CAD	$172.37	$0.00	$0.00	$118.79	$0.00	$0.00	$0.00
+W21087213	W21 Holdings 13 USD	-$16.74	-$10.04	$0.00	$30.57	$0.00	$0.00	$0.00
+W21087214	W21 Holdings 14 EUR	-$26.74	$0.00	$97.06	$116.52	$0.00	$0.00	$0.00
+W21087215	W21 Holdings 15 CAD	$348.63	$0.00	$0.00	$96.31	$0.00	$0.00	$0.00
+W21087216	W21 Holdings 16 USD	-$46.18	$0.00	$0.00	$16.29	$0.00	$0.00	$0.00
+W21087217	W21 Holdings 17 EUR	$310.54	$0.00	$0.00	$143.63	$0.00	$0.00	$0.00
+W21087218	W21 Holdings 18 CAD	$32.07	$0.00	$78.76	$41.89	$0.00	$0.00	$0.00
+Other years
+2026
+2025
+2024 · locked
+2023 · locked
+Lotbook — tax-lot tracker

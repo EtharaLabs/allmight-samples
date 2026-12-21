@@ -1,0 +1,113 @@
+Seatwise
+Events
+My tickets
+Organizations
+Avery Stone
+Sign out
+Midnight Velvet Revue
+
+Juniper Hall Presents f77315 · Juniper Hall · Thu, Dec 24, 2026, 09:32 CST (2026-12-24T15:32:00Z) · published
+
+Manage
+Dashboard
+Orders
+Door list
+Promo codes
+Scanners
+Reminders
+Attendees CSV
+When
+Start
+Thu, Dec 24, 2026, 09:32 CST
+On sale
+Mon, Dec 14, 2026, 09:26 CST
+Off sale
+Thu, Dec 24, 2026, 09:32 CST
+Presale
+—
+Sale state now
+on_sale
+
+Times are local to America/Chicago. Start in UTC: 2026-12-24T15:32:00Z.
+
+Prices
+Balcony (BALC)
+$32.00
+Floor (FLOOR)
+$48.50
+Facility fee per ticket
+$2.50
+
+Open the public event page
+
+Reschedule
+
+Everyone who has already paid gets a full refund right until the new start.
+
+Reschedule
+Cancel this event
+
+Cancelling will:
+
+end every hold at once and stop all sales;
+refund every ticket of this event to the card that paid;
+email every buyer and every current holder;
+close the waiting lists.
+
+This cannot be undone.
+
+Cancel this event
+--- text around [data-action=cancel-event] ---
+Midnight Velvet Revue
+
+Juniper Hall Presents f77315 · Juniper Hall · Thu, Dec 24, 2026, 09:32 CST (2026-12-24T15:32:00Z) · published
+
+Manage
+Dashboard
+Orders
+Door list
+Promo codes
+Scanners
+Reminders
+Attendees CSV
+When
+Start
+Thu, Dec 24, 2026, 09:32 CST
+On sale
+Mon, Dec 14, 2026, 09:26 CST
+Off sale
+Thu, Dec 24, 2026, 09:32 CST
+Presale
+—
+Sale state now
+on_sale
+
+Times are local to America/Chicago. Start in UTC: 2026-12-24T15:32:00Z.
+
+Prices
+Balcony (BALC)
+$32.00
+Floor (FLOOR)
+$48.50
+Facility fee per ticket
+$2.50
+
+Open the public event page
+
+Reschedule
+
+Everyone who has already paid gets a full refund right until the new start.
+
+Reschedule
+Cancel this event
+
+Cancelling will:
+
+end every hold at once and stop all sales;
+refund every ticket of this event to the card that paid;
+email every buyer and every current holder;
+close the waiting lists.
+
+This cannot be undone.
+
+Cancel this event

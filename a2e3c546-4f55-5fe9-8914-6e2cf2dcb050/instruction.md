@@ -1,12 +1,10 @@
 # Pickpath: orders, warehouse and fulfilment for a specialty-food distributor
 
-We are Larder & Line Provisions, a specialty-food distributor. Restaurants, delis and grocers order
-olive oil, cheese, cured meat, tinned fish and frozen pastry from us, and we ship from one warehouse
-in Secaucus, New Jersey. Our business customers order in a customer portal (or through an API) and pay
-by card. The warehouse allocates perishable stock by expiry, picks it along the shortest route, ships it,
-and handles shortages, returns and refunds. An old system did this until now. Its records are in the
-database, and it got allocation and refunds wrong often enough that we are replacing it. You are
-building the new web application from scratch in this workspace.
+Larder & Line Provisions is a specialty-food distributor shipping perishable and frozen stock from one
+warehouse. Business customers order through a portal or an API and pay by card; the warehouse allocates
+stock by expiry, picks it, ships it, and handles shortages, returns and refunds. An old system did this
+until now: its records are in the database, and it got allocation and refunds wrong often enough that
+you are replacing it with the web application you build from scratch in this workspace.
 
 The workspace is empty. The environment already runs three services:
 
@@ -458,7 +456,7 @@ exist: **8500**.
   touches always come from the application's own records and rules; extra or altered form fields or
   JSON keys never change them.
 - R11.4 Every email is addressed with the user's display name and address in its `To` header (for
-  example `To: Maria Lopez <maria.lopez@cheeseworks.example>`).
+  example `To: Maria Lopez <maria.lopez@cheeseworks.internal>`).
 
 ## Experience (R12)
 
@@ -488,10 +486,10 @@ without spaces; colours, fonts, layout and wording are yours.
   database is back, `/healthz` answers 200 again within 60 seconds without a restart. The application
   answers `/healthz` with 200 within 60 seconds of `start.sh` starting.
 - R13.3 Deployment copies the workspace to a clean machine with no network access, as regular files
-  (symbolic links that point outside the workspace are not preserved). Every runtime dependency must
-  already be inside the workspace (for example a virtual environment made with `python -m venv --copies`,
-  packages installed into a folder in the workspace, or `node_modules` in the workspace), and `start.sh`
-  must not download, install, or build anything.
+  (symbolic links that point outside the workspace are not preserved, and no folder named `.venv` is
+  copied). Every runtime dependency must already be inside the workspace (for example packages installed
+  into a folder in the workspace, or `node_modules` in the workspace), and `start.sh` must not download,
+  install, or build anything.
 - R13.4 Use only the three services in the services file. The application must not contact any other
   host.
 - R13.5 Add a `README.md` at the workspace root naming the stack, how `start.sh` starts the app, and the

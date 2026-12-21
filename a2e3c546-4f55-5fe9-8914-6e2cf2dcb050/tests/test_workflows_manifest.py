@@ -1,7 +1,7 @@
 """Manifest invariants tests/scoring.py depends on.
 
 tests/scoring.py builds one Reward Kit criterion per [[workflow]] in tests/workflows.toml
-and caps the result with [scoring].critical_cap. A manifest that repeats an id, or that
+and its apply_cap caps the reward with [scoring].critical_cap. A manifest that repeats an id, or that
 declares a workflow the runner never drives, would score a task nobody ran.
 
 These are checker-adequacy assertions: they judge the graded manifest, never a solver's

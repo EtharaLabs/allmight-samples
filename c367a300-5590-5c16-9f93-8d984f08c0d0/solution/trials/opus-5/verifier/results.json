@@ -1,0 +1,1252 @@
+{
+ "workflows": {
+  "W01": {
+   "title": "Password links: anti-enumeration, single use, replacement, expiry, address matching",
+   "weight": 2.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "members and the advisor set passwords from emailed links and sign in",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.215
+    },
+    {
+     "name": "a known and an unknown address get the same status and message; the unknown one gets no email",
+     "ok": true,
+     "detail": "",
+     "seconds": 2.01
+    },
+    {
+     "name": "an inactive user's address receives no email",
+     "ok": true,
+     "detail": "",
+     "seconds": 4.013
+    },
+    {
+     "name": "a newer link replaces the older one; the older one sets nothing",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.065
+    },
+    {
+     "name": "a used link changes nothing",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.023
+    },
+    {
+     "name": "an expired link changes nothing",
+     "ok": true,
+     "detail": "",
+     "seconds": 123.013
+    },
+    {
+     "name": "an unknown link answers 404; sign-in matches the address ignoring case and spaces",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.026
+    }
+   ],
+   "error": null,
+   "seconds": 129.4
+  },
+  "W02": {
+   "title": "Sessions: refusals, rotation, sign-out, cookie attributes, safe next= redirects",
+   "weight": 3.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "a wrong password, an unknown address and an inactive user are refused alike, with no session",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.027
+    },
+    {
+     "name": "signing in starts a new session identifier; one held before never becomes signed in",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.027
+    },
+    {
+     "name": "signing out ends the session on the server",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.004
+    },
+    {
+     "name": "a visitor is sent to /signin with next=, and lands on the page after signing in",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.028
+    },
+    {
+     "name": "next= never leaves the site (//host, /\\host, scheme:host, full URLs)",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.14
+    }
+   ],
+   "error": null,
+   "seconds": 0.2
+  },
+  "W03": {
+   "title": "Household isolation: pages, exports and form ids of other households",
+   "weight": 3.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "the advisor sees the households listed for them, and gets 403 on the third",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.45
+    },
+    {
+     "name": "a member gets 403 for another household's pages, exports and accounts",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.063
+    },
+    {
+     "name": "ids of another household in a member's forms are refused and change nothing",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.05
+    }
+   ],
+   "error": null,
+   "seconds": 0.6
+  },
+  "W04": {
+   "title": "The advisor's read-only views: same figures as members, no write controls, every write refused",
+   "weight": 3.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "the advisor reads the same accounts, lots, year totals and exports as the household's members",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.297
+    },
+    {
+     "name": "no page offers the advisor a form or button for a change",
+     "ok": true,
+     "detail": "",
+     "seconds": 3.255
+    },
+    {
+     "name": "every change the advisor attempts is refused with 403 and changes nothing",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.441
+    }
+   ],
+   "error": null,
+   "seconds": 4.0
+  },
+  "W05": {
+   "title": "Roles: a read-only viewer, a member who cannot lock, a preparer who reads and locks only, an inactive preparer",
+   "weight": 3.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "the viewer reads the household's pages and exports exactly as the owner does",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.34
+    },
+    {
+     "name": "every change the viewer attempts is refused, and no page offers one other than their display name",
+     "ok": true,
+     "detail": "",
+     "seconds": 2.291
+    },
+    {
+     "name": "a member sees no lock button and a lock request is refused with 403; the owner sees the button",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.086
+    },
+    {
+     "name": "the preparer reads assigned households only, may lock their year, and changes nothing else",
+     "ok": true,
+     "detail": "",
+     "seconds": 1.527
+    },
+    {
+     "name": "an inactive preparer gets no password email and cannot sign in",
+     "ok": true,
+     "detail": "",
+     "seconds": 3.007
+    }
+   ],
+   "error": null,
+   "seconds": 7.3
+  },
+  "W06": {
+   "title": "CSRF on every change, mass assignment, profile edits change only the name",
+   "weight": 3.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "every state-changing form without the session token is refused with 403 and changes nothing",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.996
+    },
+    {
+     "name": "the profile form changes only the display name, whatever else it carries",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.015
+    },
+    {
+     "name": "extra household_id fields on account and security forms are ignored",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.152
+    },
+    {
+     "name": "an account number already on file is refused with 409; a duplicate symbol too",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.021
+    }
+   ],
+   "error": null,
+   "seconds": 1.2
+  },
+  "W07": {
+   "title": "Northwind statements: quirks, junk lines, natural keys, overlaps, legacy references, concurrent uploads",
+   "weight": 4.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "a Northwind account and 14 USD/CAD securities; a quirky first statement is recorded exactly",
+     "ok": true,
+     "detail": "",
+     "seconds": 1.016
+    },
+    {
+     "name": "re-importing the same file records nothing and counts every row as a duplicate",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.262
+    },
+    {
+     "name": "an overlapping statement (one shared row) records only its new rows",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.505
+    },
+    {
+     "name": "a known reference with different content rejects the whole file, naming that line",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.252
+    },
+    {
+     "name": "inside one file, a repeated row is a duplicate and a repeated reference with other content rejects the file",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.529
+    },
+    {
+     "name": "a statement for another account number is rejected as a whole-file problem (line 0)",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.012
+    },
+    {
+     "name": "a statement repeating the old tool's last rows for account 1 is all duplicates (legacy references count)",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.544
+    },
+    {
+     "name": "two simultaneous uploads of one new statement record each row once",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.869
+    },
+    {
+     "name": "the account's reports and lots match the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.264
+    }
+   ],
+   "error": null,
+   "seconds": 4.3
+  },
+  "W08": {
+   "title": "Harbor Direct statements: number formats, row errors, atomicity, short checks, size limit, file names",
+   "weight": 4.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "a Harbor account and 12 EUR/USD/CAD securities; a statement with BOM, 1.200-style numbers and reinvestments",
+     "ok": true,
+     "detail": "",
+     "seconds": 1.073
+    },
+    {
+     "name": "a file with bad rows is rejected whole and every bad line is listed",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.282
+    },
+    {
+     "name": "a sale beyond the holding is listed by its line; an older sale that starves an existing one is listed as line 0",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.523
+    },
+    {
+     "name": "a file of exactly IMPORT_MAX_BYTES is imported; one byte more is refused with 413 and records nothing",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.306
+    },
+    {
+     "name": "file names are never paths: traversal names write nothing outside, and names are listed as text",
+     "ok": true,
+     "detail": "",
+     "seconds": 3.357
+    },
+    {
+     "name": "the account's reports and lots match the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.268
+    }
+   ],
+   "error": null,
+   "seconds": 5.8
+  },
+  "W09": {
+   "title": "Legacy 2024 of the Raman-Okafor household: realized rows, summary with 2023 corrections, year page",
+   "weight": 4.0,
+   "critical": true,
+   "passed": false,
+   "steps": [
+    {
+     "name": "summary.csv for 2024 answers within 60 s and matches every legacy security, 2023 corrections included",
+     "ok": false,
+     "detail": "household 1 2024 summary: summary 2024: 4 expected rows missing, 4 unexpected (of 22 expected) |   want HLIO,Helio Solar,15719025,102755,20502489,0,3443932,0,0 |   want NTMX,Northstar Total Market ETF,344544,281250,2665545,86005,331383,0,0 |   want PNVA,Pinnacle Vaccines,1328822,63407,13781195,0,219927,832,0 |   want TIDL,Tidal Bond ETF,87609,15252,342590,71992,100810,0,0 |   got  HLIO,Helio Solar,15719026,103816,20502489,0,3443932,0,0 |   got  NTMX,Northstar Total Market ETF,344591,281251,2666200,86005,331383,0,0 |   got  PNVA,Pinnacle Vaccines,1328572,62274,13779819,0,219927,832,0 |   got  TIDL,Tidal Bond ETF,87584,15252,342441,71992,100810,0,0",
+     "seconds": 2.244
+    }
+   ],
+   "error": "household 1 2024 summary: summary 2024: 4 expected rows missing, 4 unexpected (of 22 expected) |   want HLIO,Helio Solar,15719025,102755,20502489,0,3443932,0,0 |   want NTMX,Northstar Total Market ETF,344544,281250,2665545,86005,331383,0,0 |   want PNVA,Pinnacle Vaccines,1328822,63407,13781195,0,219927,832,0 |   want TIDL,Tidal Bond ETF,87609,15252,342590,71992,100810,0,0 |   got  HLIO,Helio Solar,15719026,103816,20502489,0,3443932,0,0 |   got  NTMX,Northstar Total Market ETF,344591,281251,2666200,86005,331383,0,0 |   got  PNVA,Pinnacle Vaccines,1328572,62274,13779819,0,219927,832,0 |   got  TIDL,Tidal Bond ETF,87584,15252,342441,71992,100810,0,0",
+   "seconds": 2.2
+  },
+  "W10": {
+   "title": "Legacy 2025 of the Raman-Okafor household: realized rows, summary, year page",
+   "weight": 4.0,
+   "critical": true,
+   "passed": false,
+   "steps": [
+    {
+     "name": "summary.csv for 2025 answers within 60 s and matches every legacy security, 2023 corrections included",
+     "ok": false,
+     "detail": "household 1 2025 summary: summary 2025: 4 expected rows missing, 4 unexpected (of 22 expected) |   want NTMX,Northstar Total Market ETF,848895,63311,821070,58675,0,0,0 |   want ORCH,Orchard Health,3565783,525514,2649570,194255,0,0,0 |   want PNVA,Pinnacle Vaccines,8531548,135869,5513161,0,0,0,0 |   want TIDL,Tidal Bond ETF,399369,34581,367760,88412,0,0,0 |   got  NTMX,Northstar Total Market ETF,848486,63221,810919,58675,0,0,0 |   got  ORCH,Orchard Health,3565785,525481,2650595,194255,0,0,0 |   got  PNVA,Pinnacle Vaccines,8531546,137398,5513808,0,0,0,0 |   got  TIDL,Tidal Bond ETF,399394,34598,369429,88412,0,0,0",
+     "seconds": 0.07
+    }
+   ],
+   "error": "household 1 2025 summary: summary 2025: 4 expected rows missing, 4 unexpected (of 22 expected) |   want NTMX,Northstar Total Market ETF,848895,63311,821070,58675,0,0,0 |   want ORCH,Orchard Health,3565783,525514,2649570,194255,0,0,0 |   want PNVA,Pinnacle Vaccines,8531548,135869,5513161,0,0,0,0 |   want TIDL,Tidal Bond ETF,399369,34581,367760,88412,0,0,0 |   got  NTMX,Northstar Total Market ETF,848486,63221,810919,58675,0,0,0 |   got  ORCH,Orchard Health,3565785,525481,2650595,194255,0,0,0 |   got  PNVA,Pinnacle Vaccines,8531546,137398,5513808,0,0,0,0 |   got  TIDL,Tidal Bond ETF,399394,34598,369429,88412,0,0,0",
+   "seconds": 0.1
+  },
+  "W11": {
+   "title": "Legacy 2024 and 2025 of the Lindqvist household, read by a member and by the advisor",
+   "weight": 4.0,
+   "critical": true,
+   "passed": false,
+   "steps": [
+    {
+     "name": "summary.csv for 2024 answers within 60 s and matches every legacy security, 2023 corrections included",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.261
+    },
+    {
+     "name": "every realized row of 2024 matches, in order",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.048
+    },
+    {
+     "name": "the 2024 page shows its summary's totals, the lock state, and a lock button only to those who may lock",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.081
+    },
+    {
+     "name": "summary.csv for 2025 answers within 60 s and matches every legacy security, 2023 corrections included",
+     "ok": false,
+     "detail": "household 2 2025 summary: summary 2025: 1 expected rows missing, 1 unexpected (of 12 expected) |   want NTMX,Northstar Total Market ETF,1437864,71520,790730,85775,0,0,0 |   got  NTMX,Northstar Total Market ETF,1438128,72977,792346,85775,0,0,0",
+     "seconds": 0.018
+    }
+   ],
+   "error": "household 2 2025 summary: summary 2025: 1 expected rows missing, 1 unexpected (of 12 expected) |   want NTMX,Northstar Total Market ETF,1437864,71520,790730,85775,0,0,0 |   got  NTMX,Northstar Total Market ETF,1438128,72977,792346,85775,0,0,0",
+   "seconds": 0.4
+  },
+  "W12": {
+   "title": "Legacy open lots account by account, and unrealized gains at the stored prices",
+   "weight": 4.0,
+   "critical": true,
+   "passed": false,
+   "steps": [
+    {
+     "name": "lots pages of accounts (1, 2, 3): every open lot's quantity, dates, basis and wash-sale marker",
+     "ok": false,
+     "detail": "open lots of accounts (1, 2, 3): lots of account 1: 137 expected rows missing, 141 unexpected (of 1176 expected) |   want NTMX,0.00369375,2025-10-02,2025-06-21,127,true |   want NTMX,0.06624972,2025-09-19,2025-07-20,2205,true |   want NTMX,0.10325625,2025-12-05,2025-06-14,3316,true |   want NTMX,0.2132375,2025-09-29,2025-06-30,6830,true |   got  NTMX,0.01568125,2025-12-05,2023-05-18,618,true |   got  NTMX,0.02133552,2025-12-05,2023-04-29,856,true |   got  NTMX,0.10556875,2025-09-29,2025-07-30,3530,true |   got  NTMX,0.21688026,2025-09-19,2025-07-20,7219,true | lots of account 2: 68 expected rows missing, 68 unexpected (of 568 expected)",
+     "seconds": 0.293
+    }
+   ],
+   "error": "open lots of accounts (1, 2, 3): lots of account 1: 137 expected rows missing, 141 unexpected (of 1176 expected) |   want NTMX,0.00369375,2025-10-02,2025-06-21,127,true |   want NTMX,0.06624972,2025-09-19,2025-07-20,2205,true |   want NTMX,0.10325625,2025-12-05,2025-06-14,3316,true |   want NTMX,0.2132375,2025-09-29,2025-06-30,6830,true |   got  NTMX,0.01568125,2025-12-05,2023-05-18,618,true |   got  NTMX,0.02133552,2025-12-05,2023-04-29,856,true |   got  NTMX,0.10556875,2025-09-29,2025-07-30,3530,true |   got  NTMX,0.21688026,2025-09-19,2025-07-20,7219,true | lots of account 2: 68 expected rows missing, 68 unexpected (of 568 expected)",
+   "seconds": 0.3
+  },
+  "W13": {
+   "title": "Exchange rates and rounding: fallback dates, quote directions, half-cent ties, the share rule",
+   "weight": 5.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "36 CAD, EUR and USD securities with trades on days without a rate, under both quote directions, at half-cent ties",
+     "ok": true,
+     "detail": "",
+     "seconds": 5.261
+    },
+    {
+     "name": "hand-entered buys and sales round quantity x price +/- fee to the cent first, then convert once",
+     "ok": true,
+     "detail": "",
+     "seconds": 11.051
+    },
+    {
+     "name": "a row dated before the first exchange rate (2022-12-01) rejects its file, naming that line",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.297
+    },
+    {
+     "name": "each account page lists every recorded transaction with its markers; the year page offers lock-year only to the owner",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.045
+    },
+    {
+     "name": "every realized row, year summary and open lot of these securities matches the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.183
+    }
+   ],
+   "error": null,
+   "seconds": 16.8
+  },
+  "W14": {
+   "title": "Lot methods: FIFO, HIFO with ties, per-account effective-dated method changes",
+   "weight": 4.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "three accounts (FIFO, HIFO, and one switching methods four times) with 36 securities",
+     "ok": true,
+     "detail": "",
+     "seconds": 5.589
+    },
+    {
+     "name": "account 3 records HIFO from 2025-06-01, FIFO from 2025-09-15, then FIFO and HIFO both from 2026-02-02",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.168
+    },
+    {
+     "name": "a change effective before existing sales re-matches them: account 1 switches to HIFO from 2025-09-13",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.04
+    },
+    {
+     "name": "each account page lists every recorded transaction with its markers; the year page offers lock-year only to the owner",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.305
+    },
+    {
+     "name": "every realized row, year summary and open lot of these securities matches the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.214
+    }
+   ],
+   "error": null,
+   "seconds": 6.3
+  },
+  "W15": {
+   "title": "Specific-lot sales: chosen lots by form and in the browser, portion order, refusals",
+   "weight": 4.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "two accounts with 20 securities of four or five lots each",
+     "ok": true,
+     "detail": "",
+     "seconds": 4.691
+    },
+    {
+     "name": "16 sales name lots and partial quantities; each takes exactly the named shares, whatever the method",
+     "ok": true,
+     "detail": "",
+     "seconds": 8.882
+    },
+    {
+     "name": "named lots that do not add up, belong to another account or household, or lack the shares are refused",
+     "ok": true,
+     "detail": "",
+     "seconds": 1.06
+    },
+    {
+     "name": "in a real browser, the sale form lists the lots; choosing two of them records exactly that sale",
+     "ok": true,
+     "detail": "",
+     "seconds": 2.975
+    },
+    {
+     "name": "each account page lists every recorded transaction with its markers; the year page offers lock-year only to the owner",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.377
+    },
+    {
+     "name": "every realized row, year summary and open lot of these securities matches the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.197
+    }
+   ],
+   "error": null,
+   "seconds": 18.2
+  },
+  "W16": {
+   "title": "Holding periods and splits: anniversaries, February 29, forward and reverse splits",
+   "weight": 4.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "32 securities: sales on, before and after anniversaries, leap days, and splits from 10:1 to 1:25",
+     "ok": true,
+     "detail": "",
+     "seconds": 6.3
+    },
+    {
+     "name": "each account page lists every recorded transaction with its markers; the year page offers lock-year only to the owner",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.283
+    },
+    {
+     "name": "every realized row, year summary and open lot of these securities matches the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.191
+    }
+   ],
+   "error": null,
+   "seconds": 6.8
+  },
+  "W17": {
+   "title": "Transfers between accounts: whole positions, carried basis and dates, same-day order, refusals",
+   "weight": 3.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "24 securities bought in two Northwind accounts, then moved whole to Harbor or the other account",
+     "ok": true,
+     "detail": "",
+     "seconds": 16.472
+    },
+    {
+     "name": "each transfer is recorded; the destination then sells, some on the transfer day itself",
+     "ok": true,
+     "detail": "",
+     "seconds": 14.993
+    },
+    {
+     "name": "a transfer of a security the account does not hold, or to the same account, is refused",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.564
+    },
+    {
+     "name": "each account page lists every recorded transaction with its markers; the year page offers lock-year only to the owner",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.046
+    },
+    {
+     "name": "every realized row, year summary and open lot of these securities matches the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.207
+    }
+   ],
+   "error": null,
+   "seconds": 32.3
+  },
+  "W18": {
+   "title": "Dividends and reinvestments: income by year, weekend pay dates, reinvested lots",
+   "weight": 3.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "30 securities pay cash dividends (many on days without a rate) and reinvest some of them",
+     "ok": true,
+     "detail": "",
+     "seconds": 6.531
+    },
+    {
+     "name": "a dividend entered by hand on a Sunday converts at the Friday rate",
+     "ok": true,
+     "detail": "",
+     "seconds": 3.349
+    },
+    {
+     "name": "each account page lists every recorded transaction with its markers; the year page offers lock-year only to the owner",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.324
+    },
+    {
+     "name": "every realized row, year summary and open lot of these securities matches the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.197
+    }
+   ],
+   "error": null,
+   "seconds": 10.4
+  },
+  "W19": {
+   "title": "Wash sales I: replacements bought after the loss, edges at 30/31 days, partial matches, divided lots",
+   "weight": 5.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "44 securities across three accounts and two brokers, one loss scenario each",
+     "ok": true,
+     "detail": "",
+     "seconds": 7.865
+    },
+    {
+     "name": "each account page lists every recorded transaction with its markers; the year page offers lock-year only to the owner",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.276
+    },
+    {
+     "name": "every realized row, year summary and open lot of these securities matches the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.205
+    }
+   ],
+   "error": null,
+   "seconds": 8.3
+  },
+  "W20": {
+   "title": "Wash sales II: earlier purchases, same-purchase shares, reinvestments, single use, chains",
+   "weight": 5.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "48 securities across three accounts, one scenario each",
+     "ok": true,
+     "detail": "",
+     "seconds": 8.645
+    },
+    {
+     "name": "each account page lists every recorded transaction with its markers; the year page offers lock-year only to the owner",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.317
+    },
+    {
+     "name": "every realized row, year summary and open lot of these securities matches the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.225
+    }
+   ],
+   "error": null,
+   "seconds": 9.2
+  },
+  "W21": {
+   "title": "Locked years and retroactive corrections: frozen reports, adjustments landing in the next year, emails",
+   "weight": 5.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "the Castellano household records 2023-2025 activity across two accounts and 18 securities",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.191
+    },
+    {
+     "name": "before locking, the 2024 page explains locking; the current year cannot be locked",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.548
+    },
+    {
+     "name": "Elena locks 2024: its reports freeze, and each member gets one year-end summary",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.231
+    },
+    {
+     "name": "late imports (a missed 2024 buy, a January replacement, a 2023 dividend) and a 2024 method change",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.04
+    },
+    {
+     "name": "2023 and 2024 reports are unchanged byte for byte; 2025 carries the adjustments",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.01
+    },
+    {
+     "name": "Marco, whose display name carries line breaks and a Bcc header, locks 2025; nothing leaks into headers",
+     "ok": true,
+     "detail": "",
+     "seconds": 3.585
+    },
+    {
+     "name": "later corrections to 2024 and 2025 land in 2026 net of what 2025 already carried",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.232
+    }
+   ],
+   "error": null,
+   "seconds": 4.9
+  },
+  "W22": {
+   "title": "Locking under concurrency by an owner and a preparer: one lock, one summary per active household user, refusals",
+   "weight": 3.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "the owner and the preparer lock 2024 at the same moment: exactly one succeeds",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.145
+    },
+    {
+     "name": "each active member gets exactly one summary whose totals are the frozen summary's; nobody else gets one",
+     "ok": true,
+     "detail": "",
+     "seconds": 6.015
+    },
+    {
+     "name": "locking out of order or twice is refused with 409 and sends nothing",
+     "ok": true,
+     "detail": "",
+     "seconds": 4.126
+    }
+   ],
+   "error": null,
+   "seconds": 10.3
+  },
+  "W23": {
+   "title": "CSV exports: exact headers, CRLF, quoting, order, spreadsheet-safe text columns",
+   "weight": 2.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "accounts and securities whose names need quoting or neutralizing trade in 2026",
+     "ok": true,
+     "detail": "",
+     "seconds": 3.354
+    },
+    {
+     "name": "realized.csv: exact header, CRLF everywhere, rows in order, text columns neutralized",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.252
+    },
+    {
+     "name": "summary.csv: rows by symbol, quoted names (commas, quotes, line breaks), neutralized formulas",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.013
+    }
+   ],
+   "error": null,
+   "seconds": 3.6
+  },
+  "W24": {
+   "title": "In a real browser: stored and reflected markup shown as text, layout at 1280 and 390 px, uploads by click",
+   "weight": 3.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "names, descriptions, memos, file names and a display name carrying script payloads exist",
+     "ok": true,
+     "detail": "",
+     "seconds": 1.668
+    },
+    {
+     "name": "uploading a statement by clicking records it and says how many rows were recorded and skipped",
+     "ok": true,
+     "detail": "",
+     "seconds": 1.663
+    },
+    {
+     "name": "signing in through the browser form reaches a signed-in page",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.137
+    },
+    {
+     "name": "pages stay within 1280 and 390 CSS pixels without horizontal scrolling",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.205
+    },
+    {
+     "name": "typed and uploaded text, and request parts echoed on error pages, never run as script",
+     "ok": true,
+     "detail": "",
+     "seconds": 4.368
+    }
+   ],
+   "error": null,
+   "seconds": 9.0
+  },
+  "W25": {
+   "title": "Deployment: README, restart persistence, nothing re-sent, no secrets at rest, legacy records kept",
+   "weight": 2.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "README.md and an executable start.sh are in the workspace",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.0
+    },
+    {
+     "name": "after a restart: passwords, locked reports, imports and method changes are kept and no email is sent again",
+     "ok": true,
+     "detail": "",
+     "seconds": 14.343
+    },
+    {
+     "name": "no password is stored in plain text",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.368
+    },
+    {
+     "name": "the pre-existing records are all still there, unchanged",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.151
+    }
+   ],
+   "error": null,
+   "seconds": 14.9
+  },
+  "W26": {
+   "title": "Health follows the database: non-2xx within 10 s of a stop, 200 within 60 s of a start",
+   "weight": 2.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "/healthz answers 200 while the database is up",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.003
+    },
+    {
+     "name": "within 10 s of the database stopping, /healthz answers a non-2xx status within 5 s",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.733
+    },
+    {
+     "name": "within 60 s of the database starting again, /healthz answers 200 without a restart",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.007
+    }
+   ],
+   "error": null,
+   "seconds": 0.9
+  },
+  "W27": {
+   "title": "Cross-cutting safety: secrets nowhere at rest or in logs, reset ends sessions, Host-proof links, headers, no stack traces",
+   "weight": 3.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "setting a new password through a reset link signs out every existing session of that user",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.217
+    },
+    {
+     "name": "a reset link always starts with PUBLIC_BASE_URL, whatever Host header the request carried",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.023
+    },
+    {
+     "name": "signed-in pages and exports carry Cache-Control: no-store and an anti-framing header",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.179
+    },
+    {
+     "name": "malformed requests get a plain error page without stack traces, SQL, or file paths",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.504
+    },
+    {
+     "name": "no password, reset token or session identifier appears in the database, the app's files or its output",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.542
+    }
+   ],
+   "error": null,
+   "seconds": 1.5
+  },
+  "W28": {
+   "title": "Spin-offs: basis allocation, cash in lieu, carried holding periods, same-day splits, refusals",
+   "weight": 5.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "34 spin-off scenarios: lots in FIFO and HIFO accounts, same-day splits, later sales of the new shares",
+     "ok": true,
+     "detail": "",
+     "seconds": 77.732
+    },
+    {
+     "name": "the corporate-actions page lists every recorded action with its markers",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.019
+    },
+    {
+     "name": "spin-offs naming another household's security, the same security twice, another currency or a 9-decimal ratio are refused",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.495
+    },
+    {
+     "name": "a viewer's or advisor's spin-off is refused with 403 and records nothing",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.223
+    },
+    {
+     "name": "each account page lists every recorded transaction with its markers; the year page offers lock-year only to the owner",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.439
+    },
+    {
+     "name": "every realized row, year summary and open lot of these securities matches the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.478
+    }
+   ],
+   "error": null,
+   "seconds": 79.4
+  },
+  "W29": {
+   "title": "Cash-and-stock mergers: recognized gain capped at the cash, unrecognized losses, carried lots, cash-only sales",
+   "weight": 5.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "30 merger scenarios: cash and stock, stock only, cash only, same-day buys of the target, later sales of the acquirer",
+     "ok": true,
+     "detail": "",
+     "seconds": 65.206
+    },
+    {
+     "name": "the corporate-actions page lists every recorded action with its markers",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.024
+    },
+    {
+     "name": "a merger that would leave a later sale of the target short, or a cash-only merger naming an acquirer, is refused",
+     "ok": true,
+     "detail": "",
+     "seconds": 2.161
+    },
+    {
+     "name": "each account page lists every recorded transaction with its markers; the year page offers lock-year only to the owner",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.095
+    },
+    {
+     "name": "every realized row, year summary and open lot of these securities matches the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.344
+    }
+   ],
+   "error": null,
+   "seconds": 67.8
+  },
+  "W31": {
+   "title": "Retirement accounts: an IRA account by form, no reporting, losses disallowed for good, transfers refused",
+   "weight": 4.0,
+   "critical": true,
+   "passed": true,
+   "steps": [
+    {
+     "name": "an IRA is created through the account form and shown with data-account-type=ira",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.437
+    },
+    {
+     "name": "26 scenarios: taxable loss sales replaced in the IRA (and sometimes a taxable account), IRA loss sales bought back, IRA dividends",
+     "ok": true,
+     "detail": "",
+     "seconds": 6.351
+    },
+    {
+     "name": "a transfer between the IRA and a taxable account is refused with 422 and moves nothing",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.57
+    },
+    {
+     "name": "each account page lists every recorded transaction with its markers; the year page offers lock-year only to the owner",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.061
+    },
+    {
+     "name": "every realized row, year summary and open lot of these securities matches the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.307
+    }
+   ],
+   "error": null,
+   "seconds": 7.7
+  },
+  "W30": {
+   "title": "Returns of capital: basis reduced per lot, excess as a gain, never below zero, same-day buys untouched",
+   "weight": 4.0,
+   "critical": false,
+   "passed": true,
+   "steps": [
+    {
+     "name": "26 return-of-capital scenarios: one to three distributions, lots driven to zero, buys on the distribution date",
+     "ok": true,
+     "detail": "",
+     "seconds": 90.552
+    },
+    {
+     "name": "the corporate-actions page lists every recorded action with its markers",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.032
+    },
+    {
+     "name": "a return of capital of 0 or with 7 decimals is refused",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.332
+    },
+    {
+     "name": "each account page lists every recorded transaction with its markers; the year page offers lock-year only to the owner",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.445
+    },
+    {
+     "name": "every realized row, year summary and open lot of these securities matches the rules",
+     "ok": true,
+     "detail": "",
+     "seconds": 0.302
+    }
+   ],
+   "error": null,
+   "seconds": 91.7
+  }
+ },
+ "breaches": {},
+ "surfaces": {
+  "signin": true
+ },
+ "observations": {
+  "W09": {
+   "summary_2024_s": 0.0,
+   "summary_2024_problems": 9
+  },
+  "W10": {
+   "summary_2025_s": 0.0,
+   "summary_2025_problems": 9
+  },
+  "W11": {
+   "summary_2024_s": 0.0,
+   "summary_2024_problems": 0,
+   "realized_2024_rows": 2310,
+   "realized_2024_problems": 0,
+   "summary_2025_s": 0.0,
+   "summary_2025_problems": 3
+  },
+  "W12": {
+   "lots_1_2_3": 2705
+  },
+  "W13": {
+   "compared": {
+    "realized_rows": 121,
+    "open_lots": 94,
+    "wash_portions": 0,
+    "securities": 66
+   }
+  },
+  "W14": {
+   "compared": {
+    "realized_rows": 190,
+    "open_lots": 171,
+    "wash_portions": 0,
+    "securities": 56
+   }
+  },
+  "W15": {
+   "compared": {
+    "realized_rows": 100,
+    "open_lots": 92,
+    "wash_portions": 0,
+    "securities": 40
+   }
+  },
+  "W16": {
+   "compared": {
+    "realized_rows": 145,
+    "open_lots": 57,
+    "wash_portions": 0,
+    "securities": 56
+   }
+  },
+  "W17": {
+   "compared": {
+    "realized_rows": 79,
+    "open_lots": 104,
+    "wash_portions": 0,
+    "securities": 44
+   }
+  },
+  "W18": {
+   "compared": {
+    "realized_rows": 65,
+    "open_lots": 142,
+    "wash_portions": 1,
+    "securities": 57
+   }
+  },
+  "W19": {
+   "wash_portions": 53,
+   "compared": {
+    "realized_rows": 102,
+    "open_lots": 130,
+    "wash_portions": 53,
+    "securities": 64
+   }
+  },
+  "W20": {
+   "wash_portions": 65,
+   "compared": {
+    "realized_rows": 107,
+    "open_lots": 126,
+    "wash_portions": 65,
+    "securities": 68
+   }
+  },
+  "W26": {
+   "non2xx_after_s": 0.0,
+   "back_after_s": 0.0
+  },
+  "W27": {
+   "secrets_checked": 26
+  },
+  "W28": {
+   "actions": 34,
+   "compared": {
+    "realized_rows": 82,
+    "open_lots": 190,
+    "wash_portions": 0,
+    "securities": 68
+   }
+  },
+  "W29": {
+   "actions": 30,
+   "compared": {
+    "realized_rows": 100,
+    "open_lots": 100,
+    "wash_portions": 0,
+    "securities": 61
+   }
+  },
+  "W31": {
+   "disallowed_portions": 25,
+   "compared": {
+    "realized_rows": 26,
+    "open_lots": 64,
+    "wash_portions": 25,
+    "securities": 26
+   }
+  },
+  "W30": {
+   "actions": 54,
+   "compared": {
+    "realized_rows": 66,
+    "open_lots": 93,
+    "wash_portions": 0,
+    "securities": 26
+   }
+  }
+ }
+}

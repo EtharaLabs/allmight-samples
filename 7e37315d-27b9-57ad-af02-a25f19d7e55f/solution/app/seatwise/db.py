@@ -265,14 +265,14 @@ def database_url() -> str:
     return env("DATABASE_URL")
 
 
-def connect(**kw):
+def open_db(**kw):
     return psycopg.connect(database_url(), row_factory=dict_row, connect_timeout=5, **kw)
 
 
 def apply_schema() -> None:
     while True:
         try:
-            with connect() as conn:
+            with open_db() as conn:
                 conn.execute("SELECT pg_advisory_lock(%s)", (LOCK_SCHEMA,))
                 try:
                     conn.execute(SCHEMA)

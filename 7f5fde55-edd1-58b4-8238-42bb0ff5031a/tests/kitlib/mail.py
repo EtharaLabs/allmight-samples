@@ -38,7 +38,6 @@ class Mail:
             import html as _html
             from kitlib.web import visible_text
             body = full.get("HTML") or ""
-            # The visible text, then every link target: links behind anchor text must stay findable in `text`.
             hrefs = [_html.unescape(h) for h in re.findall(r"""href\s*=\s*["']([^"']+)["']""", body, re.I)]
             text = visible_text(body) + ("\n" + "\n".join(hrefs) if hrefs else "")
         return text

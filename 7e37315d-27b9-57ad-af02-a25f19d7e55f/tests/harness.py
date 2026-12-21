@@ -16,16 +16,16 @@ import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # Reward Kit imports every file standalone
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import psycopg  # noqa: E402
+import psycopg
 
-from kitlib.mail import Mail, links  # noqa: E402
-from kitlib.web import Client, FormNotFound, Response, find_form, form_fields, submit_form, visible_text  # noqa: E402
-from kitlib.wf import InfraError, StepFailed  # noqa: E402
-from paylib import Payments  # noqa: E402
-from reference import money as M  # noqa: E402
-from reference.model import (CSV_HEADER, Event, Order, Section, Model, inst, instant_to_wall, norm,  # noqa: E402
+from kitlib.mail import Mail, links
+from kitlib.web import Client, FormNotFound, Response, find_form, form_fields, submit_form, visible_text
+from kitlib.wf import InfraError, StepFailed
+from paylib import Payments
+from reference import money as M
+from reference.model import (REF_CSV_HEADER, Event, Order, Section, Model, inst, instant_to_wall, norm,
                              parse_inst, seat_parts, wall_to_instant)
 
 UTC = timezone.utc
@@ -150,11 +150,10 @@ class Harness:
         self.model = Model(self.baseline)
         self.clients: dict[str, Client] = {}
         self.names: dict[str, str] = {}
-        self.secrets: list[str] = [PASSWORD]       # plain secrets that must never be stored (R2.8)
+        self.secrets: list[str] = [PASSWORD]
         self.session_values: list[str] = []
         self.n = 0
 
-    # -- infrastructure ------------------------------------------------------------------------------
     def _baseline(self) -> dict:
         path = os.environ.get("FK_BASELINE")
         if path and os.path.exists(path):
@@ -197,10 +196,8 @@ class Harness:
     def restart_app(self) -> bool:
         if not self.restart_hook:
             return False
-        # The hook is the verifier's own root-owned script (tests/test.sh writes it); no user input reaches it.
-        return subprocess.run([self.restart_hook], check=False).returncode == 0
+        return subprocess.run([self.restart_hook], check=False, timeout=900).returncode == 0
 
-    # -- mail -----------------------------------------------------------------------------------------
     def mail_ids(self, email: str) -> set:
         return {m["id"] for m in self.mail.to(norm(email))}
 
@@ -219,7 +216,6 @@ class Harness:
                     return l
         return None
 
-    # -- accounts -------------------------------------------------------------------------------------
     def signin(self, email: str, password: str = PASSWORD, client: Client | None = None) -> tuple[Client, Response]:
         c = client or self.client()
         r = submit_form(c, "/signin", "signin", {"email": email, "password": password}, follow=False)
@@ -251,7 +247,7 @@ class Harness:
 
     def account(self, email: str | None = None, name: str | None = None, tag: str = "buyer") -> tuple[str, Client]:
         """A verified, signed-in attendee account (sign-up, verification link, sign-in)."""
-        email = email or f"{self.uid(tag)}@verify.example"
+        email = email or f"{self.uid(tag)}@verify.internal"
         key = norm(email)
         if key in self.clients:
             return key, self.clients[key]
@@ -303,7 +299,6 @@ class Harness:
         self.clients[key] = c
         return c
 
-    # -- organizations ----------------------------------------------------------------------------------
     def create_org(self, c: Client, name: str) -> int:
         r = submit_form(c, "/orgs/new", "create-org", {"name": name}, follow=False)
         m = re.search(r"/orgs/(\d+)", r.location or "")
@@ -330,7 +325,6 @@ class Harness:
             raise StepFailed(f"accepting the invitation answered {r.status}")
         return email, c
 
-    # -- venues and events ---------------------------------------------------------------------------------
     def create_venue(self, c: Client, org: int, name: str, tz: str, sections: list[tuple], address: str = "1 Main St") -> int:
         r = submit_form(c, f"/orgs/{org}/venues/new", "create-venue", {"name": name, "address": address, "timezone": tz},
                         follow=True)
@@ -421,16 +415,14 @@ class Harness:
             t += timedelta(minutes=1)
         return t
 
-    # -- event pages -----------------------------------------------------------------------------------------
     def event_page(self, c: Client, event: int) -> Response:
         return c.get(f"/events/{event}", follow=True)
 
-    def seat_states(self, c: Client, event: int) -> dict[str, str]:
+    def ref_seat_states(self, c: Client, event: int) -> dict[str, str]:
         r = self.event_page(c, event)
         return {n.attrs["data-seat"]: n.attrs.get("data-seat-status", "") for n in r.dom.attr_all("data-seat")
                 if "data-seat-status" in n.attrs}
 
-    # -- holds, orders, payment -----------------------------------------------------------------------------
     def hold(self, c: Client, event: int, seats: list[str], presale_code: str | None = None,
              accessible: bool = False, buyer: str | None = None) -> tuple[Response, int | None]:
         fields: dict = {"seats": list(seats)}
@@ -463,7 +455,7 @@ class Harness:
         dom = r.dom
         a = {k: page_attr(dom, k, ("data-seat",)) for k in (
             "data-order-status", "data-hold-expires-at", "data-subtotal-cents", "data-discount-cents", "data-service-fee-cents",
-            "data-facility-fee-cents", "data-tax-cents", "data-total-cents")}   # order-level: not on a ticket line
+            "data-facility-fee-cents", "data-tax-cents", "data-total-cents")}
         out.update({"status": a.get("data-order-status"), "hold_expires_at": a.get("data-hold-expires-at"),
                     "subtotal": a.get("data-subtotal-cents"), "discount": a.get("data-discount-cents"),
                     "service": a.get("data-service-fee-cents"), "facility": a.get("data-facility-fee-cents"),
@@ -482,14 +474,14 @@ class Harness:
         return out
 
     @staticmethod
-    def quote_diff(o: dict, q: M.Quote) -> list[str]:
+    def quote_diff(o: dict, q: M.RefQuote) -> list[str]:
         probs = []
         want_tot = {"subtotal": q.subtotal, "discount": q.discount, "service": q.service, "facility": q.facility,
                     "tax": q.tax, "total": q.total}
         per_ticket_facility = q.lines[0].facility if q.lines else 0
         for k, v in want_tot.items():
             if k == "facility" and o.get(k) == str(per_ticket_facility):
-                continue   # R19 names the order's data-facility-fee-cents without saying total or per ticket (R5.1: per ticket)
+                continue
             if o.get(k) != str(v):
                 probs.append(f"{k} {o.get(k)} want {v}")
         for l in q.lines:
@@ -504,7 +496,7 @@ class Harness:
                 probs.append(f"{l.key}: " + ", ".join(d))
         return probs
 
-    def apply_code(self, c: Client, oid: int, code: str) -> Response:
+    def ref_apply_code(self, c: Client, oid: int, code: str) -> Response:
         page = c.get(f"/orders/{oid}", follow=True)
         try:
             return submit_form(c, f"/orders/{oid}", "apply-code", {"code": code}, follow=True, page=page)
@@ -513,7 +505,7 @@ class Harness:
                 lambda n: n.tag == "input" and "data-csrf" in n.attrs)]
             return c.post_form(f"/orders/{oid}/codes", tok + [("code", code)], follow=True)
 
-    def remove_code(self, c: Client, oid: int, code: str) -> Response:
+    def ref_remove_code(self, c: Client, oid: int, code: str) -> Response:
         page = c.get(f"/orders/{oid}", follow=True)
         for form in page.dom.find_all(lambda n: n.tag == "form" and f"/codes/{code}/remove" in (n.attrs.get("action") or "")):
             return c.post_form(f"/orders/{oid}/codes/{code}/remove", form_fields(form), follow=True)
@@ -585,7 +577,7 @@ class Harness:
         ev = self.model.events[event]
         cobjs = []
         for code in codes:
-            rr = self.apply_code(c, oid, code)
+            rr = self.ref_apply_code(c, oid, code)
             if rr.status >= 400:
                 raise StepFailed(f"applying {code} answered {rr.status}")
             cobjs.append(self.codes[(event, code.upper())])
@@ -612,7 +604,6 @@ class Harness:
             self.codes[(event, code.upper())] = M.Code(code.upper(), kind, value, min_sub, max_red)
         return r
 
-    # -- tickets ------------------------------------------------------------------------------------------
     def ticket(self, c: Client, tid: int) -> dict:
         r = c.get(f"/tickets/{tid}", follow=True)
         out = {"status_code": r.status, "page": r}
@@ -675,7 +666,6 @@ class Harness:
         st = st or self.pay.state()
         return [r for r in st.get("refunds", {}).values() if str((r.get("metadata") or {}).get("ticket_id")) == str(tid)]
 
-    # -- scanner devices and scans ---------------------------------------------------------------------
     def create_device(self, c: Client, org: int, event: int, label: str) -> tuple[int, str]:
         r = submit_form(c, f"/orgs/{org}/events/{event}/devices", "create-device", {"label": label}, follow=True)
         did = r.dom.attr_one("data-device-id")
@@ -693,7 +683,6 @@ class Harness:
     def scan_batch(self, key: str, rows: list[dict]) -> Response:
         return self.client().post_json("/api/scan/batch", {"scans": rows}, headers={"Authorization": f"Bearer {key}"})
 
-    # -- dashboard and export ----------------------------------------------------------------------------
     FIGS = {"capacity": "data-capacity", "sold": "data-sold", "held": "data-held", "available": "data-available",
             "admitted": "data-admitted", "gross": "data-gross-cents", "refunded": "data-refunded-cents", "net": "data-net-cents"}
 
@@ -728,9 +717,9 @@ class Harness:
             return r, None, ""
         raw = r.body.decode("utf-8-sig", "replace")
         data = list(csv.reader(io.StringIO(raw, newline="")))
-        if not data or data[0] != CSV_HEADER:
+        if not data or data[0] != REF_CSV_HEADER:
             return r, None, raw
-        return r, [dict(zip(CSV_HEADER, row)) for row in data[1:] if len(row) == len(CSV_HEADER)], raw
+        return r, [dict(zip(REF_CSV_HEADER, row)) for row in data[1:] if len(row) == len(REF_CSV_HEADER)], raw
 
     def export_diff(self, got: list[dict] | None, want: list[dict]) -> list[str]:
         if got is None:
@@ -743,7 +732,7 @@ class Harness:
                          f"got {gi[first:first + 3]} want {wi[first:first + 3]}")
             return probs
         for g, w in zip(got, want):
-            for k in CSV_HEADER:
+            for k in REF_CSV_HEADER:
                 if k == "purchased_at" and w[k] is None:
                     lo, hi = w["_window"]
                     gt = parse_inst(g[k])
@@ -755,7 +744,6 @@ class Harness:
         return probs
 
 
-# -- waiting lists (W13, W17) -----------------------------------------------------------------------
 def section_node(page, code):
     """The element of a section that carries data-available (R19)."""
     for n in page.dom.attr_all("data-section", code):
